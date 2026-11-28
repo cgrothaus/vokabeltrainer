@@ -280,3 +280,60 @@ test("E2E-36 Vorschau schlägt die Lernstufe des zuletzt hinzugefügten Sets vor
   await expect(page.getByText("Englisch → Deutsch · 1 Eintrag · Klasse 11")).toBeVisible();
   expect(errors, "Fehler in der Konsole").toEqual([]);
 });
+
+const scienceFile = (title: string, term = "cloud", meaning = "Wolke") =>
+  JSON.stringify({
+    format: "vokabeltrainer-set",
+    formatVersion: 1,
+    set: { title, termLanguage: "en", meaningLanguage: "de" },
+    sections: [{ title: "Text A", entries: [{ term, meanings: [meaning] }] }],
+  });
+
+test("E2E-36 Vorschau: neue Lernstufe neben den vorhandenen eingeben (D-76)", async ({ page }) => {
+  const errors = collectErrors(page);
+  await restoreLibrary(page);
+  await page.goto("./#/import");
+  await checkText(page, scienceFile("Unit 5 – Science"));
+  const save = page.getByRole("button", { name: "Speichern", exact: true });
+  const field = page.getByRole("textbox", { name: "Name der neuen Lernstufe" });
+  await expect(field).toBeHidden();
+  await page.getByRole("combobox", { name: "Lernstufe" }).selectOption("Neue Lernstufe …");
+  // Das Feld bekommt den Fokus, die Aktionsleiste weicht der Tastatur (D-49).
+  await expect(field).toBeFocused();
+  await expect(save).toBeHidden();
+  await field.press("Enter");
+  await expect(field).not.toBeFocused();
+  await save.click();
+  await expect(page.getByText("Gib einen Namen für die Lernstufe ein.")).toBeVisible();
+  await expect(field).toBeFocused();
+  await expect(field).toHaveAttribute("aria-invalid", "true");
+  await field.fill("  Kursstufe 2 ");
+  await expect(page.getByText("Gib einen Namen für die Lernstufe ein.")).toBeHidden();
+  await field.press("Enter");
+  await save.click();
+  await expect(page.getByText("Englisch → Deutsch · 1 Eintrag · Kursstufe 2")).toBeVisible();
+  expect(errors, "Fehler in der Konsole").toEqual([]);
+});
+
+test("E2E-36 Vorschau: ohne vorhandene Lernstufen ein Textfeld (D-76)", async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto("./#/import");
+  await checkText(page, scienceFile("Unit 5 – Science"));
+  await expect(page.getByRole("combobox", { name: "Lernstufe" })).toHaveCount(0);
+  const field = page.getByRole("textbox", { name: "Lernstufe", exact: true });
+  await expect(field).toHaveAccessibleDescription(
+    "Die Datei nennt keine Lernstufe. Du kannst eine eintragen oder das Feld leer lassen.",
+  );
+  await field.fill("Klasse 5");
+  await field.press("Enter");
+  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await expect(page.getByText("Englisch → Deutsch · 1 Eintrag · Klasse 5")).toBeVisible();
+
+  // Leer gelassen: ohne Lernstufe; das zweite Set bekommt jetzt die Auswahl mit Vorschlag.
+  await page.goto("./#/import");
+  await checkText(page, scienceFile("Unit 6 – Space", "star", "Stern"));
+  await page.getByRole("combobox", { name: "Lernstufe" }).selectOption("Keine Lernstufe");
+  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await expect(page.getByText("Englisch → Deutsch · 1 Eintrag", { exact: true })).toBeVisible();
+  expect(errors, "Fehler in der Konsole").toEqual([]);
+});

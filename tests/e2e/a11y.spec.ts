@@ -729,6 +729,12 @@ test("Ordnen: Filter, Auswahl, Lernstufe, Archiv, Vorschau mit Lernstufe (S-60)"
   await checkText(page, JSON.stringify(animals));
   await expect(page.getByRole("combobox", { name: "Lernstufe" })).toBeVisible();
   findings.push(...(await audit(page, "Import-Vorschau mit Lernstufe")));
+  await page.getByRole("combobox", { name: "Lernstufe" }).selectOption("Neue Lernstufe …");
+  const newLevel = page.getByRole("textbox", { name: "Name der neuen Lernstufe" });
+  await newLevel.press("Enter");
+  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await expect(page.getByText("Gib einen Namen für die Lernstufe ein.")).toBeVisible();
+  findings.push(...(await audit(page, "Import-Vorschau mit neuer Lernstufe und Fehler")));
 
   expect(findings).toEqual([]);
   expect(errors).toEqual([]);

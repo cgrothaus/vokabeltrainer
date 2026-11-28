@@ -1378,6 +1378,15 @@ button.textbtn {
   margin-top: 0.5rem;
 }
 
+.preview-content .level-input[aria-invalid="true"] {
+  border: 2px solid var(--wrong);
+}
+
+.preview-content .field-error:not([hidden]) {
+  color: var(--wrong);
+  font-size: var(--text-s);
+}
+
 .sets {
   display: grid;
   gap: 0.625rem;
@@ -2303,6 +2312,7 @@ body.dragging * {
 .editor input[type="text"],
 .editor select,
 select.level-select,
+input.level-input,
 .editor textarea.plain {
   display: block;
   width: 100%;

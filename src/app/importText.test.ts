@@ -86,14 +86,23 @@ describe("previewImport für ein neues Set", () => {
       createdAt: "2026-11-20T08:00:00.000Z",
     });
     const outcome = await preview(file());
+    expect(outcome.askLevel).toBe(true);
     expect(outcome.levels).toEqual(["Klasse 10", "Klasse 11"]);
     expect(outcome.suggestedLevel).toBe("Klasse 11");
+  });
+
+  it("fragt ohne Lernstufe in der Datei auch dann, wenn noch kein Set eine hat (D-76)", async () => {
+    const outcome = await preview(file());
+    expect(outcome.askLevel).toBe(true);
+    expect(outcome.levels).toEqual([]);
+    expect(outcome.suggestedLevel).toBeUndefined();
   });
 
   it("schlägt nichts vor, wenn die Datei eine Lernstufe nennt", async () => {
     await updateSet(db, { ...set, level: "Klasse 10" }, set.editCount, "2026-11-01T08:00:00.000Z");
     const outcome = await preview(file("Klasse 6"));
     expect(outcome.set.level).toBe("Klasse 6");
+    expect(outcome.askLevel).toBe(false);
     expect(outcome.suggestedLevel).toBeUndefined();
   });
 });

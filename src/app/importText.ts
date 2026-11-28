@@ -24,6 +24,8 @@ export interface ImportPreview {
   duplicates: string[];
   sections: { title: string; entryCount: number }[];
   entryCount: number;
+  /** Die Datei nennt keine Lernstufe: Die Vorschau fragt nach einer (D-72, D-76). */
+  askLevel: boolean;
   /** Lernstufen der vorhandenen Sets zur Wahl, wenn die Datei keine nennt (D-72). */
   levels: string[];
   /** Vorschlag daraus: die Lernstufe des zuletzt hinzugefügten Sets. */
@@ -104,14 +106,15 @@ export async function previewImport(db: IDBDatabase, text: string): Promise<Prev
   };
 }
 
-/** Nennt die Datei keine Lernstufe, bietet die Vorschau die vorhandenen an (D-72). */
+/** Nennt die Datei keine Lernstufe, bietet die Vorschau die vorhandenen an (D-72) oder eine neue (D-76). */
 function levelChoice(
   set: StoredSet,
   existing: StoredSet[],
-): Pick<ImportPreview, "levels" | "suggestedLevel"> {
-  if (set.level !== undefined) return { levels: [] };
+): Pick<ImportPreview, "askLevel" | "levels" | "suggestedLevel"> {
+  if (set.level !== undefined) return { askLevel: false, levels: [] };
   const suggested = suggestedLevel(existing);
   return {
+    askLevel: true,
     levels: knownLevels(existing),
     ...(suggested !== undefined && { suggestedLevel: suggested }),
   };

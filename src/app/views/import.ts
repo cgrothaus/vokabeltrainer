@@ -8,7 +8,7 @@
 import { FORMAT_EXAMPLE, NEW_SET_SHOWN, newSetPrompt } from "../../content/help";
 import type { ImportMode } from "../../domain/diff";
 import { MAX_IMPORT_SIZE } from "../../domain/importSet";
-import { withLevel } from "../../domain/library";
+import { levelFromInput, withLevel } from "../../domain/library";
 import type { ImportDecisions } from "../../domain/merge";
 import type { StoredSet } from "../../domain/model";
 import type { ClipboardResult } from "../../platform/clipboard";
@@ -180,39 +180,109 @@ export function importView(context: ImportContext, signal: AbortSignal): Node {
   const added = (result: ImportPreview): ShownChanges => {
     const { set } = result;
     const duplicate = result.duplicates.length > 0;
-    // Nennt die Datei keine Lernstufe, schlägt die Vorschau eine vorhandene vor (D-72). Eine Auswahl
-    // statt eines Textfelds: Eine neue Lernstufe gibt man in „Angaben bearbeiten“ ein.
-    const levelChoice =
-      result.levels.length > 0
-        ? h(
-            "select",
-            {
-              id: "preview-level",
-              class: "level-select",
-              "aria-describedby": "preview-level-hint",
+    // Nennt die Datei keine Lernstufe, fragt die Vorschau nach einer: zur Wahl die vorhandenen mit der
+    // des zuletzt hinzugefügten Sets vorgewählt (D-72) und eine neue als Textfeld (D-76); ohne
+    // vorhandene nur das Textfeld.
+    const withChoice = result.levels.length > 0;
+    const newOption = h("option", null, "Neue Lernstufe …");
+    const levelChoice = withChoice
+      ? h(
+          "select",
+          {
+            id: "preview-level",
+            class: "level-select",
+            "aria-describedby": "preview-level-hint",
+            onchange: () => {
+              hideLevelError();
+              newField.hidden = !newOption.selected;
+              if (newOption.selected) focusSoon(newLevel);
             },
-            result.levels.map((level) =>
-              h("option", { value: level, selected: level === result.suggestedLevel }, level),
-            ),
-            h(
-              "option",
-              { value: "", selected: result.suggestedLevel === undefined },
-              "Keine Lernstufe",
-            ),
-          )
-        : null;
+          },
+          result.levels.map((level) =>
+            h("option", { value: level, selected: level === result.suggestedLevel }, level),
+          ),
+          newOption,
+          h(
+            "option",
+            { value: "", selected: result.suggestedLevel === undefined },
+            "Keine Lernstufe",
+          ),
+        )
+      : null;
+    const levelHint = withChoice
+      ? "Die Datei nennt keine Lernstufe. Vorgeschlagen ist die deines zuletzt hinzugefügten Sets."
+      : "Die Datei nennt keine Lernstufe. Du kannst eine eintragen oder das Feld leer lassen.";
+    const levelError = h("p", { id: "preview-level-error", class: "field-error", hidden: true });
+    const newLevel: HTMLInputElement = h("input", {
+      type: "text",
+      id: "preview-new-level",
+      class: "level-input",
+      autocomplete: "off",
+      enterkeyhint: "done",
+      placeholder: "z. B. Klasse 12 oder B1",
+      "aria-describedby": withChoice ? null : "preview-level-hint",
+      oninput: () => hideLevelError(),
+      // Enter schließt nur die Tastatur; gespeichert wird über die Aktionsleiste.
+      onkeydown: (event: Event) => {
+        if ((event as KeyboardEvent).key !== "Enter") return;
+        event.preventDefault();
+        newLevel.blur();
+      },
+      // Solange das Feld den Fokus hat, fehlt die Aktionsleiste: Sie stünde über der Tastatur (D-49).
+      onfocus: () => dock?.(),
+      onblur: () => {
+        if (!preview.hidden && preview.contains(newLevel)) dock?.(back, save);
+      },
+    });
+    const newField = h(
+      "div",
+      { class: "level-new", hidden: withChoice },
+      h(
+        "label",
+        { for: "preview-new-level", class: withChoice ? "visually-hidden" : "field-title" },
+        withChoice ? "Name der neuen Lernstufe" : "Lernstufe",
+      ),
+      newLevel,
+    );
+    const hideLevelError = () => {
+      levelError.hidden = true;
+      newLevel.removeAttribute("aria-invalid");
+      if (withChoice) newLevel.removeAttribute("aria-describedby");
+      else newLevel.setAttribute("aria-describedby", "preview-level-hint");
+    };
+    /** Die gewählte oder eingegebene Lernstufe; `undefined` steht für „keine“. */
+    const chosenLevel = (): { ok: true; level?: string } | { ok: false; error: string } => {
+      if (!result.askLevel) return { ok: true };
+      if (levelChoice && !newOption.selected)
+        return levelChoice.value ? { ok: true, level: levelChoice.value } : { ok: true };
+      if (!levelChoice && newLevel.value.trim() === "") return { ok: true };
+      return levelFromInput(newLevel.value);
+    };
+    let dock: ((...children: Child[]) => void) | null = null;
     const save = h(
       "button",
       {
         type: "button",
         onclick: async () => {
+          const level = chosenLevel();
+          if (!level.ok) {
+            levelError.textContent = level.error;
+            levelError.hidden = false;
+            newLevel.setAttribute("aria-invalid", "true");
+            newLevel.setAttribute(
+              "aria-describedby",
+              withChoice ? "preview-level-error" : "preview-level-error preview-level-hint",
+            );
+            focusSoon(newLevel);
+            return;
+          }
           save.disabled = true;
           back.disabled = true;
           errors.replaceChildren();
           let outcome: SaveOutcome;
           try {
             outcome = await context.saveImport(
-              levelChoice?.value ? withLevel(set, levelChoice.value) : set,
+              level.level === undefined ? set : withLevel(set, level.level),
             );
           } catch (error) {
             console.error("Set nicht gespeichert", error);
@@ -267,17 +337,15 @@ export function importView(context: ImportContext, signal: AbortSignal): Node {
             h("li", null, `${section.title} · ${section.entryCount}`),
           ),
         ),
-        levelChoice &&
+        result.askLevel &&
           h(
             "div",
             { class: "field" },
-            h("label", { for: "preview-level", class: "field-title" }, "Lernstufe"),
+            levelChoice && h("label", { for: "preview-level", class: "field-title" }, "Lernstufe"),
             levelChoice,
-            h(
-              "p",
-              { id: "preview-level-hint", class: "hint-text" },
-              "Die Datei nennt keine Lernstufe. Vorgeschlagen ist die deines zuletzt hinzugefügten Sets.",
-            ),
+            newField,
+            levelError,
+            h("p", { id: "preview-level-hint", class: "hint-text" }, levelHint),
           ),
       ),
       result.trimmed && h("p", null, "Text vor und nach dem Vokabelset wurde weggelassen."),
@@ -298,7 +366,13 @@ export function importView(context: ImportContext, signal: AbortSignal): Node {
         `Gespeichert wird erst, wenn du auf „${save.textContent}“ tippst.`,
       ),
     );
-    return { element, showDock: (setDock) => setDock(back, save) };
+    return {
+      element,
+      showDock: (setDock) => {
+        dock = setDock;
+        setDock(back, save);
+      },
+    };
   };
 
   const check = async (read: () => Promise<string>) => {

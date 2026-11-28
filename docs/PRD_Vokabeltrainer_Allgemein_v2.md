@@ -2,8 +2,8 @@
 
 ## Allgemeiner, mobiler Vokabeltrainer
 
-**Version:** 2.13 – Hilfe und Erklärungen für Kinder und Eltern  
-**Stand:** 26. November 2026  
+**Version:** 2.14 – Neue Lernstufe beim Hinzufügen  
+**Stand:** 28. November 2026  
 **Status:** Entwurf für die nächste Entwicklungsiteration  
 **Ausgangspunkt:** Bestehender HTML-Prototyp „Vokabeltrainer Englisch“  
 **Entstehung und Autorenschaft:** siehe Kapitel 13 (Änderungshistorie)
@@ -223,7 +223,7 @@ Die App muss mehrere Lernsprachen und Bedeutungssprachen sowie mehrere Schuljahr
 Nutzende können mehrere Vokabelsets importieren, als leeres Set anlegen und wieder löschen. Das Löschen eines Sets wird vorab mit Umfang (Sektionen, Einträge, betroffener Lernstand) angekündigt. Sets besitzen Titel und Sprachangaben sowie optionale Metadaten. Die App zeigt Sets und zugehörige Sektionen übersichtlich an, nach Lernsprache gruppiert (siehe Kapitel 4).
 
 **FR-43 – Volle Bibliothek ordnen (SHOULD)**  
-Auch mit mehreren Lernsprachen und vielen Sets in Lektionsgröße finden Lernende ihre aktuellen Sets schnell. Ab zwei Lernsprachen lässt sich die Bibliothek nach Sprache filtern; die Wahl bleibt gemerkt. Bei vielen Sets einer Sprache stehen die zuletzt gelernten oben, die übrigen in der gewohnten Reihenfolge. Sets, die gerade nicht gelernt werden, lassen sich archivieren und wieder zurückholen; das Archiv blendet sie nur aus der Bibliothek aus, Vokabeln und Lernstand bleiben, und es ist nach Lernstufe geordnet. Mehrere Sets lassen sich auf einmal auswählen, um sie zu archivieren oder ihnen dieselbe Lernstufe zu geben. Nennt eine neue Datei keine Lernstufe, schlägt die Vorschau eine vorhandene vor.
+Auch mit mehreren Lernsprachen und vielen Sets in Lektionsgröße finden Lernende ihre aktuellen Sets schnell. Ab zwei Lernsprachen lässt sich die Bibliothek nach Sprache filtern; die Wahl bleibt gemerkt. Bei vielen Sets einer Sprache stehen die zuletzt gelernten oben, die übrigen in der gewohnten Reihenfolge. Sets, die gerade nicht gelernt werden, lassen sich archivieren und wieder zurückholen; das Archiv blendet sie nur aus der Bibliothek aus, Vokabeln und Lernstand bleiben, und es ist nach Lernstufe geordnet. Mehrere Sets lassen sich auf einmal auswählen, um sie zu archivieren oder ihnen dieselbe Lernstufe zu geben. Nennt eine neue Datei keine Lernstufe, schlägt die Vorschau eine vorhandene vor; eine neue lässt sich dort gleich eingeben.
 
 **FR-44 – Hilfe für Kinder und Eltern (SHOULD)**  
 Die App erklärt in kurzen Sätzen am Ort, was Felder und Regler bedeuten, wenn der Name allein nicht reicht (Lernstufe, Varianten, Wortformen, Anteil an Multiple Choice, „Zusammen lernen“). Wer mehr wissen will, findet in den Einstellungen unter „Über die App“ zwei Seiten: „Wie lerne ich mit dem Plan?“ erklärt das Lernprinzip (Karteikasten mit wachsenden Pausen, erst Multiple Choice, dann Karteikarte, dann Buchstaben, beide Richtungen) in Kindersprache und in einem eigenen Abschnitt für Eltern; „Über den Vokabeltrainer“ sagt, wo die Daten liegen, was beim KI-Chat mit dem Foto geschieht und dass die App kostenlos und offen ist. Die Texte bleiben kurz, die Tiefe liegt hinter einem Klick.
@@ -607,3 +607,4 @@ Das TDD muss insbesondere sicherstellen, dass die zentrale Produktanforderung er
 | 2.11 | 22. November 2026 | Vorbereitung auf einen Test (FR-38, AK-32) zurückgestellt und in den Ausblick übernommen (5.1, 5.3, 11); FR-39 nennt sie nur noch als spätere Ergänzung. Entscheidung des Nutzers: weniger wichtig als die übrigen Teile von M6 | Claude (Anthropic), Modell Claude Opus 5.5, in Zusammenarbeit mit dem Nutzer |
 | 2.12 | 22. November 2026 | Volle Bibliothek ordnen: FR-43 und AK-37 (Filter nach Sprache, zuletzt gelernte Sets oben, Archiv nach Lernstufe, Auswahl mehrerer Sets für Lernstufe und Archiv, Vorschlag der Lernstufe beim Hinzufügen); Ausblick angepasst (11). Ausgelöst durch die Frage des Nutzers, wie eine Bibliothek mit drei Fremdsprachen in der Oberstufe handhabbar bleibt; Brainstorming und klickbarer Entwurf | Claude (Anthropic), Modell Claude Opus 5.5, in Zusammenarbeit mit dem Nutzer |
 | 2.13 | 26. November 2026 | Hilfe für Kinder und Eltern: FR-44 und AK-38 (Hinweise am Ort, Lernplan mit Elternabschnitt, „Über den Vokabeltrainer“ aus den Einstellungen). Ausgelöst durch die Beobachtung des Nutzers, dass die Lernstufe beim ersten Set und das Lernprinzip für ältere Kinder und Eltern mehr Erklärung brauchen; Brainstorming und klickbarer Entwurf (Version 14) | Claude (Anthropic), Modelle Claude Opus 5.5 und Claude Sonnet 5.5, in Zusammenarbeit mit dem Nutzer |
+| 2.14 | 28. November 2026 | FR-43: Nennt eine neue Datei keine Lernstufe, lässt sich in der Vorschau auch eine neue eingeben, nicht nur eine vorhandene wählen. Ausgelöst durch die Rückmeldung des Nutzers, dass eine passende Lernstufe sonst erst über „Bearbeiten“ zu setzen war | Claude (Anthropic), Modell Claude Opus 5.5, in Zusammenarbeit mit dem Nutzer |
