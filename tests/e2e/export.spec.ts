@@ -2,6 +2,7 @@
 // Init-Skript ersetzt: Ob Chromium und WebKit sie anbieten, hängt sonst vom Betriebssystem ab.
 import { readFile } from "node:fs/promises";
 import { type Browser, expect, type Page, test, type TestInfo } from "@playwright/test";
+import { specForChat } from "../../src/content/specForChat";
 import type { StoredSet } from "../../src/domain/model";
 import { checkText, collectErrors, importText, readStore, setAction } from "./support";
 
@@ -164,8 +165,8 @@ test("Einzelne Sektion als Download und als kopierter Text", async ({ page }) =>
   const { exportedAt: __, ...fromFile } = file;
   expect(content).toEqual(fromFile);
 
-  // Darunter die Korrekturvorlage: ganze Formatbeschreibung, Auftrag und die gewählte Sektion, damit
-  // im Chat nichts angehängt werden muss (D-44, D-65).
+  // Darunter die Korrekturvorlage: Formatbeschreibung ohne Änderungshistorie, Auftrag und die gewählte
+  // Sektion, damit im Chat nichts angehängt werden muss (D-44, D-65, D-77).
   await page.getByRole("button", { name: "Korrekturvorlage kopieren" }).click();
   await expect(page.getByText("Korrekturvorlage kopiert.", { exact: true })).toBeVisible();
   const prompt = await page.evaluate(() => (window as unknown as { copied: string }).copied);
@@ -176,7 +177,7 @@ test("Einzelne Sektion als Download und als kopierter Text", async ({ page }) =>
   const task = "Prüf das Vokabelset unten aus der App und korrigiere die Fehler.\n\n";
   const [head, setText] = prompt.split(task);
   expect(head).toBe(
-    `Hier ist die Formatbeschreibung für meinen Vokabeltrainer:\n\n${spec.trimEnd()}\n\n`,
+    `Hier ist die Formatbeschreibung für meinen Vokabeltrainer:\n\n${specForChat(spec)}\n\n`,
   );
   const { exportedAt: ___, ...inPrompt } = JSON.parse(setText!) as ExportedFile;
   expect(inPrompt).toEqual(fromFile);

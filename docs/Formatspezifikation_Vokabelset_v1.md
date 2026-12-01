@@ -2,7 +2,7 @@
 
 **Formatkennung:** `vokabeltrainer-set`  
 **Formatversion:** 1  
-**Dokumentstand:** 27. November 2026
+**Dokumentstand:** 1. Dezember 2026
 
 ## Wozu diese Beschreibung dient
 
@@ -20,7 +20,7 @@ Ein zweiter Weg: Ein Set wird aus der App exportiert, von Hand oder in einem KI-
 Dieses Dokument richtet sich an
 
 - **Menschen**, die ein Set von Hand schreiben oder prüfen,
-- **KI-Assistenten**, die ein Set aus Fotos, einer Buchseite oder einer Wortliste erstellen oder ein exportiertes Set korrigieren (besonders Kapitel 3.1, 4, 5.6 und 10),
+- **KI-Assistenten**, die ein Set aus Fotos, einer Buchseite oder einer Wortliste erstellen oder ein exportiertes Set korrigieren (besonders Kapitel 3.1, 4, 5.4, 5.6 und 10),
 - **Programme**, die solche Dateien erzeugen oder prüfen.
 
 Ein maschinenlesbares JSON Schema (Draft 2020-12) liegt als `vokabeltrainer-set.schema.json` neben diesem Dokument (Kapitel 11). Es prüft Aufbau, Typen und Längen; einige Regeln lassen sich darin nicht ausdrücken, etwa doppelte IDs oder das Entfernen von Leerzeichen am Rand. Bei Widersprüchen gilt dieses Dokument.
@@ -47,15 +47,27 @@ Ein Set entspricht einer Lektion oder einer ähnlich großen Lerneinheit und ist
     {
       "title": "Unterwegs",
       "entries": [
-        { "term": "bus stop", "meanings": ["Bushaltestelle"] },
-        { "term": "to miss", "meanings": ["vermissen", "verpassen"] }
+        { "term": "bus stop", "meanings": ["Bushaltestelle"], "grammar": { "partOfSpeech": "noun" } },
+        { "term": "to miss", "meanings": ["vermissen", "verpassen"], "grammar": { "partOfSpeech": "verb" } },
+        {
+          "term": "to catch",
+          "meanings": ["erwischen", "fangen"],
+          "grammar": { "partOfSpeech": "verb", "forms": ["catch", "caught", "caught"] },
+          "examples": [{ "text": "We caught the last bus.", "translation": "Wir haben den letzten Bus erwischt." }]
+        }
       ]
     },
     {
       "title": "Einkaufen",
       "entries": [
-        { "term": "money", "meanings": ["Geld"] },
-        { "term": "apple", "meanings": ["Apfel"] }
+        { "term": "money", "meanings": ["Geld"], "grammar": { "partOfSpeech": "noun" } },
+        {
+          "term": { "text": "shop", "acceptedVariants": ["store"] },
+          "meanings": [{ "text": "Laden", "acceptedVariants": ["Geschäft"] }],
+          "notes": "store = AE",
+          "grammar": { "partOfSpeech": "noun" }
+        },
+        { "term": "apple", "meanings": ["Apfel"], "grammar": { "partOfSpeech": "noun" } }
       ]
     }
   ]
@@ -65,6 +77,7 @@ Ein Set entspricht einer Lektion oder einer ähnlich großen Lerneinheit und ist
 - Ein **Set** ist eine größere Lerneinheit, z. B. eine Lektion; **Sektionen** sind ihre größeren Abschnitte (Kapitel 3.1 und 4).
 - `term` ist das Wort in der **Lernsprache** (hier Englisch).
 - `meanings` ist eine **Liste von Bedeutungen** in der **Bedeutungssprache** (hier Deutsch).
+- Was die Vorlage sonst zu einer Vokabel angibt, etwa Beispielsatz mit Übersetzung, Stammformen, Genus, Plural oder Hinweise, gehört zum **selben Eintrag** (Kapitel 5.6). Lernende sehen es auf der Rückseite der Karteikarte; ein Beispielsatz beim falschen Wort führt sie in die Irre. Die Wortart steht am besten bei jedem Eintrag, bei dem sie eindeutig ist, auch wenn die Vorlage sie nicht nennt; das Genus nur bei Nomen einer Lernsprache mit grammatischem Geschlecht, also nicht bei Englisch (Kapitel 5.4).
 - IDs werden bei neuen Sets **weggelassen**; die App vergibt sie beim Import.
 
 Ein ausführlicheres Beispiel mit Varianten, mehreren Bedeutungen, Grammatik und Beispielsätzen ist das **Beispielset der App** („Beispielset ausprobieren“ bei leerer Bibliothek). Es ist eine eigene Zusammenstellung aus allgemeinem Grundwortschatz und frei verwendbar unter CC0; beides steht auch in seinen Angaben `source` und `license`.
@@ -196,14 +209,20 @@ Erläuterungen in Klammern wie „(Geldinstitut)“ gehören zum angezeigten `te
 
 ### 5.4 Grammatik (`grammar`)
 
-Alle Felder sind optional und frei formuliert, damit sie für jede Sprache passen.
+Alle Felder sind optional. `partOfSpeech` und `gender` haben feste Werte, die die App auf Deutsch anzeigt; `plural` und `forms` sind frei formuliert, damit sie für jede Sprache passen.
 
-| Feld | Typ | Beispiel |
+| Feld | Typ | Werte bzw. Beispiel |
 |---|---|---|
-| `partOfSpeech` | String | `"verb"`, `"noun"`, `"adjective"` |
-| `gender` | String | `"f"`, `"der"`, `"la"` |
-| `plural` | String | `"mice"` |
+| `partOfSpeech` | String | einer der Werte unten |
+| `gender` | String | `"m"` (maskulin), `"f"` (feminin), `"n"` (neutrum); nur bei Nomen einer Lernsprache mit grammatischem Geschlecht, z. B. Deutsch, Französisch, Spanisch, Latein, nicht bei Englisch |
+| `plural` | String | `"mice"`, `"las casas"` |
 | `forms` | Array von Strings | `["go", "went", "gone"]` |
+
+**Werte von `partOfSpeech`:** `noun` (Nomen), `verb`, `adjective`, `adverb`, `pronoun` (auch Begleiter wie „my“, „su“, „this“), `preposition`, `conjunction`, `interjection`, `article`, `numeral` (Zahlwort), `phrase` (Wendung oder ganzer Satz, z. B. „Lo siento.“ oder „How old are you?“). Die Wortart gilt für den Ausdruck als Ganzes: „to get on“ und „enseñar algo“ sind `verb`, „bus stop“ und „el correo electrónico“ `noun`. Haben die Bedeutungen eines Eintrags verschiedene Wortarten, etwa *change* → Wechselgeld; (ver)ändern, fehlt `partOfSpeech`.
+
+Nach der Wortart wählt die App bei Multiple Choice die falschen Antworten aus: möglichst aus derselben Wortart, damit die richtige Antwort nicht schon an der Form zu erkennen ist. Deshalb ist die Wortart auch dann nützlich, wenn die Vorlage sie nicht nennt.
+
+`gender` ist das grammatische Geschlecht des Nomens in der Lernsprache, also von `term`, auch wenn es sich aus dem Artikel im Wort ergibt („la calle“ → `"f"`); der Artikel bleibt trotzdem im `term`. Das Geschlecht der Bedeutung zählt nicht: Hat die Lernsprache kein grammatisches Geschlecht, etwa Englisch, fehlt `gender`.
 
 Beispiel: `{ "term": "to go", "meanings": ["gehen", "fahren"], "grammar": { "partOfSpeech": "verb", "forms": ["go", "went", "gone"] } }`
 
@@ -216,7 +235,7 @@ Beispiel: `{ "term": "to go", "meanings": ["gehen", "fahren"], "grammar": { "par
 
 ### 5.6 Was wohin gehört
 
-Vokabellisten in Lehrwerken haben oft mehrere Spalten und Zusatzangaben. So verteilen sie sich auf das Format:
+Vokabellisten in Lehrwerken haben oft mehrere Spalten und Zusatzangaben. Ein Set ist umso nützlicher, je vollständiger es diese Angaben übernimmt, denn sie erscheinen beim Lernen auf der Rückseite der Karteikarte. Was in derselben Zeile wie ein Wort steht oder darunter bis zur nächsten Trennlinie, gehört zu diesem Eintrag; bei schräg fotografierten Seiten zeigen die Trennlinien, welche Angaben zusammengehören. Bleibt die Zuordnung unsicher, steht die Angabe beim wahrscheinlichsten Eintrag, der dann `"reviewStatus": "unchecked"` und einen Hinweis in `notes` trägt. So verteilen sich die Angaben auf das Format:
 
 | In der Vorlage | Im Set |
 |---|---|
@@ -227,8 +246,12 @@ Vokabellisten in Lehrwerken haben oft mehrere Spalten und Zusatzangaben. So vert
 | Stammformen unregelmäßiger Verben, Plural, Genus oder Wortart, wenn sie getrennt vom Wort stehen | `grammar` (5.4) |
 | Beispielsatz, gegebenenfalls mit Übersetzung | `examples` |
 | Hinweise wie „BE“/„AE“, „umgangssprachlich“, Gegenteil oder verwandte Wörter | `notes` |
+| Verweise auf verwandte Wörter anderer Sprachen wie „F le monde“, „E famous“, „L mundus“ und Zeichen wie „≠“ (Gegenteil) oder „▸“ (siehe auch) | `notes`, so wie gedruckt, z. B. „F: le monde“ oder „Gegenteil: small“ |
+| Wörter und Wendungen in Kästen oder Wortfeldern, jeweils mit Übersetzung, auch unter einem gemeinsamen Anfang wie „to go … by bus / by bike“ | je ein eigener Eintrag an der Stelle des Kastens, z. B. „to go by bus“ und „to go by bike“ |
+| Kasten mit den Formen eines Wortes, etwa einer Konjugation | `grammar.forms` beim Eintrag dieses Wortes |
 | Lautschrift | weglassen; dafür gibt es kein Feld |
-| Seitenzahlen, Verweise auf Zeilen oder Texte, Nummerierung, Symbole | weglassen |
+| Seitenzahlen, Verweise auf Seiten, Zeilen oder Texte, Nummerierung | weglassen |
+| Angeschnittene Reste einer anderen Lektion oder der Nachbarseite am Bildrand, Übungen, Bildunterschriften | weglassen |
 
 ---
 
@@ -385,7 +408,7 @@ Diese Punkte fassen zusammen, was eine Datei braucht, damit die App sie ohne Nac
 
 1. **Einfügbar:** Eine Antwort aus dem KI-Chat wird meist als Ganzes kopiert und in die App eingefügt. Die App nimmt daraus den ersten JSON-Codeblock; kurzer Begleittext davor oder danach stört nicht (8.4). Ein Set gehört daher vollständig in genau einen Codeblock mit gültigem JSON.
 2. **Zuschnitt:** ein Set pro Lektion oder vergleichbarer Lerneinheit (3.1), gegliedert in wenige Sektionen nach den größeren Zwischenüberschriften (4). Mehrere Lektionen ergeben mehrere Sets in getrennten Codeblöcken.
-3. **Treu zur Vorlage:** Sektionen und Einträge stehen in der Reihenfolge der Vorlage. Aufgenommen wird, was dort steht, ohne zusätzliche Vokabeln, Bedeutungen oder Beispielsätze. Naheliegende gleichwertige Schreibweisen als `acceptedVariants` (z. B. „jeder“, „jede“, „jedes“ zu „jede/-r/-s“) sind willkommen, weil sie die Abfrage erleichtern.
+3. **Vollständig und treu zur Vorlage:** Sektionen und Einträge stehen in der Reihenfolge der Vorlage. Übernommen wird alles, was die Vorlage zu den Vokabeln angibt, jeweils beim Eintrag, zu dem es gehört: auch Beispielsätze mit Übersetzung, Grammatik und Hinweise (5.6). Ergänzt wird nichts, was dort nicht steht, also keine zusätzlichen Vokabeln, Bedeutungen oder Beispielsätze. Ausnahme sind die Wortart und, bei einer Lernsprache mit grammatischem Geschlecht, das Genus (5.4): Sie dürfen ergänzt werden, wo sie eindeutig sind. `term` bleibt dabei so, wie er gedruckt ist, mit Artikel, „to“ und Ergänzungen wie „sth.“ oder „algo“. Naheliegende gleichwertige Schreibweisen als `acceptedVariants` (z. B. „jeder“, „jede“, „jedes“ zu „jede/-r/-s“) sind willkommen, weil sie die Abfrage erleichtern.
 4. **Zuordnung:** `term` in der Lernsprache (`termLanguage`), `meanings` in der Bedeutungssprache (`meaningLanguage`); Zusatzangaben wie in 5.6. Varianten (gleichwertige Wörter derselben Bedeutung → `acceptedVariants`) und verschiedene Bedeutungen (→ mehrere Elemente in `meanings`) unterscheiden sich wie in 5.3. Ohne Varianten genügt die Kurzform (String).
 5. **Feldnamen:** nur die Feldnamen dieser Spezifikation, genau so geschrieben. Zusätzliche Felder ignoriert die App und listet sie in der Vorschau als „wird ignoriert“ auf.
 6. **Neues Set:** keine `id`, kein `rev`, kein `scope`, kein `exportedAt`; die App vergibt die IDs selbst (6).
@@ -398,7 +421,7 @@ Diese Punkte fassen zusammen, was eine Datei braucht, damit die App sie ohne Nac
 
 ## 11. So wird diese Beschreibung genutzt
 
-Die App veröffentlicht dieses Dokument als `formatspezifikation.md` neben sich selbst und das JSON Schema daneben als `vokabeltrainer-set.schema.json`. Ihre Ansicht „Vokabelset hinzufügen“ führt durch die Wege aus der Einleitung. Für den KI-Chat kopiert die App dieses Dokument vollständig zusammen mit einem kurzen Begleittext, sodass der Chat es nicht erst abrufen muss:
+Die App veröffentlicht dieses Dokument als `formatspezifikation.md` neben sich selbst und das JSON Schema daneben als `vokabeltrainer-set.schema.json`. Ihre Ansicht „Vokabelset hinzufügen“ führt durch die Wege aus der Einleitung. Für den KI-Chat kopiert die App dieses Dokument ohne die Änderungshistorie (Kapitel 13) zusammen mit einem kurzen Begleittext, sodass der Chat es nicht erst abrufen muss:
 
 - **Neues Set:** Lernende fotografieren die Vokabelseiten einer Lektion, fügen den kopierten Text in einen KI-Chat ein und hängen die Fotos an. Statt Fotos kann es auch eine abgetippte Wortliste sein. Erwartet wird eine Antwort mit dem Set als JSON-Codeblock, die sich direkt in der App einfügen lässt (Kapitel 1 bis 5 und 10).
 - **Prüfen und korrigieren:** In der Ansicht „Exportieren“ kopiert die App dieses Dokument zusammen mit dem exportierten Set, ganz oder mit den ausgewählten Sektionen; das Set steht am Ende des Textes. Ein exportiertes Set lässt sich auch von Hand bearbeiten. Erwartet wird die vollständige, korrigierte Datei mit unveränderten IDs (Kapitel 6 bis 9).
@@ -428,3 +451,4 @@ Die App veröffentlicht dieses Dokument als `formatspezifikation.md` neben sich 
 | 20. November 2026 | Die App kopiert dieses Dokument vollständig mit einem Begleittext in den KI-Chat, beim Korrigieren zusammen mit dem exportierten Set, statt auf seine Adresse zu verweisen; der Weg über das Teilen als Datei entfällt (11). Formatversion bleibt 1. Claude Opus 5.5, in Zusammenarbeit mit dem Nutzer. |
 | 22. November 2026 | Die App führt in der Ansicht „Vokabelset hinzufügen“ durch die Wege, eine eigene Hilfe dafür entfällt (11). Formatversion bleibt 1. Claude Opus 5.5, in Zusammenarbeit mit dem Nutzer. |
 | 27. November 2026 | Lizenz für diese Beschreibung und das JSON Schema: CC BY 4.0 (Einleitung). Formatversion bleibt 1. Claude Opus 5.5, in Zusammenarbeit mit dem Nutzer. |
+| 1. Dezember 2026 | Angaben der Vorlage vollständig beim richtigen Eintrag (1, 5.6, 10); Beispiel mit Wortart, Stammformen, Beispielsatz, Variante und Hinweis (1); feste Werte für Wortart und Genus, die ergänzt werden dürfen, wo sie eindeutig sind, das Genus nur bei einer Lernsprache mit grammatischem Geschlecht (5.4, 10); Verweise auf andere Sprachen, Kästen, Formenkästen und angeschnittene Reste anderer Seiten (5.6); die App kopiert das Dokument ohne Änderungshistorie in den KI-Chat (11). Formatversion bleibt 1. Claude Opus 5.5, in Zusammenarbeit mit dem Nutzer. |

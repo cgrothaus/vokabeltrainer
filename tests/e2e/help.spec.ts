@@ -1,7 +1,8 @@
 // E2E-16 (TDD 15.4): Empty State und „Vokabelset hinzufügen“ mit Schritten und Vorlage samt
-// Formatbeschreibung – AK-14, FR-20, FR-28, D-26, D-65, D-71.
+// Formatbeschreibung – AK-14, FR-20, FR-28, D-26, D-65, D-71, D-77.
 import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
+import { specForChat } from "../../src/content/specForChat";
 import { collectErrors, importSet } from "./support";
 
 const spec = readFileSync(
@@ -26,8 +27,8 @@ const withStubs = (page: Page, copy: "ok" | "fail") =>
     });
   }, copy);
 
-/** Die Vorlage, wie sie im Chat landet: Begleittext, ganze Spezifikation, Auftrag (D-65). */
-const NEW_SET_PROMPT = `Hier ist die Formatbeschreibung für meinen Vokabeltrainer:\n\n${spec.trimEnd()}\n\nMach aus den Vokabeln auf den angehängten Fotos oder Seiten ein Vokabelset in diesem Format.`;
+/** Die Vorlage, wie sie im Chat landet: Begleittext, Spezifikation ohne Änderungshistorie, Auftrag (D-65, D-77). */
+const NEW_SET_PROMPT = `Hier ist die Formatbeschreibung für meinen Vokabeltrainer:\n\n${specForChat(spec)}\n\nMach aus den Vokabeln auf den angehängten Fotos oder Seiten ein Vokabelset in diesem Format.`;
 
 const recorded = (page: Page) =>
   page.evaluate(() => (window as unknown as { recorded: Recorded }).recorded);

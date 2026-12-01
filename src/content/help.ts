@@ -2,10 +2,14 @@
 // Formatspezifikation (Kapitel 1), tests/format/help.test.ts hält beide gleich. Die Vorlage gehört nur
 // der App: Die Spezifikation beschreibt den Ablauf, enthält aber keine Vorlage (D-35).
 //
-// Die Vorlagen enthalten die ganze Spezifikation statt eines Links (D-65): Manche Chats öffnen keine
+// Die Vorlagen enthalten die Spezifikation statt eines Links (D-65): Manche Chats öffnen keine
 // Links oder lesen sie nur oberflächlich. Eingebettet ist dieselbe Datei, die der Build neben der App
 // veröffentlicht (D-26); so liegt sie beim Tippen schon vor, und die Nutzergeste bleibt frisch.
+// Kopiert wird sie ohne Änderungshistorie (D-77, `specForChat`).
 import spec from "../../docs/Formatspezifikation_Vokabelset_v1.md?raw";
+import { specForChat } from "./specForChat";
+
+const chatSpec = specForChat(spec);
 
 const INTRO = "Hier ist die Formatbeschreibung für meinen Vokabeltrainer:";
 
@@ -24,14 +28,14 @@ export const SPEC_SHOWN = "[Formatbeschreibung der App – wird mitkopiert]";
 export const SET_SHOWN = "[Dein Vokabelset – wird mitkopiert]";
 
 export function newSetPrompt(): string {
-  return `${INTRO}\n\n${spec.trimEnd()}\n\n${NEW_SET_TASK}`;
+  return `${INTRO}\n\n${chatSpec}\n\n${NEW_SET_TASK}`;
 }
 
 export const NEW_SET_SHOWN = `${INTRO}\n${SPEC_SHOWN}\n${NEW_SET_TASK}`;
 
 /** `setText`: das exportierte Set bzw. die gewählten Sektionen, wie „Text kopieren“ sie liefert. */
 export function correctionPrompt(setText: string): string {
-  return `${INTRO}\n\n${spec.trimEnd()}\n\n${CORRECTION_TASK}\n\n${setText}`;
+  return `${INTRO}\n\n${chatSpec}\n\n${CORRECTION_TASK}\n\n${setText}`;
 }
 
 export const CORRECTION_SHOWN = `${INTRO}\n${SPEC_SHOWN}\n${CORRECTION_TASK}\n${SET_SHOWN}`;
@@ -50,15 +54,27 @@ export const FORMAT_EXAMPLE = `{
     {
       "title": "Unterwegs",
       "entries": [
-        { "term": "bus stop", "meanings": ["Bushaltestelle"] },
-        { "term": "to miss", "meanings": ["vermissen", "verpassen"] }
+        { "term": "bus stop", "meanings": ["Bushaltestelle"], "grammar": { "partOfSpeech": "noun" } },
+        { "term": "to miss", "meanings": ["vermissen", "verpassen"], "grammar": { "partOfSpeech": "verb" } },
+        {
+          "term": "to catch",
+          "meanings": ["erwischen", "fangen"],
+          "grammar": { "partOfSpeech": "verb", "forms": ["catch", "caught", "caught"] },
+          "examples": [{ "text": "We caught the last bus.", "translation": "Wir haben den letzten Bus erwischt." }]
+        }
       ]
     },
     {
       "title": "Einkaufen",
       "entries": [
-        { "term": "money", "meanings": ["Geld"] },
-        { "term": "apple", "meanings": ["Apfel"] }
+        { "term": "money", "meanings": ["Geld"], "grammar": { "partOfSpeech": "noun" } },
+        {
+          "term": { "text": "shop", "acceptedVariants": ["store"] },
+          "meanings": [{ "text": "Laden", "acceptedVariants": ["Geschäft"] }],
+          "notes": "store = AE",
+          "grammar": { "partOfSpeech": "noun" }
+        },
+        { "term": "apple", "meanings": ["Apfel"], "grammar": { "partOfSpeech": "noun" } }
       ]
     }
   ]
