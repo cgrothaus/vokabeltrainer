@@ -2,10 +2,10 @@
 
 ## Allgemeiner, mobiler Vokabeltrainer
 
-**Version:** 2.15 – Was ist neu?  
+**Version:** 2.16 – Aufgeräumt, Ideenspeicher  
 **Stand:** 16. Dezember 2026  
-**Status:** Entwurf für die nächste Entwicklungsiteration  
-**Ausgangspunkt:** Bestehender HTML-Prototyp „Vokabeltrainer Englisch“  
+**Status:** In Umsetzung; an Nutzende ausgeliefert seit M2, Umsetzungsstand im TDD (Kap. 21)  
+**Ausgangspunkt (historisch):** HTML-Prototyp „Vokabeltrainer Englisch“  
 **Entstehung und Autorenschaft:** siehe Kapitel 13 (Änderungshistorie)
 
 ---
@@ -38,7 +38,7 @@ Vokabellisten liegen in unterschiedlichen Lehrwerken, Lernkästen, Arbeitsblätt
 ### 1.3 Nicht-Ziele
 
 - Keine Benutzerkonten, kein Backend und keine verpflichtende Cloud.
-- Keine automatische geräteübergreifende Synchronisierung in der ersten ausgebauten Version.
+- Keine automatische geräteübergreifende Synchronisierung; eine mögliche spätere Lösung steht im Ideenspeicher (Kap. 11).
 - Kein eingebauter KI- oder OCR-Dienst. Lernmaterial kann extern, beispielsweise mithilfe eines LLMs oder OCR-Werkzeugs, aufbereitet und danach importiert werden.
 - Keine native App aus einem App-Store; das Produkt bleibt eine eigenständige, installierbare Web-App.
 - Keine Benutzerprofile. Teilen sich mehrere Lernende ein Gerät, teilen sie auch Bibliothek und Lernstand; das wird bewusst in Kauf genommen.
@@ -82,7 +82,7 @@ Die App wird zuerst für Smartphones gestaltet und anschließend für größere 
 
 Die Oberfläche soll in erster Linie durch klare Struktur, verständliche Bezeichnungen und vorhersehbares Verhalten intuitiv sein. Hilfetexte sind kein Ersatz für gutes UI/UX-Design. Wo sich eine Aktion oder eine wichtige Folge nicht ausreichend aus der Oberfläche erschließt, erhält die Person eine kurze, leicht verständliche Erklärung direkt im passenden Kontext („in-place“). Hilfen sollen relevante Entscheidungen erleichtern, aber nicht dauerhaft ablenken oder den Arbeitsfluss blockieren.
 
-Wenn noch keine Vokabelsets vorhanden sind, dient ein klarer Empty State als Onboarding: Er erklärt knapp, was die App ermöglicht und was der nächste sinnvolle Schritt ist, und bietet eine eindeutig erkennbare primäre Aktion zum Importieren des ersten Sets. Als sekundäre Wege stehen „Beispielset ausprobieren“ und „Leeres Set anlegen“ zur Verfügung. Eine leicht erreichbare Hilfe mit Formatbeispiel und einer kopierbaren Prompt-Vorlage für LLMs soll den Einstieg unterstützen. Ein obligatorischer, mehrstufiger Einführungstour-Dialog ist nicht erforderlich. Derselbe hilfreiche Leerzustand wird auch angezeigt, wenn die Bibliothek später wieder leer ist.
+Wenn noch keine Vokabelsets vorhanden sind, dient ein klarer Empty State als Onboarding: Er erklärt knapp, was die App ermöglicht und was der nächste sinnvolle Schritt ist, und bietet eine eindeutig erkennbare primäre Aktion zum Importieren des ersten Sets. Als sekundäre Wege stehen „Beispielset ausprobieren“ und „Leeres Set anlegen“ zur Verfügung. Der Weg zum ersten Set erklärt seine Schritte selbst, mit einer kopierbaren Prompt-Vorlage für LLMs und einem Formatbeispiel; eine getrennte Hilfeseite dafür gibt es nicht. Ein obligatorischer, mehrstufiger Einführungstour-Dialog ist nicht erforderlich. Derselbe hilfreiche Leerzustand wird auch angezeigt, wenn die Bibliothek später wieder leer ist.
 
 ### 3.3 Lokal und selbstbestimmt
 
@@ -141,7 +141,7 @@ Ein Eintrag enthält die darzustellende Form und die Bedeutung beziehungsweise �
 Dabei sind zwei Fälle zu unterscheiden, die im Prototyp beide mit „;“ getrennt sind:
 
 - **Varianten derselben Bedeutung** (Synonyme, Schreibweisen, Kurzformen), z. B. *car* → „Auto; Wagen“ – jede davon ist eine gleichwertig richtige Antwort.
-- **Verschiedene Bedeutungen** eines Wortes, z. B. *bank* → „Bank (Geldinstitut)“ und „Ufer“ oder *to miss* → „vermissen“ und „verpassen“ – sie können getrennt angezeigt, abgefragt und später getrennt bewertet werden.
+- **Verschiedene Bedeutungen** eines Wortes, z. B. *bank* → „Bank (Geldinstitut)“ und „Ufer“ oder *to miss* → „vermissen“ und „verpassen“ – sie werden getrennt angezeigt; sie auch getrennt zu bewerten, steht im Ideenspeicher (Kap. 11).
 
 Das Format muss beide Fälle abbilden können; für einfache Einträge bleibt eine einzelne Bedeutung ohne Zusatzstruktur ausreichend. Beispiele, Grammatikhinweise, Genus, Pluralformen, Stammformen, Notizen, Quelle und Bearbeitungsstatus sind optionale Erweiterungsmöglichkeiten.
 
@@ -149,9 +149,9 @@ Einträge und Sektionen benötigen stabile Identitäten, wenn der Inhalt exporti
 
 ---
 
-## 5. Umfang der nächsten ausgebauten Version
+## 5. Umfang
 
-Die folgende Version verallgemeinert den bestehenden Prototyp und ergänzt die fehlende lokale Datenverwaltung. Sie ist kein vollständiger Neustart der Anwendung; vorhandene Lernfunktionen werden weiterverwendet, soweit sie zur Produktvision passen.
+Die App verallgemeinert den früheren Prototyp und ergänzt die lokale Datenverwaltung; seine Lernfunktionen wurden weiterverwendet, soweit sie zur Produktvision passten. Der Umfang wächst in Meilensteinen (5.3); was noch keinen Meilenstein hat, steht im Ideenspeicher (Kap. 11).
 
 ### 5.1 In Scope – Überblick
 
@@ -174,15 +174,15 @@ Die Liste fasst den Umfang zusammen; verbindlich sind die jeweils referenzierten
 - Bereitstellung über statisches Hosting als installierbare, offline nutzbare Web-App (NFR-01–05).
 - Weiterarbeiten mit dem vorhandenen lokalen Bestand nach jedem App-Update (FR-33, DF-11).
 - Eine Oberfläche, die sich wie eine App bedient, mit Lernen im Mittelpunkt und einem Angebot zur Installation (FR-34, FR-35).
-- Lernen mit Plan: Lernstand pro Vokabel und Richtung, Wiederholen fälliger Vokabeln mit einem empfohlenen Einstieg, Lernen über mehrere Sets, Vorlesen der Lernsprache und Schreiben ohne Tastatur (FR-36, FR-37, FR-39–FR-41). Die Vorbereitung auf einen Test (FR-38) ist zurückgestellt (Kap. 11).
+- Lernen mit Plan: Lernstand pro Vokabel und Richtung, Wiederholen fälliger Vokabeln mit einem empfohlenen Einstieg, Lernen über mehrere Sets, Vorlesen der Lernsprache und Schreiben ohne Tastatur (FR-36, FR-37, FR-39–FR-41). Die Vorbereitung auf einen Test (FR-38) ist zurückgestellt (Ideenspeicher, Kap. 11).
 
-### 5.2 Bewusst nicht Teil dieser Version
+### 5.2 Bewusst nicht Teil des Umfangs
 
-- Automatische Synchronisierung zwischen Geräten.
+- Automatische Synchronisierung zwischen Geräten (Ideenspeicher, Kap. 11).
 - Benutzerprofile oder Cloud-Accounts.
 - Integrierte OCR- oder LLM-Verarbeitung.
-- Freie Texteingabe als Bewertungsmodus (LATER, siehe Kapitel 11, Priorität 2). Das Datenformat bereitet sie über Antwortvarianten bereits vor.
-- Spracheingabe und verpflichtende Aussprachefunktionen; das Vorlesen der Lernsprache (FR-40) bleibt ein Angebot.
+- Freie Texteingabe als Bewertungsmodus (LATER, als Nächstes vorgesehen, Kap. 11.1). Das Datenformat bereitet sie über Antwortvarianten bereits vor.
+- Spracheingabe (Ideenspeicher, Kap. 11) und verpflichtende Aussprachefunktionen; das Vorlesen der Lernsprache (FR-40) bleibt ein Angebot.
 - Start der App direkt aus einer lokal gespeicherten Datei (`file://`); dieser Startmodus wird nicht unterstützt.
 - Zusammenführen eines Backups mit vorhandenen Daten; eine Wiederherstellung ersetzt immer den gesamten lokalen Bestand.
 
@@ -208,7 +208,7 @@ FR-06 (Schutz vor Datenverlust) und FR-16 (Vorschau und Validierung) gelten in j
 
 ## 6. Funktionale Anforderungen
 
-Prioritäten: **MUST** = erforderlich für die nächste ausgebaute Version; **SHOULD** = sinnvoll, sofern ohne Gefährdung der Kernanforderungen umsetzbar; **LATER** = spätere Iteration. Die Reihenfolge der Umsetzung ergibt sich aus den Meilensteinen in Abschnitt 5.3.
+Prioritäten: **MUST** = Kern der App, muss in seinem Meilenstein erfüllt sein; **SHOULD** = sinnvoll, sofern ohne Gefährdung der Kernanforderungen umsetzbar; **LATER** = zurückgestellt, ohne Meilenstein (Ideenspeicher, Kap. 11). Die Reihenfolge der Umsetzung ergibt sich aus den Meilensteinen in Abschnitt 5.3.
 
 Neu hinzugekommene Anforderungen erhalten fortlaufende Nummern ab FR-29 und stehen in ihrem thematischen Abschnitt, damit bestehende Verweise (z. B. im TDD) gültig bleiben.
 
@@ -275,7 +275,7 @@ Damit die Abfrage das Erinnern übt und nicht nur das Wiedererkennen, gilt auße
 Falsch beantwortete Vokabeln können innerhalb derselben Sitzung erneut abgefragt werden. Sie kommen erst nach mehreren anderen Karten wieder und gelten erst als geschafft, wenn sie danach mehr als einmal gewusst wurden; ein zu kurzer Abstand und ein einziges Wiedererkennen täuschen ein Behalten vor, das am nächsten Tag fehlt. Am Sitzungsende werden mindestens die Erstversuchsquote und die beim ersten Versuch falsch beantworteten Vokabeln angezeigt. Fehler können erneut geübt werden.
 
 **FR-11 – Lernstand dauerhaft speichern (MUST)**  
-Die App speichert Lernresultate über Sitzungen hinweg als Protokoll **jeder einzelnen Antwort**. Pro Antwort werden mindestens gespeichert: der Eintrag, die Abfragerichtung, die Abfrageform (Karteikarte oder Multiple Choice), das Ergebnis, ob es der erste Versuch in der Sitzung war, die Sitzung und der Zeitpunkt; mit M6 auch, wie lange die Antwort gedauert hat. Dieses Protokoll ist die Grundlage für den Lernstand pro Vokabel und das verteilte Wiederholen (FR-36, FR-37) und darf deshalb nicht auf Zusammenfassungen verkürzt werden.
+Die App speichert Lernresultate über Sitzungen hinweg als Protokoll **jeder einzelnen Antwort**. Pro Antwort werden mindestens gespeichert: der Eintrag, die Abfragerichtung, die Abfrageform (z. B. Karteikarte, Multiple Choice oder Buchstaben), das Ergebnis, ob es der erste Versuch in der Sitzung war, die Sitzung und der Zeitpunkt; mit M6 auch, wie lange die Antwort gedauert hat. Dieses Protokoll ist die Grundlage für den Lernstand pro Vokabel und das verteilte Wiederholen (FR-36, FR-37) und darf deshalb nicht auf Zusammenfassungen verkürzt werden.
 
 Ein einfacher Überblick über bisherige Lernergebnisse muss möglich sein. Er zeigt mindestens pro Set und Sektion die Zahl der Sitzungen, das Datum der letzten Sitzung und die Erstversuchsquote der letzten Sitzungen. Schon die Bibliothek zeigt pro Set, wann zuletzt gelernt wurde und wie gut, damit Lernende ohne weiteren Schritt sehen, was als Nächstes dran ist. Der Lernstand darf nicht ausschließlich im flüchtigen Arbeitsspeicher existieren.
 
@@ -286,10 +286,10 @@ Eine vorzeitig beendete Sitzung zeigt einen verständlichen Zwischenstand und er
 Die App kennt für jede Vokabel und jede Abfragerichtung getrennt, wie sicher sie sitzt: Wer „bank → Bank“ erkennt, kann deshalb noch nicht „Bank → bank“. Der Lernstand folgt dem Bild eines Karteikastens mit wenigen, benannten Phasen von „neu“ bis „sicher“: Wer eine Vokabel an einem Tag weiß, rückt eine Phase vor, wer sie nicht weiß, fängt vorn wieder an. Er wird aus dem Antwortprotokoll (FR-11) berechnet, nicht getrennt gespeichert, und gilt deshalb auch rückwirkend für alles, was schon gelernt wurde. Wiedererkennen aus Auswahlmöglichkeiten bringt eine Vokabel nicht bis „sicher“. Wie eine inhaltliche Änderung an einer Vokabel ihren Lernstand beeinflusst, wird festgelegt (R-04). Die Set-Ansicht zeigt je Richtung, wie viele Vokabeln neu, im Aufbau und sicher sind; die Bibliothek zeigt es knapp für beide Richtungen zusammen.
 
 **FR-37 – Wiederholen nach Plan (MUST)**  
-Aus dem Lernstand ergibt sich, wann eine Vokabel wieder dran ist; die Abstände wachsen mit jeder Phase von einem Tag auf einige Wochen. Bibliothek und Set-Ansicht zeigen, wie viele Vokabeln heute fällig sind. Der empfohlene Einstieg („Jetzt wiederholen“) stellt die fälligen Vokabeln zusammen, ergänzt um wenige neue, und bestimmt die Abfrageform nach dem Lernstand: neue und unsichere Vokabeln eher als Multiple Choice, sicherere als Karteikarte oder zum Schreiben (FR-41). Ohne Fälliges bietet er neue Vokabeln an oder sagt, wann wieder etwas dran ist. Der Plan blockiert nichts: Wer frei lernen will, nutzt die Einrichtung wie bisher, und auch diese Antworten zählen für den Lernstand. Benachrichtigungen außerhalb der App gibt es nicht; was fällig ist, sieht man beim Öffnen.
+Aus dem Lernstand ergibt sich, wann eine Vokabel wieder dran ist; die Abstände wachsen mit jeder Phase von einem Tag auf einige Wochen. Bibliothek und Set-Ansicht zeigen, wie viele Vokabeln heute fällig sind. Der empfohlene Einstieg („Wiederholen“) stellt die fälligen Vokabeln zusammen, ergänzt um wenige neue, und bestimmt die Abfrageform nach dem Lernstand: neue und unsichere Vokabeln eher als Multiple Choice, sicherere als Karteikarte oder zum Schreiben (FR-41). Ohne Fälliges bietet er neue Vokabeln an oder sagt, wann wieder etwas dran ist. Der Plan blockiert nichts: Wer frei lernen will, nutzt die Einrichtung wie bisher, und auch diese Antworten zählen für den Lernstand. Benachrichtigungen außerhalb der App gibt es nicht; was fällig ist, sieht man beim Öffnen.
 
 **FR-38 – Vorbereitung auf einen Test (LATER, zurückgestellt)**  
-Zurückgestellt am 22. November 2026, weil sie weniger wichtig ist als die übrigen Teile von M6; sie steht im Ausblick (Kap. 11) und wird von dort wieder aufgenommen. Die Beschreibung bleibt als Entwurf stehen.  
+Zurückgestellt am 22. November 2026, weil sie weniger wichtig ist als die übrigen Teile von M6; sie steht im Ideenspeicher (Kap. 11) und wird von dort wieder aufgenommen. Die Beschreibung bleibt als Entwurf stehen.  
 Lernende können für ein Set (mit FR-39 auch für mehrere) den Termin eines Tests eintragen. Bis dahin verteilt der Plan das Wiederholen auf wenige Lerntage vor dem Termin, mit Schwerpunkt auf der Richtung in die Lernsprache, wie sie Vokabeltests meist abfragen. Der Termin lässt sich ändern und entfernen; nach dem Termin gilt wieder der normale Plan.
 
 **FR-39 – Lernen über mehrere Sets (SHOULD)**  
@@ -390,7 +390,7 @@ Die App sieht aus und bedient sich wie eine App, nicht wie eine Webseite – auc
 
 - Jede Ansicht außer der Bibliothek hat oben einen sichtbaren Weg zurück; die Navigation hängt nicht an Links am Seitenende.
 - Die Hauptaktion einer Ansicht (z. B. Lernen, Speichern, Importieren) ist eindeutig hervorgehoben und liegt auf dem Smartphone unten in Daumenreichweite. Pro Ansicht gibt es höchstens eine solche Hauptaktion.
-- In der Bibliothek ist Lernen die hervorgehobene Aktion; Hinzufügen, Hilfe, Backup und Einstellungen sind erkennbar und erreichbar, aber zurückhaltender.
+- In der Bibliothek ist Lernen die hervorgehobene Aktion; Hinzufügen, Archiv und Einstellungen sind erkennbar und erreichbar, aber zurückhaltender. Backup und Hilfeseiten erreicht man über die Einstellungen.
 - Nebenfunktionen eines Sets (Bearbeiten, Exportieren, Löschen) sind gesammelt erreichbar; folgenreiche Aktionen wie Löschen sind als solche erkennbar.
 - In der Lernsitzung liegen die Bedienelemente zum Bewerten unten, der Fortschritt ist auf einen Blick sichtbar.
 - Die Gestaltung hat eine eigene, freundliche Identität für Lernende ab etwa 10 Jahren, ohne von den Inhalten abzulenken (3.7).
@@ -406,7 +406,7 @@ Kernfunktionen benötigen keinen Backend-Dienst. Vokabeldaten, Lernhistorie und 
 Die Benutzeroberfläche verwendet klare, für Lernende ab etwa 10 Jahren verständliche deutsche Texte, eindeutige Beschriftungen und verständliche Rückmeldungen. Häufige Aufgaben und ihre Folgen sollen möglichst aus der Oberfläche selbst hervorgehen. Interne technische Konzepte wie Datenbank- oder ID-Verwaltung werden von der normalen Bedienoberfläche ferngehalten.
 
 **FR-28 – Kontextbezogene Hilfe und Erststart-Onboarding (MUST)**  
-Wenn eine Aktion nicht ausreichend selbsterklärend ist oder eine folgenreiche Entscheidung erfordert, zeigt die App eine kurze Erklärung direkt am betreffenden Bereich oder Schritt. Hilfetexte sind konkret, handlungsorientiert und auf das notwendige Maß begrenzt; sie kompensieren keine grundsätzlich unklare Navigation oder Beschriftung. Bei leerer Vokabelbibliothek zeigt die App einen Empty State, der den Zweck der App knapp erklärt, positiv sagt, dass die Vokabeln nur auf diesem Gerät liegen (kein Konto, keine Cloud), den nächsten Schritt sichtbar macht und eine primäre Aktion zum Import des ersten Vokabelsets anbietet. Sekundär werden „Beispielset ausprobieren“ und „Leeres Set anlegen“ angeboten. Von dort sind Hinweise zum Importformat, ein Beispiel und die kopierbare Prompt-Vorlage für LLMs (FR-20) leicht erreichbar. Das Onboarding blockiert die Nutzung nicht und erscheint nicht als aufdringliche, obligatorische Tour. Der Empty State wird immer dann verwendet, wenn keine Sets vorhanden sind.
+Wenn eine Aktion nicht ausreichend selbsterklärend ist oder eine folgenreiche Entscheidung erfordert, zeigt die App eine kurze Erklärung direkt am betreffenden Bereich oder Schritt. Hilfetexte sind konkret, handlungsorientiert und auf das notwendige Maß begrenzt; sie kompensieren keine grundsätzlich unklare Navigation oder Beschriftung. Bei leerer Vokabelbibliothek zeigt die App einen Empty State, der den Zweck der App knapp erklärt, positiv sagt, dass die Vokabeln nur auf diesem Gerät liegen (kein Konto, keine Cloud), den nächsten Schritt sichtbar macht und eine primäre Aktion zum Import des ersten Vokabelsets anbietet. Sekundär werden „Beispielset ausprobieren“ und „Leeres Set anlegen“ angeboten. Der Weg zum ersten Set führt in Schritten durch das Hinzufügen, mit der kopierbaren Prompt-Vorlage für LLMs (FR-20) und einem Formatbeispiel. Das Onboarding blockiert die Nutzung nicht und erscheint nicht als aufdringliche, obligatorische Tour. Der Empty State wird immer dann verwendet, wenn keine Sets vorhanden sind.
 
 ---
 
@@ -484,24 +484,24 @@ Die nächste Version gilt als fachlich erfolgreich, wenn mindestens die folgende
 - **AK-11 – Keine Übertragung** (FR-26, NFR-04): Die Kernfunktionen sind ohne Backend nutzbar; Vokabeldaten werden nicht an externe Dienste übertragen.
 - **AK-12 – Mobile Nutzung** (FR-24, NFR-06): Die zentralen Wege – Set auswählen, Sitzung starten, Karte bewerten, Ergebnis ansehen, Vokabel bearbeiten, importieren und exportieren – funktionieren auf einem Smartphone ohne horizontales Scrollen der Hauptoberfläche.
 - **AK-13 – Dokumentation** (FR-20, DF-02): Eine Person oder ein LLM kann allein anhand der Formatspezifikation und des Lernmaterials ein neues gültiges Set erstellen, mit einem Zuschnitt von Set und Sektionen nach Kapitel 4, und versteht, wie IDs bei einer externen Korrektur zu erhalten sind.
-- **AK-14 – Erststart** (FR-28, FR-32): Bei einer leeren Bibliothek erklärt der Empty State knapp, wie die App funktioniert, und bietet einen gut erkennbaren Weg zum Import des ersten Sets samt schnell auffindbarer Format-Hilfe und Prompt-Vorlage sowie die Möglichkeit, ein Beispielset auszuprobieren. Neue Nutzende müssen weder die interne Datenstruktur noch die Bedeutung von IDs kennen.
+- **AK-14 – Erststart** (FR-28, FR-32): Bei einer leeren Bibliothek erklärt der Empty State knapp, wie die App funktioniert, und bietet einen gut erkennbaren Weg zum Import des ersten Sets, der Prompt-Vorlage und Formatbeispiel gleich mitbringt, sowie die Möglichkeit, ein Beispielset auszuprobieren. Neue Nutzende müssen weder die interne Datenstruktur noch die Bedeutung von IDs kennen.
 - **AK-15 – Kontextbezogene Hilfe** (FR-27, FR-28): Bei Import, Aktualisierung, Ersetzung und Backup-Wiederherstellung sind die jeweils wichtigen Folgen vor der Bestätigung verständlich erklärt. Hinweise stehen am passenden Schritt und verlangen keine Suche in einer separaten Anleitung.
 - **AK-16 – Nicht aufdringliche Führung** (FR-28, NFR-13): Die Kernwege bleiben ohne obligatorische Einführungstour nutzbar. Hilfetexte behindern die Bedienung auf einem kleinen Bildschirm nicht und ersetzen keine notwendigen Verbesserungen an Navigation, Beschriftungen oder Rückmeldungen.
-- **AK-17 – Antwortprotokoll** (FR-11, FR-19): Nach einer Sitzung ist für jede beantwortete Frage ein Protokolleintrag mit Eintrag, Richtung, Abfrageform, Ergebnis, Erstversuch-Kennzeichen und Zeitpunkt gespeichert und im Backup enthalten. Der Lernüberblick zeigt pro Set und Sektion Sitzungszahl, letzte Sitzung und Erstversuchsquote.
+- **AK-17 – Antwortprotokoll** (FR-11, FR-19): Nach einer Sitzung ist für jede beantwortete Frage ein Protokolleintrag mit Eintrag, Richtung, Abfrageform (welche auch immer gestellt wurde), Ergebnis, Erstversuch-Kennzeichen und Zeitpunkt gespeichert und im Backup enthalten. Der Lernüberblick zeigt pro Set und Sektion Sitzungszahl, letzte Sitzung und Erstversuchsquote.
 - **AK-18 – Lokale Änderungen** (FR-29): Ein Set wird exportiert, danach wird ein Eintrag in der App geändert und derselbe Eintrag in der Exportdatei extern geändert. Beim Reimport weist die Vorschau den Konflikt aus; ohne Entscheidung der Nutzenden wird die lokale Änderung nicht überschrieben.
 - **AK-19 – Doppelter Import** (FR-30): Wird dieselbe Datei ohne IDs zweimal importiert, weist die App beim zweiten Mal auf das vorhandene, entsprechende Set hin.
 - **AK-20 – Speicherschutz** (FR-22, FR-31): Gewährt der Browser keinen dauerhaften Speicher, erscheint ein verständlicher Hinweis mit Handlungsempfehlung. Liegt kein oder nur ein über 14 Tage altes Backup vor und gibt es seither neuen Lernstand von mindestens drei verschiedenen Tagen oder einer mindestens 7 Tage alten ersten Antwort, erinnert die App daran, ohne das Lernen zu blockieren; nach dem ersten Ausprobieren erinnert sie noch nicht.
-- **AK-27 – Bedienung wie eine App** (FR-24, FR-34): In der installierten App ohne Browserleiste führt aus jeder Ansicht ein sichtbarer Weg oben zurück. Auf einem Smartphone liegen Lernen in der Bibliothek, das Bewerten einer Karte und Speichern bzw. Importieren unten in Daumenreichweite; jede Ansicht hat höchstens eine hervorgehobene Hauptaktion. Die Bibliothek zeigt pro Set, wann zuletzt gelernt wurde, und ein gelerntes Set lässt sich mit der letzten Einrichtung in einem Schritt üben.
-- **AK-28 – Installation anbieten** (FR-31, FR-35): In Chrome auf Android lässt sich die App aus den Einstellungen und einmal aus der Bibliothek heraus installieren; danach sind dieselben Sets und derselbe Lernstand in der installierten App vorhanden. Auf iOS erscheint die Anleitung zum Home-Bildschirm schon im Empty State.
 - **AK-21 – Installation und Offline-Start** (NFR-03, NFR-06): Die App kann auf iOS und Android zum Home-Bildschirm hinzugefügt werden und startet nach dem ersten Laden auch im Flugmodus mit allen Daten.
 - **AK-22 – Multiple Choice** (FR-09): In einer Bibliothek mit Sets in mindestens zwei Lernsprachen stammen alle falschen Antwortmöglichkeiten aus dem Set (bzw. den Sets der Sitzung) und von der Sprachseite der jeweiligen Frage; keine falsche Antwort entspricht einer akzeptierten Variante der richtigen.
 - **AK-23 – Beispielset** (FR-05, FR-32, DF-05): Das Beispielset lässt sich aus dem Empty State laden und üben; Einträge mit Varianten und mehreren Bedeutungen sind korrekt abgebildet. Herkunft und Lizenz sind dokumentiert, und Sektionsnamen und -zuschnitt stammen nicht aus dem Prototyp oder einem Lehrwerk.
 - **AK-24 – App-Update** (FR-33, DF-01, DF-11, NFR-05, NFR-19): Ein Bestand mit Sets, Antwortprotokoll und Einstellungen, der mit Version N angelegt wurde, ist nach dem Update auf Version N+1 vollständig und unverändert nutzbar. Ein mit Version N erstelltes Backup lässt sich in Version N+1 wiederherstellen. Eine absichtlich fehlschlagende Migration lässt den bisherigen Bestand unverändert und bietet den Backup-Export an.
 - **AK-25 – Sets und Sektionen verwalten** (FR-02, FR-03, FR-06): Ein leeres Set kann angelegt, Sektionen können erstellt, umbenannt, umsortiert und gelöscht werden; die Reihenfolge bleibt nach Neustart, Export und Reimport erhalten. Das Löschen eines Sets oder einer Sektion mit Einträgen wird vorab mit seinem Umfang angekündigt.
 - **AK-26 – Speicherfehler** (FR-23, NFR-16): Kann der Browser nicht speichern (z. B. bei vollem Speicher), zeigt die App eine verständliche Meldung und meldet die betroffene Änderung nicht als gespeichert.
+- **AK-27 – Bedienung wie eine App** (FR-24, FR-34): In der installierten App ohne Browserleiste führt aus jeder Ansicht ein sichtbarer Weg oben zurück. Auf einem Smartphone liegen Lernen in der Bibliothek, das Bewerten einer Karte und Speichern bzw. Importieren unten in Daumenreichweite; jede Ansicht hat höchstens eine hervorgehobene Hauptaktion. Die Bibliothek zeigt pro Set, wann zuletzt gelernt wurde, und ein gelerntes Set lässt sich mit der letzten Einrichtung in einem Schritt üben.
+- **AK-28 – Installation anbieten** (FR-31, FR-35): In Chrome auf Android lässt sich die App aus den Einstellungen und einmal aus der Bibliothek heraus installieren; danach sind dieselben Sets und derselbe Lernstand in der installierten App vorhanden. Auf iOS erscheint die Anleitung zum Home-Bildschirm schon im Empty State.
 - **AK-29 – Abrufüben in der Sitzung** (FR-09, FR-10): Eine falsch beantwortete Karte kommt nicht unmittelbar nach wenigen Karten wieder und gilt erst nach mehr als einer richtigen Antwort als geschafft. Bei Multiple Choice erscheinen die Antworten erst nach einem kurzen Moment oder auf Tippen; die falschen Antworten haben, wo das Set Wortarten nennt, dieselbe Wortart wie die richtige.
 - **AK-30 – Lernstand pro Vokabel** (FR-36): Nach Antworten an mehreren Tagen zeigt die Set-Ansicht für beide Richtungen getrennt, wie viele Vokabeln neu, im Aufbau und sicher sind; mehrere richtige Antworten am selben Tag rücken eine Vokabel nur eine Phase vor, nur durch Multiple Choice wird keine Vokabel „sicher“. Ein Backup mit Antworten aus der Zeit vor M6 ergibt nach dem Wiederherstellen denselben Lernstand.
-- **AK-31 – Wiederholen nach Plan** (FR-37): Mit einer festen Uhr gespielt, sind Vokabeln nach den Abständen ihrer Phase fällig; Bibliothek und Set-Ansicht zeigen die Zahl, „Jetzt wiederholen“ fragt genau die fälligen und wenige neue ab. Die freie Einrichtung bleibt erreichbar, ihre Antworten verändern den Lernstand.
+- **AK-31 – Wiederholen nach Plan** (FR-37): Mit einer festen Uhr gespielt, sind Vokabeln nach den Abständen ihrer Phase fällig; Bibliothek und Set-Ansicht zeigen die Zahl, „Wiederholen“ fragt genau die fälligen und wenige neue ab. Die freie Einrichtung bleibt erreichbar, ihre Antworten verändern den Lernstand.
 - **AK-32 – Vorbereitung auf einen Test** (FR-38, zurückgestellt mit FR-38): Mit einem Termin in fünf Tagen schlägt die App bis dahin mehrere Lerntage vor, fragt überwiegend in die Lernsprache ab und kehrt nach dem Termin zum normalen Plan zurück.
 - **AK-33 – Mehrere Sets** (FR-39): Zwei Sets mit demselben Sprachpaar lassen sich in einer Sitzung lernen, Sets mit anderem Sprachpaar nicht; danach zeigt jedes Set seinen eigenen, richtigen Lernstand, und das Löschen des einen lässt die Lerndaten des anderen vollständig.
 - **AK-34 – Vorlesen** (FR-40): Auf iPhone, iPad und dem Android-Testgerät liest die App englische Vokabeln mit einer englischen Stimme vor, auch offline und als installierte App; ohne passende Stimme erscheint kein Knopf zum Vorlesen.
@@ -526,6 +526,8 @@ Diese Indikatoren sind Ziele für eine spätere Evaluation und keine bereits nac
 
 ## 10. Risiken und offene Punkte für das TDD
 
+Alle hier genannten Risiken sind im TDD behandelt und mit Arbeitspaketen umgesetzt; der heutige Umgang und verbliebene offene Fragen stehen in TDD Kap. 18 (offene Punkte O-xx) und bei den Entscheidungen (Kap. 17). Die Liste bleibt als Begründung stehen.
+
 - **R-01 – Datenlöschung durch den Browser:** Browser können lokal gespeicherte Daten entfernen – insbesondere Safari auf iOS/iPadOS bei Websites, die einige Tage nicht genutzt wurden und nicht zum Home-Bildschirm hinzugefügt sind. Verhalten mit und ohne Installation sowie mit und ohne gewährten dauerhaften Speicher muss auf den Zielgeräten praktisch geprüft und dokumentiert werden. Backup-Erinnerung und Installationsempfehlung (FR-31) sind die wichtigsten Gegenmaßnahmen.
 - **R-02 – Identität nach externer Bearbeitung:** Entfernte oder geänderte IDs erschweren ein sicheres Update. Das Format muss die Erhaltung von IDs für Korrekturen klar erklären; mehrdeutige Fälle benötigen eine sichere, verständliche Behandlung.
 - **R-03 – Replace und Teil-Exporte:** Der Umfang einer Ersetzung muss in der Datei erkennbar sein, damit nicht versehentlich das gesamte Set ersetzt wird.
@@ -542,19 +544,15 @@ Diese Punkte sind im TDD zu konkretisieren; sie sollen nicht durch unklare Annah
 
 ---
 
-## 11. Ausblick und Prioritäten späterer Iterationen
+## 11. Ausblick und Ideenspeicher
 
-### Priorität 1: Didaktik und Lernwirksamkeit verbessern
+Neue Lernfunktionen folgen dem Prinzip aus 3.7: Sie sollen nachweisbar beim Behalten, Abrufen und gezielten Wiederholen helfen. Was einen Meilenstein hat, steht in 5.3 und bei den Anforderungen (Kap. 6). Was nur eine Idee ist, sammelt der Ideenspeicher; eine Idee wird erst bei ihrer Wiederaufnahme zu Anforderungen ausgearbeitet und mit dem Nutzer geplant.
 
-In M6 aufgenommen (FR-09, FR-10, FR-36, FR-37, FR-39). Zurückgestellt aus M6 (Ideenparkplatz): die Vorbereitung auf einen Test mit Termin (FR-38, AK-32); wieder aufnehmen, wenn Nutzende sich eine gezielte Vorbereitung auf Klassenarbeiten wünschen. Offen bleiben danach ein Planverfahren, das sich aus der eigenen Lernhistorie anpasst, Abfragen im Satzzusammenhang (z. B. Lückensätze aus Beispielsätzen) und Fortschrittsübersichten über längere Zeiträume.
+### 11.1 Als Nächstes
 
-- Verteiltes Wiederholen: Vokabeln abhängig vom individuellen Lernstand zu sinnvollen Zeitpunkten erneut abfragen.
-- Lernplanung, die neue Vokabeln, fällige Wiederholungen und gezieltes Nachlernen sinnvoll kombiniert.
-- Bessere Einschätzung des Beherrschungsgrads einzelner Vokabeln über mehrere Sitzungen hinweg.
-- Lernmodi für verschiedene Situationen, beispielsweise kurzfristige Vorbereitung auf einen Test oder langfristigen Aufbau eines Wortschatzes.
-- Nutzbare Rückmeldungen und Fortschrittsübersichten, die motivieren, ohne falsche Genauigkeit vorzutäuschen.
+Noch ohne Meilenstein, aber als nächste Schritte vorgesehen:
 
-### Priorität 2: Aktiver Abruf mit freier Eingabe
+**Aktiver Abruf mit freier Eingabe**
 
 - Lernende geben die Übersetzung selbst ein, statt nur aus Auswahlmöglichkeiten zu wählen.
 - Die Bewertung berücksichtigt Groß-/Kleinschreibung, überflüssige Leerzeichen, explizit hinterlegte Antwortvarianten und sprachspezifische Schreibweisen.
@@ -562,27 +560,19 @@ In M6 aufgenommen (FR-09, FR-10, FR-36, FR-37, FR-39). Zurückgestellt aus M6 (I
 - Kurzformen wie „jede/-r/-s“ müssen durch explizite akzeptierte Varianten abgebildet werden können, etwa „jeder“, „jede“ und „jedes“.
 - Bei unsicheren Fällen soll die App eine faire Rückmeldung ermöglichen, statt eine nicht identische, aber gültige Übersetzung automatisch abzulehnen.
 
-### Priorität 3: Sprachausgabe
+**Abfragen im Satzzusammenhang:** Lückensätze aus den Beispielsätzen eines Eintrags.
 
-Für die Lernsprache in M6 aufgenommen (FR-40), auf Wunsch von Nutzenden vor dem Wiederholungsplan.
+### 11.2 Ideenspeicher
 
-- Vokabeln und gegebenenfalls Antworten können vorgelesen werden.
-- Die Stimme richtet sich nach der Sprache des Eintrags.
-- Verfügbarkeit und Qualität der Stimmen hängen vom Gerät und Browser ab; externe Dienste dürfen nicht stillschweigend vorausgesetzt werden.
+Jede Idee mit dem Anlass, zu dem sie wieder aufgenommen wird.
 
-### Priorität 4: Spracheingabe
-
-- Die Spracheingabe ist nachrangig gegenüber didaktischen Verbesserungen, freier Texteingabe und Sprachausgabe.
-- Falls umgesetzt, hat lokale Verarbeitung Vorrang. Es darf keinen stillen Rückfall auf Cloud-Verarbeitung geben.
-- Die Funktion muss pro Browser und Sprache geprüft werden; Tastatureingabe bleibt immer verfügbar.
-- Eine unsichere Spracherkennung darf nicht automatisch als Lernfehler gewertet werden, ohne dass Lernende die erkannte Antwort prüfen oder korrigieren können.
-
-### Weitere mögliche Ausbaustufen
-
-- Optionale geräteübergreifende Synchronisierung, falls später ein geeigneter, datenschutzbewusster Mechanismus gewünscht ist.
-- Zusätzliche Sprachen, grammatische Merkmale und spezifische Lernmodi.
-- Komfortfunktionen zur Unterstützung der externen Erstellung und Qualitätskontrolle von Lernmaterial, ohne die lokale und einfache Grundarchitektur aufzugeben.
-- Die Bibliothek nach Lehrwerk gruppieren. Das Lernen über mehrere Sets hinweg ist in M6 aufgenommen (FR-39), Filter nach Sprache und Archiv mit FR-43.
+- **Vorbereitung auf einen Test (FR-38, AK-32):** Termin pro Set, bis dahin ein verdichteter Plan mit Schwerpunkt auf der Richtung in die Lernsprache. Zurückgestellt am 22. November 2026; der Entwurf steht in FR-38 und TDD 12.9. Wieder aufnehmen, wenn Nutzende sich eine gezielte Vorbereitung auf Klassenarbeiten wünschen.
+- **Set per Link teilen:** Ein Set steckt komprimiert im Teil der Adresse nach `#` (etwa `…/#/import/<daten>`), den der Browser nie an den Server sendet; wer den Link öffnet, bekommt die gewohnte Vorschau zum Hinzufügen. So lässt sich ein Set ohne Datei und ohne Server weitergeben. Wieder aufnehmen, wenn Nutzende Sets untereinander austauschen wollen.
+- **Plan aus der eigenen Lernhistorie:** Abstände, die sich nach den eigenen Antworten richten statt nach festen Phasen (TDD 12.7 ist dafür austauschbar angelegt). Wieder aufnehmen, wenn genug Lernhistorie vorliegt, um feste und angepasste Abstände zu vergleichen (PI-06).
+- **Fortschritt über längere Zeit:** eine Übersicht, wie sich der Lernstand über Wochen und Monate entwickelt, die motiviert, ohne falsche Genauigkeit vorzutäuschen. Wieder aufnehmen, wenn Lernende oder Eltern danach fragen.
+- **Bedeutungen getrennt bewerten:** Hat ein Wort mehrere Bedeutungen (4.5), zählt heute die Karte als Ganzes; später könnte jede Bedeutung ihren eigenen Lernstand haben. Wieder aufnehmen, wenn Karten mit mehreren Bedeutungen sich als hartnäckig erweisen.
+- **Spracheingabe:** Antworten sprechen statt tippen. Dafür gilt: nachrangig gegenüber didaktischen Verbesserungen und freier Eingabe; lokale Verarbeitung hat Vorrang, ohne stillen Rückfall auf Cloud-Verarbeitung; je Browser und Sprache zu prüfen, Tastatureingabe bleibt immer verfügbar; eine unsichere Erkennung wird nicht als Fehler gewertet, ohne dass Lernende die erkannte Antwort prüfen oder korrigieren können. Wieder aufnehmen, wenn Geräte verlässlich lokal erkennen.
+- **Synchronisierung zwischen Geräten:** nur mit einem geeigneten, datenschutzbewussten Mechanismus ohne eigenes Backend (1.3, 3.3). Bis dahin dient das Backup dem Umzug. Wieder aufnehmen, wenn ein solcher Mechanismus verfügbar ist und Nutzende regelmäßig mehrere Geräte verwenden.
 
 ---
 
@@ -613,3 +603,4 @@ Das TDD muss insbesondere sicherstellen, dass die zentrale Produktanforderung er
 | 2.13 | 26. November 2026 | Hilfe für Kinder und Eltern: FR-44 und AK-38 (Hinweise am Ort, Lernplan mit Elternabschnitt, „Über den Vokabeltrainer“ aus den Einstellungen). Ausgelöst durch die Beobachtung des Nutzers, dass die Lernstufe beim ersten Set und das Lernprinzip für ältere Kinder und Eltern mehr Erklärung brauchen; Brainstorming und klickbarer Entwurf (Version 14) | Claude (Anthropic), Modelle Claude Opus 5.5 und Claude Sonnet 5.5, in Zusammenarbeit mit dem Nutzer |
 | 2.14 | 28. November 2026 | FR-43: Nennt eine neue Datei keine Lernstufe, lässt sich in der Vorschau auch eine neue eingeben, nicht nur eine vorhandene wählen. Ausgelöst durch die Rückmeldung des Nutzers, dass eine passende Lernstufe sonst erst über „Bearbeiten“ zu setzen war | Claude (Anthropic), Modell Claude Opus 5.5, in Zusammenarbeit mit dem Nutzer |
 | 2.15 | 16. Dezember 2026 | Was ist neu?: FR-45 und AK-39 (Liste der Änderungen nach Datum in den Einstellungen und als `CHANGELOG.md`, nicht rückwirkend, ohne Versionsnummern). Ausgelöst durch den Wunsch des Nutzers nach einem datumsbasierten Changelog in App und Repository | Claude (Anthropic), Modell Claude Opus 5.5, in Zusammenarbeit mit dem Nutzer |
+| 2.16 | 16. Dezember 2026 | Aufgeräumt mit frischem Blick: Status im Kopf, Kap. 5 ohne Bezug auf eine „nächste Version“, Bedeutung von MUST/SHOULD/LATER; Kap. 11 neu geordnet in „Als Nächstes“ (freie Eingabe, Lückensätze) und **Ideenspeicher** mit Anlass zur Wiederaufnahme (Test-Vorbereitung FR-38, Set per Link, angepasster Plan, Fortschritt über längere Zeit, Bedeutungen getrennt bewerten, Spracheingabe, Synchronisierung); gestrichen: Gruppieren nach Lehrwerk, Vorlesen der Bedeutungsseite, zwei unbestimmte Ausbaustufen; Verweise darauf in 1.3, 4.5, 5.1, 5.2, FR-38; veraltete Stellen an den Stand angepasst: Hilfe mit Formatbeispiel in „Vokabelset hinzufügen“ (3.2, FR-28, AK-14, D-71), Bibliothek ohne Hilfe und Backup (FR-34, D-72), Abfrageform allgemein (FR-11, AK-17), „Wiederholen“ (FR-37, AK-31), Kap. 10 verweist auf TDD Kap. 17 und 18; Akzeptanzkriterien nach Nummer geordnet. Ausgelöst durch den Vergleich mit einem Vokabeltrainer eines Spanischlehrers | Claude (Anthropic), Modell Claude Opus 5.5, in Zusammenarbeit mit dem Nutzer |
