@@ -5,13 +5,15 @@ import { defineConfig } from "vitest/config";
 import { viteSingleFile } from "vite-plugin-singlefile";
 import { PUBLISHED_DOCS } from "./scripts/precache.ts";
 
-/** App-Version (TDD 4.2): Version aus package.json plus kurzer Git-Commit, z. B. `0.1.0+a1b2c3d`. */
+/**
+ * App-Version (TDD 4.2, D-78): Datum des Commits plus kurzer Git-Commit, z. B. `2026-12-16+a1b2c3d`.
+ * Das Datum ist der Tag des Squash-Merge, wie in „Was ist neu?“; Versionsnummern gibt es nicht.
+ */
 function appVersion(): string {
-  const { version } = JSON.parse(readFileSync("package.json", "utf8")) as { version: string };
   try {
-    return `${version}+${execSync("git rev-parse --short HEAD", { encoding: "utf8" }).trim()}`;
+    return execSync("git log -1 --format=%cs+%h", { encoding: "utf8" }).trim();
   } catch {
-    return version;
+    return new Date().toISOString().slice(0, 10);
   }
 }
 

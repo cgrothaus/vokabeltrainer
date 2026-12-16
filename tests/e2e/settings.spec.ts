@@ -74,7 +74,7 @@ test("Einstellungen aus dem Empty State mit Version und Weg zum Backup", async (
     page.getByRole("heading", { name: "Lerne Vokabeln mit Karteikarten" }),
   ).toBeVisible();
   await openSettings(page);
-  await expect(page.getByText(/^Version \d+\.\d+\.\d+\+\w+$/)).toBeVisible();
+  await expect(page.getByText(/^Version \d{4}-\d{2}-\d{2}\+[0-9a-f]+$/)).toBeVisible();
 
   // Ohne Sets bleiben nur die Einstellungen zum Löschen.
   await page.getByRole("button", { name: "Alle Daten löschen" }).click();
