@@ -1,8 +1,8 @@
 # TDD: Allgemeiner, mobiler Vokabeltrainer
 
-**Version:** 2.83 – Aufgeräumt, Ideenspeicher im PRD  
+**Version:** 2.84 – Umsetzungsplan M7: Schreiben und Anwenden  
 **Stand:** 16. Dezember 2026  
-**Bezug:** PRD 2.16 (`PRD_Vokabeltrainer_Allgemein_v2.md`), Formatspezifikation Version 1 (`Formatspezifikation_Vokabelset_v1.md`), Review-Notizen (`20261019_TDD_v1_Review_Notizen.md`)  
+**Bezug:** PRD 2.17 (`PRD_Vokabeltrainer_Allgemein_v2.md`), Formatspezifikation Version 1 (`Formatspezifikation_Vokabelset_v1.md`), Review-Notizen (`20261019_TDD_v1_Review_Notizen.md`)  
 **Status:** In Umsetzung; Sollzustand der App, Umsetzungsstand nur in Kapitel 21  
 **Entstehung und Autorenschaft:** siehe Kapitel 20 (Änderungshistorie)
 
@@ -754,7 +754,7 @@ Grundlage ist eine Recherche zur Didaktik (D-55): Der stärkste belegte Hebel f�
 - **Anzeige (D-62):** In der Set-Ansicht stehen in der Karte „Lernstand“ unter den Kacheln (12.6) zwei Zeilen, Lernsprache → Muttersprache zuerst: Sprachpaar („Englisch → Deutsch“), ein geteilter Balken (sicher in `--accent`, im Aufbau in `--accent-mid`, neu in der Grundfarbe) und „12 sicher · 20 im Aufbau · 25 neu“, Stufen ohne Vokabel entfallen (`components/learningStatus.ts`). Ohne Sitzung bleibt es bei „Mit diesem Set hast du noch nicht gelernt.“. In der Bibliothek ein geteilter Balken über beide Richtungen zusammen (12.6). Der Balken ist Schmuck (`aria-hidden`), das Gezeigte steht als Text daneben bzw. unsichtbar für Screenreader.
 - **Erklärung (FR-42, D-64, seit S-57):** Unter den Zeilen je Richtung steht ein Satz zur Regel hinter „sicher“ mit dem Link „Wie funktioniert das?“ auf `#/help/learning` (`views/learningHelp.ts`, Ansicht „Wie lerne ich mit dem Plan?“, Aufbau wie die Hilfe in 13.3). Die Einrichtung sagt oben, dass für den Lernstand jede Vokabel einmal am Tag zählt, das Ergebnis einer Sitzung dasselbe mit dem Hinweis auf die Bibliothek. Wer Abstände oder Zählregeln dieses Kapitels ändert, passt den Text der Hilfeseite an, ebenso die Liste der Fächer mit ihren Pausen (`BOXES` in `learningHelp.ts`). Seit S-61 (D-74) erklärt die Seite zusätzlich, warum es die Stufen Multiple Choice, Karteikarte und Buchstaben gibt, und hat einen Abschnitt „Für Eltern“; der Link „Wie funktioniert das?“ steht auch in der Einrichtung und in „Zusammen lernen“ und ist aus den Einstellungen erreichbar.
 
-Akzeptierte Varianten wertet bisher nur die Abfrageform Buchstaben aus (12.3, gleich lange Varianten); später auch eine freie Eingabe.
+Akzeptierte Varianten wertet bisher nur die Abfrageform Buchstaben aus (12.3, gleich lange Varianten); mit M7 auch das Tippen (FR-46, S-67).
 
 ### 12.8 Wiederholen nach Plan (FR-37, D-57, ab S-50)
 
@@ -1327,6 +1327,7 @@ Geprüft am 18. bis 20. Oktober 2026; Quellen 30–45 aus der Recherche zur Dida
 | 2.81 | 1. Dezember 2026 | S-63 Vorlage für den KI-Chat: Formatspezifikation mit vollständigen Angaben beim richtigen Eintrag, festen Werten für Wortart und Genus, die ergänzt werden dürfen, Vorlagen ohne Änderungshistorie (12.3, 13.1, D-77, D-65); Testbedingungen Länge und Vollständigkeit, Kriterien für Zusatzangaben (15.7); E2E-16 (15.4) | Claude (Anthropic), Modell Claude Opus 5.5, in Zusammenarbeit mit dem Nutzer |
 | 2.82 | 16. Dezember 2026 | S-64 Was ist neu?: `CHANGELOG.md` als einzige Quelle, in der App unter „Über die App“ (4.2, 13.6, D-78); Parser und Wächtertest (15.2), E2E-38 (15.4) | Claude (Anthropic), Modell Claude Opus 5.5, in Zusammenarbeit mit dem Nutzer |
 | 2.83 | 16. Dezember 2026 | Aufgeräumt zusammen mit PRD 2.16: Status im Kopf; 12.9 und S-52 verweisen auf den Ideenspeicher (PRD 11.2); O-09 (Rest zu den nächsten Gerätechecks) und O-10 (Gruppieren nach Lehrwerk gestrichen) | Claude (Anthropic), Modell Claude Opus 5.5, in Zusammenarbeit mit dem Nutzer |
+| 2.84 | 16. Dezember 2026 | Umsetzungsplan M7 „Schreiben und Anwenden“ (21) mit S-65 bis S-69 nach PRD 2.17; 12.7 nennt das Tippen | Claude (Anthropic), Modell Claude Opus 5.5, in Zusammenarbeit mit dem Nutzer |
 
 ---
 
@@ -1531,6 +1532,16 @@ Zuschnitt nach der Recherche zur Didaktik vom 31. Oktober 2026 und dem Brainstor
 - ✅ **S-64** Was ist neu? (4.2, 13.6, D-78): `CHANGELOG.md` als einzige Quelle, in der App unter „Über die App“ als Seite „Was ist neu?“; Pflegeregeln in D-78 und CLAUDE.md; außerhalb des Plans von M6 auf Wunsch des Nutzers – FR-45, AK-39  
   Erledigt am 16. Dezember 2026. Umsetzung: `src/domain/changelog.ts` (testgetrieben), `src/content/changelog.ts` (Einbettung per `?raw`), `views/newsHelp.ts` mit Route `/help/news`, Symbol `news`, Zeile in `settings.ts`; Wächtertest `tests/format/changelog.test.ts`, E2E-38, E2E-20 nimmt die Seite auf. Erster Eintrag ist das Paket selbst; frühere Änderungen bleiben ohne Eintrag.
 - 🔲 **S-56** Gerätechecks M6 (15.5) auf iPhone, iPad und Android-Smartphone: Sitzung mit Pause vor den Antworten, Weitergehen nach richtiger Antwort (mit VoiceOver: wird „Richtig.“ noch vorgelesen? Halten auf dem Inhalt pausiert es, auch nach Scrollen in langen Details, ohne Markieren und Kontextmenü, D-73) und Buchstaben-Kacheln (auch mit VoiceOver), Vorlesen, Fälliges in der Bibliothek, Messung des Lernstands – AK-29 bis AK-31, AK-33 bis AK-35, TAK-15
+
+### M7 – Schreiben und Anwenden
+
+Zuschnitt nach dem Vergleich mit dem Vokabeltrainer eines Spanischlehrers am 16. Dezember 2026 (PRD 2.17). Entscheidungen des Nutzers dabei: Tippen mit Tasten für die Sonderzeichen der Sprache und abgeschalteter Autokorrektur; tolerante Prüfung mit Rückmeldung bei Beinahe-Treffern und einem Hinweis vor der Lösung; eine Antwort, die erst mit Hilfe oder im zweiten Versuch richtig ist, zählt wie „Nochmal“; keine Punkte; Lückensätze vor der Test-Vorbereitung (FR-38); KI-Chats ergänzen fehlende Beispielsätze immer, gekennzeichnet. D-Nummern und Richtwerte entstehen bei der Planung jedes Pakets. Die Pakete laufen nacheinander, weil sie alle die Lernsitzung berühren; nur S-66 ändert das gespeicherte Datenmodell.
+
+- 🔲 **S-65** Spike Tippen im klickbaren Entwurf (13.7): Karte mit Eingabefeld (Autokorrektur, Großschreibung und Wortvorschläge aus), Sonderzeichen-Tasten aus den Wörtern des Sets, Prüfen, Hinweis, Rückmeldungen zu Akzent und Artikel, Layout bei offener Tastatur; der Nutzer prüft auf iPhone, iPad und Android-Smartphone (Platz, Vorschlagsleiste je Tastatur). Ergebnis entscheidet, wie Tippen und Buchstaben im Plan zusammenspielen – FR-46
+- 🔲 **S-66** Datenmodell v3 (7.4, 12.4): Abfrageformen für Tippen und Lückensatz im Protokoll, Lückenwort und Kennzeichnung „ergänzt“ an Beispielsätzen; Schritt in `storage/schema.ts`, Eintrag in der Kette, Fixtures `db/v3.json` und `backup/v3.json`; neue optionale Felder im Set-Format (Validator, Schema, Formatspezifikation), Formatversion bleibt 1 – FR-11, FR-33, FR-47, AK-24
+- 🔲 **S-67** Tippen in die Lernsprache (12.3, 12.8): Prüfung, Beinahe-Treffer, Hinweis und Sonderzeichen testgetrieben in `domain/`, Karte in der Sitzung, Wertung mit Hilfe als „Nochmal“, Einbindung in Plan und „Selbst auswählen“, Hilfeseite zum Lernplan – FR-09, FR-37, FR-46, AK-40
+- 🔲 **S-68** Lückensätze (12.3, 13.1, 15.7): Abfrageform, Einsatzort und Wahl für Lernende (mit dem Nutzer zu diskutieren), Anzeige ergänzter Sätze, Formatspezifikation und Vorlagen (Lücke markieren, fehlende Sätze ergänzen; Länge der Vorlage für Gemini), LLM-Test – FR-20, FR-47, AK-13, AK-41
+- 🔲 **S-69** Gerätechecks M7 (15.5) auf iPhone, iPad und Android-Smartphone: Tippen mit offener Tastatur, Vorschlagsleiste und Autokorrektur je Tastatur, Sonderzeichen-Tasten, Lückensätze, auch mit VoiceOver; dazu der Rest von O-09 (ChatGPT-App auf dem Handy, Korrektur mit LLM-Apps) – AK-40, AK-41
 
 ### Zurückgestellt
 

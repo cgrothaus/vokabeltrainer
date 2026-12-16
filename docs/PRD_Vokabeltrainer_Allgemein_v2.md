@@ -2,7 +2,7 @@
 
 ## Allgemeiner, mobiler Vokabeltrainer
 
-**Version:** 2.16 – Aufgeräumt, Ideenspeicher  
+**Version:** 2.17 – Meilenstein M7: Schreiben und Anwenden  
 **Stand:** 16. Dezember 2026  
 **Status:** In Umsetzung; an Nutzende ausgeliefert seit M2, Umsetzungsstand im TDD (Kap. 21)  
 **Ausgangspunkt (historisch):** HTML-Prototyp „Vokabeltrainer Englisch“  
@@ -175,13 +175,13 @@ Die Liste fasst den Umfang zusammen; verbindlich sind die jeweils referenzierten
 - Weiterarbeiten mit dem vorhandenen lokalen Bestand nach jedem App-Update (FR-33, DF-11).
 - Eine Oberfläche, die sich wie eine App bedient, mit Lernen im Mittelpunkt und einem Angebot zur Installation (FR-34, FR-35).
 - Lernen mit Plan: Lernstand pro Vokabel und Richtung, Wiederholen fälliger Vokabeln mit einem empfohlenen Einstieg, Lernen über mehrere Sets, Vorlesen der Lernsprache und Schreiben ohne Tastatur (FR-36, FR-37, FR-39–FR-41). Die Vorbereitung auf einen Test (FR-38) ist zurückgestellt (Ideenspeicher, Kap. 11).
+- Schreiben und Anwenden: Vokabeln in der Lernsprache selbst tippen, mit Hilfen statt sofortiger Lösung, und in Lückensätzen im Satzzusammenhang anwenden (FR-46, FR-47).
 
 ### 5.2 Bewusst nicht Teil des Umfangs
 
 - Automatische Synchronisierung zwischen Geräten (Ideenspeicher, Kap. 11).
 - Benutzerprofile oder Cloud-Accounts.
 - Integrierte OCR- oder LLM-Verarbeitung.
-- Freie Texteingabe als Bewertungsmodus (LATER, als Nächstes vorgesehen, Kap. 11.1). Das Datenformat bereitet sie über Antwortvarianten bereits vor.
 - Spracheingabe (Ideenspeicher, Kap. 11) und verpflichtende Aussprachefunktionen; das Vorlesen der Lernsprache (FR-40) bleibt ein Angebot.
 - Start der App direkt aus einer lokal gespeicherten Datei (`file://`); dieser Startmodus wird nicht unterstützt.
 - Zusammenführen eines Backups mit vorhandenen Daten; eine Wiederherstellung ersetzt immer den gesamten lokalen Bestand.
@@ -201,6 +201,7 @@ Diese Tabelle legt nur Inhalt und Reihenfolge fest. Arbeitspakete und Umsetzungs
 | **M4 – Korrigieren und aktualisieren** | Erkennen bekannter Sets, Aktualisieren und Ersetzen (auch einzelner Sektionen), Warnung bei lokalen Änderungen seit dem Export | FR-14, FR-15, FR-17, FR-29 |
 | **M5 – Oberfläche als App, Lernen im Mittelpunkt** | Eigene, kindgerechte Gestaltung mit App-Rahmen; Lernen als hervorgehobene Hauptaktion mit Lernstand in der Bibliothek und Schnellstart; Lernsitzung in Daumenreichweite; Installation und lokale Datenhaltung verständlich erklärt, Backup-Erinnerung später und ruhiger; Hinzufügen per Einfügen zuerst; aufgeräumte Pflege; eigenes Layout für Tablets. Grundlage ist eine UX/UI-Durchsicht nach M4 mit klickbarem Entwurf. Keine Änderung am gespeicherten Datenmodell | FR-08, FR-11, FR-24, FR-27, FR-28, FR-31, FR-34, FR-35 |
 | **M6 – Lernen mit Plan** | Grundlage ist eine Recherche zur Didaktik des Vokabellernens nach M4. Zuerst die Sitzung nach Erkenntnissen zum Abrufüben: Fehler kommen später und mehrfach wieder, Multiple Choice erst nach einem eigenen Erinnerungsversuch und mit plausibleren falschen Antworten, Einladung zum lauten Sprechen. Dann Vorlesen der Lernsprache. Danach als gemeinsame Grundlage ein Lernstand pro Vokabel und Richtung in Phasen eines Karteikastens; darauf bauen fällige Wiederholungen mit empfohlenem Einstieg und die Abfrageform nach Lernstand auf; die Vorbereitung auf einen Test mit Termin ist zurückgestellt (FR-38). Zuletzt Lernen über mehrere Sets und Schreiben in der Lernsprache ohne Tastatur. Erste Änderung am gespeicherten Datenmodell seit der Auslieferung, gebündelt in einem Schritt (FR-33) | FR-07–FR-11, FR-33, FR-36, FR-37, FR-39–FR-41 |
+| **M7 – Schreiben und Anwenden** | Ausgelöst durch den Vergleich mit dem Vokabeltrainer eines Spanischlehrers. Zuerst ein Versuch im klickbaren Entwurf, ob Tippen mit Bildschirmtastatur auf dem Smartphone genug Platz lässt und Autokorrektur und Wortvorschläge sich abschalten lassen. Dann Tippen in die Lernsprache mit Tasten für die Sonderzeichen der Sprache, toleranter Prüfung, Rückmeldung bei Beinahe-Treffern und einem Hinweis vor der Lösung; danach Lückensätze aus Beispielsätzen, die KI-Chats ergänzen, wo die Vorlage keine hat. Zweite Änderung am gespeicherten Datenmodell seit der Auslieferung, gebündelt in einem Schritt (FR-33) | FR-09, FR-11, FR-20, FR-33, FR-37, FR-46, FR-47 |
 
 FR-06 (Schutz vor Datenverlust) und FR-16 (Vorschau und Validierung) gelten in jedem Meilenstein für die dort hinzukommenden Aktionen. FR-33 gilt ab der ersten Auslieferung an Nutzende: Ab dann muss jede weitere Version den vorhandenen Bestand übernehmen. Das provisorische Deployment aus M0 dient nur Tests; die endgültige Adresse (eigene Domain) wird vor der ersten Auslieferung an Nutzende festgelegt, weil lokal gespeicherte Daten an die Adresse der App gebunden sind.
 
@@ -269,7 +270,7 @@ Damit die Abfrage das Erinnern übt und nicht nur das Wiedererkennen, gilt auße
 - Bei Multiple Choice erscheinen die Antwortmöglichkeiten erst nach einem kurzen Moment, in dem Lernende sich selbst an die Antwort erinnern können. Wer schneller ist, kann sie früher aufrufen.
 - Die falschen Antwortmöglichkeiten sind möglichst plausibel, z. B. von derselben Wortart, aber nie gleichbedeutend mit der richtigen.
 - Die Karteikarte lädt dazu ein, die Antwort vor dem Aufdecken laut zu sagen; das macht die Selbstbewertung verbindlicher.
-- Für die Richtung in die Lernsprache kommt eine Abfrageform hinzu, bei der Lernende das Wort ohne Tastatur aus Buchstaben zusammensetzen (FR-41).
+- Für die Richtung in die Lernsprache kommt eine Abfrageform hinzu, bei der Lernende das Wort ohne Tastatur aus Buchstaben zusammensetzen (FR-41), und eine, bei der sie es selbst tippen (FR-46); Lückensätze üben das Wort im Satz (FR-47).
 
 **FR-10 – Fehlerwiederholung in der Sitzung (MUST)**  
 Falsch beantwortete Vokabeln können innerhalb derselben Sitzung erneut abgefragt werden. Sie kommen erst nach mehreren anderen Karten wieder und gelten erst als geschafft, wenn sie danach mehr als einmal gewusst wurden; ein zu kurzer Abstand und ein einziges Wiedererkennen täuschen ein Behalten vor, das am nächsten Tag fehlt. Am Sitzungsende werden mindestens die Erstversuchsquote und die beim ersten Versuch falsch beantworteten Vokabeln angezeigt. Fehler können erneut geübt werden.
@@ -300,6 +301,12 @@ Vokabeln in der Lernsprache lassen sich vorlesen, in der Lernsitzung und in der 
 
 **FR-41 – Schreiben ohne Tastatur (SHOULD)**  
 Für die Richtung in die Lernsprache gibt es eine Abfrageform, bei der Lernende das Wort aus angebotenen Buchstaben bzw. Wortteilen zusammensetzen, statt es mit der Bildschirmtastatur zu tippen. Sie übt die Schreibweise, wie sie Vokabeltests verlangen, und wertet nur aus, was eindeutig richtig oder falsch ist; akzeptierte Varianten zählen als richtig.
+
+**FR-46 – Schreiben mit Tastatur (SHOULD)**  
+In Richtung Lernsprache tippen Lernende das Wort selbst. Die Bildschirmtastatur bleibt so schlicht wie möglich: Autokorrektur, automatische Großschreibung und Wortvorschläge sind abgeschaltet, soweit das Gerät es erlaubt, denn sie würden die Schreibweise vorwegnehmen, die geübt werden soll. Für die Sonderzeichen der Lernsprache, etwa á, é, ñ und ü im Spanischen, gibt es eigene Tasten unter dem Eingabefeld; welche, ergibt sich aus den Wörtern des Sets, nicht aus einer festen Liste je Sprache. Die Prüfung ist tolerant, wo es für das Lernen nicht darauf ankommt (Groß- und Kleinschreibung, Leerzeichen, Satzzeichen wie ¿ ¡ ! ?), und streng bei Buchstaben und Akzenten; akzeptierte Varianten zählen als richtig, Kurzformen wie „jede/-r/-s“ über ihre Varianten. Bei einem Beinahe-Treffer sagt die App, woran es liegt (z. B. Akzent fehlt, Artikel fehlt), und lässt einen zweiten Versuch zu; vor der Lösung kann ein Hinweis helfen (z. B. Anfangsbuchstabe und Länge). Wer erst mit Hilfe oder im zweiten Versuch richtig liegt, bekommt eine freundliche Bestätigung, für den Lernstand zählt die Antwort aber wie „Nochmal“: Die Karte kommt in der Sitzung wieder, ihre Phase steigt nicht. Punkte oder Noten gibt es nicht. Wie Tippen und Buchstaben (FR-41) im Plan zusammenspielen, wird nach einem Versuch auf den Geräten festgelegt.
+
+**FR-47 – Lückensätze (SHOULD)**  
+Lernende ergänzen ein Wort in einem Beispielsatz des Eintrags, auch in einer gebeugten Form („Sí, ___ mucha hambre.“ → „tengo“); dazu steht die Bedeutung. Eingegeben wird wie in FR-46. Dafür markiert ein Set in seinen Beispielsätzen das Wort, das die Lücke bildet. Abweichend von „nichts ergänzen“ (FR-20) bitten die Vorlagen für den KI-Chat darum, zu jedem Eintrag ohne Beispielsatz einen einfachen Satz passend zur Lernstufe zu ergänzen; ergänzte Sätze sind gekennzeichnet und in der App als ergänzt erkennbar, gedruckte bleiben unverändert. Vorhandene Sets lassen sich über die Korrekturvorlage nachrüsten. Wo Lückensätze vorkommen (im Plan, in „Selbst auswählen“, als Einstellung) und welche Wahl Lernende dabei haben, wird bei der Planung mit dem Nutzer festgelegt.
 
 **FR-42 – Lernplan erklären (SHOULD)**  
 Die Begriffe des Lernplans („fällig“, „im Aufbau“, „sicher“, „Selbst auswählen“) sind für Lernende verständlich, ohne dass sie ein Handbuch lesen. Kurze Sätze am Ort nennen die Regel, wo die Frage entsteht: in der Lernstand-Karte der Set-Ansicht (wann eine Vokabel „sicher“ ist), in der Einrichtung (was für den Lernstand zählt) und im Ergebnis einer Sitzung. Eine eigene, kurze Hilfeseite erklärt das Prinzip im Zusammenhang: Karteikasten, wachsende Abstände, die drei Stufen und der Unterschied zwischen dem Plan und der eigenen Auswahl; sie ist aus der Set-Ansicht erreichbar.
@@ -342,6 +349,7 @@ Zusätzlich gilt:
 
 - Die App enthält eine **kopierbare Prompt-Vorlage** (nur in der App, nicht in der Spezifikation), mit der ein LLM aus einem Foto, einer Buchseite oder einer Wortliste ein importierbares Set erzeugt, sowie eine Vorlage für die Korrektur eines exportierten Sets unter Erhalt der IDs.
 - Die Beispiele in der Spezifikation verwenden ausschließlich Inhalte, die die Anforderungen aus FR-32 erfüllen.
+- Ein Set gibt die Vorlage treu wieder; ergänzt werden nur Wortart und Genus, wo sie eindeutig sind, und gekennzeichnete Beispielsätze für Lückensätze (FR-47).
 
 **FR-32 – Rechtlich unbedenkliches Beispielset (MUST)**  
 Die App liefert ein Beispielset mit, das im Empty State über „Beispielset ausprobieren“ geladen werden kann und zugleich als realistischer Testdatensatz dient. Dafür gilt:
@@ -510,6 +518,8 @@ Die nächste Version gilt als fachlich erfolgreich, wenn mindestens die folgende
 - **AK-37 – Volle Bibliothek ordnen** (FR-43): Mit Sets in zwei Lernsprachen zeigt die Bibliothek einen Filter nach Sprache, der nach dem Neuladen gemerkt ist; bei fünf und mehr Sets einer Sprache stehen die drei zuletzt gelernten oben. Ein archiviertes Set erscheint nur im Archiv, nicht in „Zusammen lernen“ und „Weiterlernen“, und lässt sich mit unverändertem Lernstand zurückholen; das Archiv übersteht ein Backup. Zwei ausgewählte Sets bekommen in einem Schritt dieselbe neue Lernstufe.
 - **AK-38 – Hilfe für Kinder und Eltern** (FR-44): „Weitere Angaben“ nennt unter der Lernstufe ein Beispiel und wofür sie dient. Im Eintragsformular erklären kurze Sätze „Variante“ und „Wortformen“, die Einrichtung sagt, was der Regler „Multiple Choice“ bewirkt, und „Zusammen lernen“ sagt in einem Satz, was in der Runde passiert. In den Einstellungen führen unter „Über die App“ zwei Zeilen zu „Wie lerne ich mit dem Plan?“ (mit Abschnitt „Für Eltern“) und zu „Über den Vokabeltrainer“; die Einrichtung verlinkt den Lernplan.
 - **AK-39 – Was ist neu?** (FR-45): In den Einstellungen führt unter „Über die App“ die Zeile „Was ist neu?“ zu einer Seite, die den Inhalt von `CHANGELOG.md` je Datum zeigt, das Neueste oben, mit ausgeschriebenem Datum. Sie ist ohne Netz und ohne Verstöße gegen die Barrierefreiheitsprüfung (NFR-09 bis NFR-13) lesbar. Die Einträge nennen keine Projektnummern und keine Links.
+- **AK-40 – Schreiben mit Tastatur** (FR-46): In Richtung Lernsprache lässt sich ein Wort tippen; auf iPhone und Android-Smartphone erscheinen dabei keine Autokorrektur und, wo das Gerät es zulässt, keine Wortvorschläge, und Frage, Eingabe und Prüfen bleiben mit offener Tastatur sichtbar. Ein spanisches Set bietet Tasten für á é í ó ú ñ ü, ein englisches keine. „la mesa“, „La Mesa“ und „la  mesa“ zählen als richtig, „la mésa“ nicht; „mesa“ zu „la mesa“ meldet den fehlenden Artikel, „cafe“ zu „el café“ den fehlenden Akzent. Eine Antwort nach Hinweis oder zweitem Versuch lässt die Phase der Karte unverändert und bringt sie in der Sitzung wieder; das Protokoll hält die Abfrageform fest.
+- **AK-41 – Lückensätze** (FR-47): Ein Eintrag mit markiertem Beispielsatz lässt sich als Lückensatz abfragen, auch mit gebeugter Form in der Lücke. Ein mit der Vorlage aus einem Foto ohne Beispielsätze erzeugtes Set enthält zu den Einträgen gekennzeichnete, ergänzte Sätze mit markierter Lücke, die die App als ergänzt zeigt; gedruckte Sätze bleiben wörtlich. Sets ohne markierte Lücken lassen sich weiter importieren und lernen.
 
 ### 9.1 Produktindikatoren für spätere Evaluation
 
@@ -550,17 +560,7 @@ Neue Lernfunktionen folgen dem Prinzip aus 3.7: Sie sollen nachweisbar beim Beha
 
 ### 11.1 Als Nächstes
 
-Noch ohne Meilenstein, aber als nächste Schritte vorgesehen:
-
-**Aktiver Abruf mit freier Eingabe**
-
-- Lernende geben die Übersetzung selbst ein, statt nur aus Auswahlmöglichkeiten zu wählen.
-- Die Bewertung berücksichtigt Groß-/Kleinschreibung, überflüssige Leerzeichen, explizit hinterlegte Antwortvarianten und sprachspezifische Schreibweisen.
-- Eine begrenzte, nachvollziehbare Fehlertoleranz kann Tippfehler auffangen, darf aber nicht beliebige falsche Übersetzungen akzeptieren.
-- Kurzformen wie „jede/-r/-s“ müssen durch explizite akzeptierte Varianten abgebildet werden können, etwa „jeder“, „jede“ und „jedes“.
-- Bei unsicheren Fällen soll die App eine faire Rückmeldung ermöglichen, statt eine nicht identische, aber gültige Übersetzung automatisch abzulehnen.
-
-**Abfragen im Satzzusammenhang:** Lückensätze aus den Beispielsätzen eines Eintrags.
+Die bisher hier gesammelten nächsten Schritte, freie Eingabe und Abfragen im Satzzusammenhang, sind seit Version 2.17 Meilenstein M7 (FR-46, FR-47). Was danach kommt, wird bei Bedarf aus dem Ideenspeicher gewählt.
 
 ### 11.2 Ideenspeicher
 
@@ -604,3 +604,4 @@ Das TDD muss insbesondere sicherstellen, dass die zentrale Produktanforderung er
 | 2.14 | 28. November 2026 | FR-43: Nennt eine neue Datei keine Lernstufe, lässt sich in der Vorschau auch eine neue eingeben, nicht nur eine vorhandene wählen. Ausgelöst durch die Rückmeldung des Nutzers, dass eine passende Lernstufe sonst erst über „Bearbeiten“ zu setzen war | Claude (Anthropic), Modell Claude Opus 5.5, in Zusammenarbeit mit dem Nutzer |
 | 2.15 | 16. Dezember 2026 | Was ist neu?: FR-45 und AK-39 (Liste der Änderungen nach Datum in den Einstellungen und als `CHANGELOG.md`, nicht rückwirkend, ohne Versionsnummern). Ausgelöst durch den Wunsch des Nutzers nach einem datumsbasierten Changelog in App und Repository | Claude (Anthropic), Modell Claude Opus 5.5, in Zusammenarbeit mit dem Nutzer |
 | 2.16 | 16. Dezember 2026 | Aufgeräumt mit frischem Blick: Status im Kopf, Kap. 5 ohne Bezug auf eine „nächste Version“, Bedeutung von MUST/SHOULD/LATER; Kap. 11 neu geordnet in „Als Nächstes“ (freie Eingabe, Lückensätze) und **Ideenspeicher** mit Anlass zur Wiederaufnahme (Test-Vorbereitung FR-38, Set per Link, angepasster Plan, Fortschritt über längere Zeit, Bedeutungen getrennt bewerten, Spracheingabe, Synchronisierung); gestrichen: Gruppieren nach Lehrwerk, Vorlesen der Bedeutungsseite, zwei unbestimmte Ausbaustufen; Verweise darauf in 1.3, 4.5, 5.1, 5.2, FR-38; veraltete Stellen an den Stand angepasst: Hilfe mit Formatbeispiel in „Vokabelset hinzufügen“ (3.2, FR-28, AK-14, D-71), Bibliothek ohne Hilfe und Backup (FR-34, D-72), Abfrageform allgemein (FR-11, AK-17), „Wiederholen“ (FR-37, AK-31), Kap. 10 verweist auf TDD Kap. 17 und 18; Akzeptanzkriterien nach Nummer geordnet. Ausgelöst durch den Vergleich mit einem Vokabeltrainer eines Spanischlehrers | Claude (Anthropic), Modell Claude Opus 5.5, in Zusammenarbeit mit dem Nutzer |
+| 2.17 | 16. Dezember 2026 | Meilenstein M7 „Schreiben und Anwenden“ (5.1, 5.3): FR-46 Schreiben mit Tastatur (Sonderzeichen-Tasten aus dem Set, Autokorrektur aus, tolerante Prüfung, Beinahe-Treffer, Hinweis; mit Hilfe richtig zählt wie „Nochmal“, keine Punkte) und FR-47 Lückensätze (markierte Lücke im Beispielsatz, KI-Chats ergänzen fehlende Sätze gekennzeichnet, Einsatzort bei der Planung), AK-40 und AK-41; FR-09 und FR-20 ergänzt, freie Eingabe aus 5.2 und 11.1 übernommen. Ausgelöst durch den Vergleich mit dem Vokabeltrainer eines Spanischlehrers; Entscheidungen des Nutzers vom selben Tag | Claude (Anthropic), Modell Claude Opus 5.5, in Zusammenarbeit mit dem Nutzer |
