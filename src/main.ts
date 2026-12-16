@@ -57,6 +57,7 @@ import { entryEditorView } from "./app/views/entryEditor";
 import { exportView } from "./app/views/export";
 import { newSetView, setInfoView } from "./app/views/setInfo";
 import { aboutHelpView } from "./app/views/aboutHelp";
+import { newsHelpView } from "./app/views/newsHelp";
 import { learningHelpView } from "./app/views/learningHelp";
 import { importView } from "./app/views/import";
 import { learnView } from "./app/views/learn";
@@ -510,6 +511,7 @@ async function start(): Promise<void> {
       "/help": helpPage,
       "/help/learning": learningHelpView,
       "/help/about": aboutHelpView,
+      "/help/news": newsHelpView,
       "/learn/*": learnPage,
       "/together/*/*": togetherPage,
       "/archive": archivePage,

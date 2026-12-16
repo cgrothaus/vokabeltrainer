@@ -26,6 +26,7 @@ Ein mobiler Vokabeltrainer, der offline funktioniert. Man installiert ihn als We
 | [PRD](docs/PRD_Vokabeltrainer_Allgemein_v2.md) | Anforderungen, Akzeptanzkriterien, Meilensteine |
 | [TDD](docs/TDD_Vokabeltrainer_Allgemein_v2.md) | Architektur, Datenmodell, Tests, Entscheidungen, Umsetzungsplan (Kap. 21) |
 | [Formatspezifikation](docs/Formatspezifikation_Vokabelset_v1.md) | Dateiformat für Vokabelsets, für Menschen und LLMs gleichermaßen verständlich |
+| [Was ist neu?](CHANGELOG.md) | Änderungen nach Datum, wie die App sie unter „Einstellungen“ zeigt |
 
 ## Entwicklung
 

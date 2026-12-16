@@ -113,6 +113,9 @@ test("Ohne Sets: Bibliothek, Hilfe, Import, Backup, Einstellungen, unbekannte Ad
   await page.goto("./#/help/about");
   findings.push(...(await audit(page, "Über den Vokabeltrainer")));
 
+  await page.goto("./#/help/news");
+  findings.push(...(await audit(page, "Was ist neu")));
+
   await page.goto("./#/import");
   findings.push(...(await audit(page, "Import")));
   await page

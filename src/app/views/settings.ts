@@ -96,6 +96,17 @@ export function settingsView(context: SettingsContext, signal: AbortSignal): Nod
           null,
           h(
             "a",
+            { href: "#/help/news" },
+            icon("news"),
+            h("span", null, "Was ist neu?"),
+            icon("chevron"),
+          ),
+        ),
+        h(
+          "li",
+          null,
+          h(
+            "a",
             { href: "#/help/learning" },
             icon("help"),
             h("span", null, "Wie lerne ich mit dem Plan?"),

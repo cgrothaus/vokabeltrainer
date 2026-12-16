@@ -2,8 +2,8 @@
 
 ## Allgemeiner, mobiler Vokabeltrainer
 
-**Version:** 2.14 – Neue Lernstufe beim Hinzufügen  
-**Stand:** 28. November 2026  
+**Version:** 2.15 – Was ist neu?  
+**Stand:** 16. Dezember 2026  
 **Status:** Entwurf für die nächste Entwicklungsiteration  
 **Ausgangspunkt:** Bestehender HTML-Prototyp „Vokabeltrainer Englisch“  
 **Entstehung und Autorenschaft:** siehe Kapitel 13 (Änderungshistorie)
@@ -227,6 +227,9 @@ Auch mit mehreren Lernsprachen und vielen Sets in Lektionsgröße finden Lernend
 
 **FR-44 – Hilfe für Kinder und Eltern (SHOULD)**  
 Die App erklärt in kurzen Sätzen am Ort, was Felder und Regler bedeuten, wenn der Name allein nicht reicht (Lernstufe, Varianten, Wortformen, Anteil an Multiple Choice, „Zusammen lernen“). Wer mehr wissen will, findet in den Einstellungen unter „Über die App“ zwei Seiten: „Wie lerne ich mit dem Plan?“ erklärt das Lernprinzip (Karteikasten mit wachsenden Pausen, erst Multiple Choice, dann Karteikarte, dann Buchstaben, beide Richtungen) in Kindersprache und in einem eigenen Abschnitt für Eltern; „Über den Vokabeltrainer“ sagt, wo die Daten liegen, was beim KI-Chat mit dem Foto geschieht und dass die App kostenlos und offen ist. Die Texte bleiben kurz, die Tiefe liegt hinter einem Klick.
+
+**FR-45 – Was ist neu? (SHOULD)**  
+Nach einer Aktualisierung können Lernende und Eltern nachlesen, was sich an der App geändert hat: In den Einstellungen führt unter „Über die App“ die Zeile „Was ist neu?“ zu einer Liste nach Datum, das Neueste oben. Sie nennt nur, was man in der App bemerkt (neue Funktionen, geänderte Abläufe, behobene Fehler), in kurzen Sätzen ohne Fachbegriffe, und ist auch ohne Netz lesbar. Dieselbe Liste liegt als `CHANGELOG.md` im Repository. Sie beginnt mit ihrer Einführung; frühere Änderungen werden nicht nachgetragen. Versionsnummern braucht es dafür nicht.
 
 **FR-03 – Sektionen und Reihenfolge (MUST)**  
 Sektionen können angezeigt, ausgewählt, erstellt, umbenannt, umsortiert und – unter Beachtung der enthaltenen Einträge – gelöscht werden. Die Reihenfolge bleibt erhalten.
@@ -506,6 +509,7 @@ Die nächste Version gilt als fachlich erfolgreich, wenn mindestens die folgende
 - **AK-36 – Lernplan erklären** (FR-42): Die Set-Ansicht eines gelernten Sets nennt unter dem Lernstand die Regel hinter „sicher“ und verweist auf die Hilfeseite „Wie lerne ich mit dem Plan?“; sie erklärt Karteikasten, Abstände, „neu“, „im Aufbau“ und „sicher“ sowie „Wiederholen“, „Neue Vokabeln lernen“ und „Selbst auswählen“, ist ohne Verstöße gegen die Barrierefreiheitsprüfung (NFR-09 bis NFR-13) lesbar und braucht kein Netz. Die Einrichtung und das Ergebnis einer Sitzung nennen, dass für den Lernstand jede Vokabel einmal am Tag zählt.
 - **AK-37 – Volle Bibliothek ordnen** (FR-43): Mit Sets in zwei Lernsprachen zeigt die Bibliothek einen Filter nach Sprache, der nach dem Neuladen gemerkt ist; bei fünf und mehr Sets einer Sprache stehen die drei zuletzt gelernten oben. Ein archiviertes Set erscheint nur im Archiv, nicht in „Zusammen lernen“ und „Weiterlernen“, und lässt sich mit unverändertem Lernstand zurückholen; das Archiv übersteht ein Backup. Zwei ausgewählte Sets bekommen in einem Schritt dieselbe neue Lernstufe.
 - **AK-38 – Hilfe für Kinder und Eltern** (FR-44): „Weitere Angaben“ nennt unter der Lernstufe ein Beispiel und wofür sie dient. Im Eintragsformular erklären kurze Sätze „Variante“ und „Wortformen“, die Einrichtung sagt, was der Regler „Multiple Choice“ bewirkt, und „Zusammen lernen“ sagt in einem Satz, was in der Runde passiert. In den Einstellungen führen unter „Über die App“ zwei Zeilen zu „Wie lerne ich mit dem Plan?“ (mit Abschnitt „Für Eltern“) und zu „Über den Vokabeltrainer“; die Einrichtung verlinkt den Lernplan.
+- **AK-39 – Was ist neu?** (FR-45): In den Einstellungen führt unter „Über die App“ die Zeile „Was ist neu?“ zu einer Seite, die den Inhalt von `CHANGELOG.md` je Datum zeigt, das Neueste oben, mit ausgeschriebenem Datum. Sie ist ohne Netz und ohne Verstöße gegen die Barrierefreiheitsprüfung (NFR-09 bis NFR-13) lesbar. Die Einträge nennen keine Projektnummern und keine Links.
 
 ### 9.1 Produktindikatoren für spätere Evaluation
 
@@ -608,3 +612,4 @@ Das TDD muss insbesondere sicherstellen, dass die zentrale Produktanforderung er
 | 2.12 | 22. November 2026 | Volle Bibliothek ordnen: FR-43 und AK-37 (Filter nach Sprache, zuletzt gelernte Sets oben, Archiv nach Lernstufe, Auswahl mehrerer Sets für Lernstufe und Archiv, Vorschlag der Lernstufe beim Hinzufügen); Ausblick angepasst (11). Ausgelöst durch die Frage des Nutzers, wie eine Bibliothek mit drei Fremdsprachen in der Oberstufe handhabbar bleibt; Brainstorming und klickbarer Entwurf | Claude (Anthropic), Modell Claude Opus 5.5, in Zusammenarbeit mit dem Nutzer |
 | 2.13 | 26. November 2026 | Hilfe für Kinder und Eltern: FR-44 und AK-38 (Hinweise am Ort, Lernplan mit Elternabschnitt, „Über den Vokabeltrainer“ aus den Einstellungen). Ausgelöst durch die Beobachtung des Nutzers, dass die Lernstufe beim ersten Set und das Lernprinzip für ältere Kinder und Eltern mehr Erklärung brauchen; Brainstorming und klickbarer Entwurf (Version 14) | Claude (Anthropic), Modelle Claude Opus 5.5 und Claude Sonnet 5.5, in Zusammenarbeit mit dem Nutzer |
 | 2.14 | 28. November 2026 | FR-43: Nennt eine neue Datei keine Lernstufe, lässt sich in der Vorschau auch eine neue eingeben, nicht nur eine vorhandene wählen. Ausgelöst durch die Rückmeldung des Nutzers, dass eine passende Lernstufe sonst erst über „Bearbeiten“ zu setzen war | Claude (Anthropic), Modell Claude Opus 5.5, in Zusammenarbeit mit dem Nutzer |
+| 2.15 | 16. Dezember 2026 | Was ist neu?: FR-45 und AK-39 (Liste der Änderungen nach Datum in den Einstellungen und als `CHANGELOG.md`, nicht rückwirkend, ohne Versionsnummern). Ausgelöst durch den Wunsch des Nutzers nach einem datumsbasierten Changelog in App und Repository | Claude (Anthropic), Modell Claude Opus 5.5, in Zusammenarbeit mit dem Nutzer |
