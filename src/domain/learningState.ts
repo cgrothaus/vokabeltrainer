@@ -1,16 +1,25 @@
-// Lernstand pro Vokabel und Richtung (TDD 12.7, FR-36, D-56, D-62): Phasen eines Karteikastens
+// Lernstand pro Vokabel und Richtung (TDD 12.7, FR-36, D-56, D-62, D-80): Phasen eines Karteikastens
 // (Leitner), berechnet aus den Antworten, nicht gespeichert. Austauschbar: Ein anderes Verfahren kann
 // dieselbe Historie später neu bewerten.
 import type { Direction, ReviewEvent, StoredSet } from "./model";
 
-/** 0 „neu“ (nie beantwortet), 1–5 im Karteikasten. */
-export type Phase = 0 | 1 | 2 | 3 | 4 | 5;
+/** 0 „neu“ (nie beantwortet), 1–6 im Karteikasten. */
+export type Phase = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
-/** Abstand in Tagen bis zur nächsten Wiederholung, je Phase 1 bis 5 (D-62). */
-export const INTERVALS = [1, 3, 7, 14, 30] as const;
+/** Abstand in Tagen bis zur nächsten Wiederholung, je Phase 1 bis 6 (D-62, D-80). */
+export const INTERVALS = [1, 3, 7, 14, 30, 60] as const;
+
+/** Letzte Phase; sie bleibt, eine Karte darin kommt alle 60 Tage wieder. */
+export const MAX_PHASE = 6;
 
 /** Höchste Phase, die Multiple Choice erreicht: Wiedererkennen festigt weniger als Erinnern. */
 export const CHOICE_MAX_PHASE = 3;
+
+/**
+ * Aus dieser Phase springt das Verstehen (Lernsprache → Muttersprache) mit einer gewussten Antwort
+ * gleich in die letzte (D-80): Wer ein Wort in die Lernsprache übt, festigt das Verstehen mit.
+ */
+export const UNDERSTANDING_JUMP_FROM = 3;
 
 export interface CardState {
   /** Nur Karten mit Antworten haben einen Zustand; sie sind mindestens in Phase 1. */
@@ -19,6 +28,8 @@ export interface CardState {
   readonly lastDay: number;
   /** Der Eintrag wurde seit dieser Antwort inhaltlich geändert (R-04): sofort fällig. */
   readonly stale: boolean;
+  /** Höchste je erreichte Phase; nach einem Fehler höher als `phase` (D-80). */
+  readonly highest: Exclude<Phase, 0>;
 }
 
 /** Schlüssel einer Karte: Eintrag und Richtung. */
@@ -71,6 +82,7 @@ interface Tally {
   rev: string;
   /** Tag der letzten gesehenen Antwort: Je Tag zählt nur die erste. */
   seenDay: number;
+  highest: Exclude<Phase, 0>;
 }
 
 /**
@@ -104,12 +116,19 @@ export function cardStates(
       list.sort((a, b) => (a.occurredAt < b.occurredAt ? -1 : a.occurredAt > b.occurredAt ? 1 : 0));
       const first = list[0]!;
       const day = dayOf(first.occurredAt);
-      const tally: Tally = { phase: 1, lastDay: day, rev: first.entryRev, seenDay: day };
+      const tally: Tally = {
+        phase: 1,
+        lastDay: day,
+        rev: first.entryRev,
+        seenDay: day,
+        highest: 1,
+      };
       for (let i = 1; i < list.length; i++) step(tally, list[i]!, dayOf(list[i]!.occurredAt));
       states.set(cardKey(entryId, direction), {
         phase: tally.phase,
         lastDay: tally.lastDay,
         stale: tally.rev !== current,
+        highest: tally.highest,
       });
     }
   }
@@ -127,13 +146,17 @@ function step(tally: Tally, event: ReviewEvent, day: number): void {
   // Vor der Fälligkeit bestätigt eine richtige Antwort nur (D-62).
   if (event.result === "correct" && !due) return;
   if (event.result === "incorrect") tally.phase = 1;
-  else if (tally.phase < (event.mode === "multipleChoice" ? CHOICE_MAX_PHASE : 5))
-    tally.phase = (tally.phase + 1) as Exclude<Phase, 0>;
+  else if (event.mode === "multipleChoice") {
+    if (tally.phase < CHOICE_MAX_PHASE) tally.phase = (tally.phase + 1) as Exclude<Phase, 0>;
+  } else if (event.direction === "termToMeaning" && tally.phase === UNDERSTANDING_JUMP_FROM)
+    tally.phase = MAX_PHASE;
+  else if (tally.phase < MAX_PHASE) tally.phase = (tally.phase + 1) as Exclude<Phase, 0>;
+  if (tally.phase > tally.highest) tally.highest = tally.phase;
   tally.lastDay = day;
   tally.rev = event.entryRev;
 }
 
-/** Angezeigte Stufen: „neu“ (0), „im Aufbau“ (1–3), „sicher“ (4–5). */
+/** Angezeigte Stufen: „neu“ (0), „im Aufbau“ (1–3), „sicher“ (4–6). */
 export type Stage = "fresh" | "building" | "secure";
 
 export function stage(phase: Phase): Stage {

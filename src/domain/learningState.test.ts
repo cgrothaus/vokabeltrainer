@@ -7,6 +7,7 @@ import {
   dueIn,
   INTERVALS,
   isDue,
+  MAX_PHASE,
   phaseCounts,
   stage,
 } from "./learningState";
@@ -61,20 +62,54 @@ function state(answers: Answer[], current = revs): CardState | undefined {
   return cardStates(answers.map(event), current).get(cardKey("rain", "termToMeaning"));
 }
 
+/** Dasselbe in Richtung Lernsprache (Schreiben); dort gibt es keinen Sprung (D-80). */
+function writing(answers: Answer[], current = revs): CardState | undefined {
+  return cardStates(
+    answers.map((answer) => event({ ...answer, direction: "meaningToTerm" })),
+    current,
+  ).get(cardKey("rain", "meaningToTerm"));
+}
+
 describe("cardStates", () => {
   it("führt eine neue Karte mit der ersten Antwort in Phase 1, richtig oder falsch", () => {
-    expect(state([{ day: 1 }])).toEqual({ phase: 1, lastDay: today(1), stale: false });
+    expect(state([{ day: 1 }])).toEqual({ phase: 1, lastDay: today(1), stale: false, highest: 1 });
     expect(state([{ day: 1, result: "incorrect" }])?.phase).toBe(1);
     expect(state([])).toBeUndefined();
   });
 
-  it("rückt mit jeder fälligen richtigen Antwort eine Phase vor, bis Phase 5", () => {
-    // Abstände 1, 3, 7, 14, 30 Tage (D-62).
-    expect(INTERVALS).toEqual([1, 3, 7, 14, 30]);
-    const days = [1, 2, 5, 12, 26, 56, 86];
+  it("rückt in Richtung Lernsprache mit jeder fälligen richtigen Antwort eine Phase vor, bis Phase 6", () => {
+    // Abstände 1, 3, 7, 14, 30, 60 Tage (D-62, D-80).
+    expect(INTERVALS).toEqual([1, 3, 7, 14, 30, 60]);
+    expect(MAX_PHASE).toBe(6);
+    const days = [1, 2, 5, 12, 26, 56, 116, 176];
+    const phases = days.map((_, index) =>
+      writing(days.slice(0, index + 1).map((day) => ({ day }))),
+    );
+    expect(phases.map((s) => s?.phase)).toEqual([1, 2, 3, 4, 5, 6, 6, 6]);
+    expect(phases.at(-1)?.lastDay).toBe(today(176));
+  });
+
+  it("lässt das Verstehen aus Phase 3 mit einer gewussten Karteikarte in Phase 6 springen", () => {
+    // Glatter Verlauf (D-80): Tag 0, 1, 4 und 11, dann alle 60 Tage.
+    const days = [1, 2, 5, 12, 72];
     const phases = days.map((_, index) => state(days.slice(0, index + 1).map((day) => ({ day }))));
-    expect(phases.map((s) => s?.phase)).toEqual([1, 2, 3, 4, 5, 5, 5]);
-    expect(phases.at(-1)?.lastDay).toBe(today(86));
+    expect(phases.map((s) => s?.phase)).toEqual([1, 2, 3, 6, 6]);
+    // Einen Tag vor der Fälligkeit bestätigt eine Antwort nur.
+    expect(state([{ day: 1 }, { day: 2 }, { day: 5 }, { day: 12 }, { day: 71 }])).toMatchObject({
+      phase: 6,
+      lastDay: today(12),
+    });
+    // Ein Fehler führt wie immer zurück in Phase 1.
+    expect(
+      state([{ day: 1 }, { day: 2 }, { day: 5 }, { day: 12 }, { day: 20, result: "incorrect" }]),
+    ).toEqual({ phase: 1, lastDay: today(20), stale: false, highest: 6 });
+  });
+
+  it("merkt sich die höchste je erreichte Phase, auch nach einem Fehler", () => {
+    const answers: Answer[] = [{ day: 1 }, { day: 2 }, { day: 5 }, { day: 6, result: "incorrect" }];
+    expect(writing(answers)).toEqual({ phase: 1, lastDay: today(6), stale: false, highest: 3 });
+    expect(writing([...answers, { day: 7 }])).toMatchObject({ phase: 2, highest: 3 });
+    expect(writing([{ day: 1 }])).toMatchObject({ highest: 1 });
   });
 
   it("zählt je Tag nur die erste Antwort, auch nach Fehlern in der Sitzung", () => {
@@ -99,23 +134,25 @@ describe("cardStates", () => {
   it("bestätigt eine richtige Antwort vor der Fälligkeit nur", () => {
     // Phase 2 ab Tag 2, fällig erst an Tag 5.
     const early = state([{ day: 1 }, { day: 2 }, { day: 3 }, { day: 4 }]);
-    expect(early).toEqual({ phase: 2, lastDay: today(2), stale: false });
+    expect(early).toEqual({ phase: 2, lastDay: today(2), stale: false, highest: 2 });
     expect(state([{ day: 1 }, { day: 2 }, { day: 3 }, { day: 5 }])?.phase).toBe(3);
   });
 
   it("setzt eine falsche Antwort immer auf Phase 1 zurück, auch vor der Fälligkeit", () => {
     const answers: Answer[] = [{ day: 1 }, { day: 2 }, { day: 5 }, { day: 6, result: "incorrect" }];
-    expect(state(answers)).toEqual({ phase: 1, lastDay: today(6), stale: false });
+    expect(state(answers)).toEqual({ phase: 1, lastDay: today(6), stale: false, highest: 3 });
   });
 
-  it("bringt eine Karte mit Multiple Choice höchstens bis Phase 3", () => {
+  it("bringt eine Karte mit Multiple Choice höchstens bis Phase 3, auch ohne Sprung", () => {
     const answers: Answer[] = [1, 2, 5, 12, 26].map((day) => ({ day, mode: "multipleChoice" }));
-    expect(state(answers)).toEqual({ phase: 3, lastDay: today(26), stale: false });
-    // Danach bringt eine Karteikarte sie weiter.
-    expect(state([...answers, { day: 40 }])?.phase).toBe(4);
+    expect(state(answers)).toEqual({ phase: 3, lastDay: today(26), stale: false, highest: 3 });
+    expect(writing(answers)).toMatchObject({ phase: 3 });
+    // Danach bringt eine Karteikarte sie weiter, beim Verstehen gleich in Phase 6.
+    expect(state([...answers, { day: 40 }])?.phase).toBe(6);
+    expect(writing([...answers, { day: 40 }])?.phase).toBe(4);
     // In Phase 4 bestätigt Multiple Choice nur; die Phase bleibt.
     const known = [{ day: 1 }, { day: 2 }, { day: 5 }, { day: 12 }];
-    expect(state([...known, { day: 26, mode: "multipleChoice" }])).toMatchObject({
+    expect(writing([...known, { day: 26, mode: "multipleChoice" }])).toMatchObject({
       phase: 4,
       lastDay: today(26),
     });
@@ -123,7 +160,7 @@ describe("cardStates", () => {
 
   it("wertet Buchstaben als Erinnern wie die Karteikarte", () => {
     const answers: Answer[] = [1, 2, 5, 12, 26].map((day) => ({ day, mode: "letters" }));
-    expect(state(answers)).toEqual({ phase: 5, lastDay: today(26), stale: false });
+    expect(writing(answers)).toEqual({ phase: 5, lastDay: today(26), stale: false, highest: 5 });
   });
 
   it("führt beide Richtungen getrennt", () => {
@@ -138,13 +175,19 @@ describe("cardStates", () => {
   it("macht eine inhaltlich geänderte Karte sofort fällig, die Phase bleibt", () => {
     const answers: Answer[] = [{ day: 1 }, { day: 2 }, { day: 5 }];
     const changed = new Map([["rain", "rev2"]]);
-    expect(state(answers, changed)).toEqual({ phase: 3, lastDay: today(5), stale: true });
+    expect(state(answers, changed)).toEqual({
+      phase: 3,
+      lastDay: today(5),
+      stale: true,
+      highest: 3,
+    });
     expect(isDue(state(answers, changed)!, today(5))).toBe(true);
     // Eine Antwort nach der Änderung zählt als fällig und rückt vor.
-    expect(state([...answers, { day: 6, rev: "rev2" }], changed)).toEqual({
+    expect(writing([...answers, { day: 6, rev: "rev2" }], changed)).toEqual({
       phase: 4,
       lastDay: today(6),
       stale: false,
+      highest: 4,
     });
   });
 
@@ -168,7 +211,7 @@ describe("cardStates", () => {
 });
 
 describe("isDue und dueIn", () => {
-  const card: CardState = { phase: 2, lastDay: today(10), stale: false };
+  const card: CardState = { phase: 2, lastDay: today(10), stale: false, highest: 2 };
 
   it("ist fällig, wenn der Abstand der Phase bis heute abgelaufen ist", () => {
     expect(isDue(card, today(12))).toBe(false);
@@ -207,11 +250,12 @@ describe("phaseCounts und stage", () => {
   };
 
   it("ordnet Phasen den Stufen neu, im Aufbau und sicher zu", () => {
-    expect(([0, 1, 2, 3, 4, 5] as const).map(stage)).toEqual([
+    expect(([0, 1, 2, 3, 4, 5, 6] as const).map(stage)).toEqual([
       "fresh",
       "building",
       "building",
       "building",
+      "secure",
       "secure",
       "secure",
     ]);
@@ -219,9 +263,9 @@ describe("phaseCounts und stage", () => {
 
   it("zählt je Richtung, Einträge ohne Antwort sind neu", () => {
     const cards = new Map<string, CardState>([
-      [cardKey("rain", "termToMeaning"), { phase: 4, lastDay: 0, stale: false }],
-      [cardKey("sun", "termToMeaning"), { phase: 2, lastDay: 0, stale: false }],
-      [cardKey("rain", "meaningToTerm"), { phase: 1, lastDay: 0, stale: false }],
+      [cardKey("rain", "termToMeaning"), { phase: 4, lastDay: 0, stale: false, highest: 4 }],
+      [cardKey("sun", "termToMeaning"), { phase: 2, lastDay: 0, stale: false, highest: 2 }],
+      [cardKey("rain", "meaningToTerm"), { phase: 1, lastDay: 0, stale: false, highest: 1 }],
     ]);
     expect(phaseCounts(set, cards)).toEqual({
       termToMeaning: { fresh: 1, building: 1, secure: 1 },

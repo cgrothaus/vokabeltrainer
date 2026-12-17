@@ -51,6 +51,8 @@ async function importAll(page: Page): Promise<void> {
 test("E2E-34 Zwei Sets mit demselben Sprachpaar zusammen lernen, jedes behält seinen Lernstand", async ({
   page,
 }) => {
+  // Zwölf Antworten mit Pausen nach Multiple Choice und vor dem Aufdecken (D-67, D-80).
+  test.slow();
   const errors = collectErrors(page);
   await importAll(page);
 
@@ -67,29 +69,39 @@ test("E2E-34 Zwei Sets mit demselben Sprachpaar zusammen lernen, jedes behält s
   await expect(page.locator(".together .plan")).toHaveText("6 neu");
 
   // Neue Vokabeln aus beiden Sets, als Multiple Choice: Allein hätte jedes Set zu wenige Kandidaten.
+  // Jede kommt danach in derselben Runde einmal als Karteikarte (D-80).
   await page.locator(".dock").getByRole("button", { name: "Neue Vokabeln lernen" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Lektion 1 und Lektion 2");
   await expect(page.getByText("0 von 6 geschafft")).toBeVisible();
   const answers = new Map(ENGLISH.flatMap(([, words]) => words));
   const meanings = new Set(answers.values());
   const offered = new Set<string>();
-  for (let i = 0; i < 6; i++) {
-    const prompt = page.locator(".question .prompt");
+  const forms = new Map<string, string[]>();
+  for (let i = 0; i < 12; i++) {
+    const shown = (await page.locator(".question, .flash").first().elementHandle())!;
+    const prompt = page.locator(".question .prompt, .flash:not(.flipped) .front .prompt");
     const text = (await prompt.textContent())!;
-    await page.getByRole("button", { name: "Antworten zeigen" }).click();
-    const options = await page.locator(".options button").allTextContents();
-    expect(options).toHaveLength(4);
-    // Alle Antworten auf der Sprachseite der Frage und aus den Sets der Sitzung (AK-22).
-    for (const option of options) {
-      expect(meanings).toContain(option.trim());
-      offered.add(option.trim());
+    const choice = (await page.locator(".question").count()) > 0;
+    forms.set(text, [...(forms.get(text) ?? []), choice ? "multipleChoice" : "flashcard"]);
+    if (choice) {
+      await page.getByRole("button", { name: "Antworten zeigen" }).click();
+      const options = await page.locator(".options button").allTextContents();
+      expect(options).toHaveLength(4);
+      // Alle Antworten auf der Sprachseite der Frage und aus den Sets der Sitzung (AK-22).
+      for (const option of options) {
+        expect(meanings).toContain(option.trim());
+        offered.add(option.trim());
+      }
+      await page.locator(".options button", { hasText: answers.get(text)! }).click();
+    } else {
+      await page.locator(".flash:not(.flipped) .front").click();
+      await page.getByRole("button", { name: "Gewusst", exact: true }).click();
     }
-    await page.locator(".options button", { hasText: answers.get(text)! }).click();
-    await expect
-      .poll(async () => ((await prompt.count()) > 0 ? prompt.first().textContent() : ""))
-      .not.toBe(text);
+    // Die Wiederholung kann gleich danach mit derselben Frage kommen: auf die neue Karte warten.
+    await expect.poll(() => shown.evaluate((element) => element.isConnected)).toBe(false);
   }
   await expect(page.getByRole("heading", { name: "Geschafft" })).toBeVisible();
+  expect([...forms.values()]).toEqual(Array(6).fill(["multipleChoice", "flashcard"]));
   // Zu Fragen aus dem einen Set kamen auch Antworten aus dem anderen.
   expect(offered).toEqual(meanings);
 
@@ -100,7 +112,7 @@ test("E2E-34 Zwei Sets mit demselben Sprachpaar zusammen lernen, jedes behält s
   expect(sessions[1]!.groupId).toBe(sessions[0]!.groupId);
   const events = await readStore<ReviewEvent>(page, "reviewEvents");
   const sessionOf = new Map(sessions.map((session) => [session.setId, session.id]));
-  expect(events).toHaveLength(6);
+  expect(events).toHaveLength(12);
   for (const event of events) expect(event.sessionId).toBe(sessionOf.get(event.setId));
 
   // „Weiterlernen“ nennt die Zusammenstellung; jedes Set zeigt seinen eigenen Lernstand.
@@ -125,7 +137,7 @@ test("E2E-34 Zwei Sets mit demselben Sprachpaar zusammen lernen, jedes behält s
   const before = await readStore<Session>(page, "sessions");
   const keptSessions = before.filter((session) => session.setId !== firstId);
   const keptEvents = events.filter((event) => event.setId !== firstId);
-  expect(keptEvents).toHaveLength(3);
+  expect(keptEvents).toHaveLength(6);
   await setAction(page, "Set löschen");
   await page
     .getByRole("dialog")

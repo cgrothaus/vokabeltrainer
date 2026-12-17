@@ -34,14 +34,20 @@ function set(count: number): StoredSet {
   };
 }
 
-type Spec = [entry: number, phase: Exclude<Phase, 0>, daysAgo: number, direction?: Direction];
+type Spec = [
+  entry: number,
+  phase: Exclude<Phase, 0>,
+  daysAgo: number,
+  direction?: Direction,
+  highest?: Exclude<Phase, 0>,
+];
 
 /** Zustände je Karte; `daysAgo` ist der Tag der letzten maßgeblichen Antwort vor heute. */
 function cards(...specs: Spec[]): Map<string, CardState> {
   return new Map(
-    specs.map(([entry, phase, daysAgo, direction = "termToMeaning"]) => [
+    specs.map(([entry, phase, daysAgo, direction = "termToMeaning", highest = phase]) => [
       cardKey(`e${entry}`, direction),
-      { phase, lastDay: TODAY - daysAgo, stale: false },
+      { phase, lastDay: TODAY - daysAgo, stale: false, highest },
     ]),
   );
 }
@@ -59,7 +65,7 @@ describe("planSummary", () => {
   });
 
   it("zählt geänderte Einträge als fällig, auch vor dem Abstand", () => {
-    const changed: CardState = { phase: 3, lastDay: TODAY, stale: true };
+    const changed: CardState = { phase: 3, lastDay: TODAY, stale: true, highest: 3 };
     const states = new Map([[cardKey("e0", "termToMeaning"), changed]]);
     expect(planSummary(set(1), states, TODAY).due).toBe(1);
   });
@@ -154,11 +160,12 @@ describe("Abfrageform nach Lernstand", () => {
       ]),
     );
 
-  it("stellt Phase 0 und 1 als Multiple Choice, ab Phase 2 als Karteikarte", () => {
-    const phases = [0, 1, 2, 3, 4, 5] as const;
+  it("stellt neue Karten als Multiple Choice, danach zum Verstehen als Karteikarte", () => {
+    const phases = [0, 1, 2, 3, 4, 5, 6] as const;
     expect(phases.map((phase) => planMode(phase, "termToMeaning"))).toEqual([
       "multipleChoice",
-      "multipleChoice",
+      "flashcard",
+      "flashcard",
       "flashcard",
       "flashcard",
       "flashcard",
@@ -166,23 +173,30 @@ describe("Abfrageform nach Lernstand", () => {
     ]);
   });
 
-  it("stellt in Richtung Lernsprache ab Phase 4 Buchstaben", () => {
-    const phases = [0, 1, 2, 3, 4, 5] as const;
+  it("stellt in Richtung Lernsprache Phase 1 als Karteikarte, ab Phase 2 Buchstaben", () => {
+    const phases = [0, 1, 2, 3, 4, 5, 6] as const;
     expect(phases.map((phase) => planMode(phase, "meaningToTerm"))).toEqual([
       "multipleChoice",
-      "multipleChoice",
       "flashcard",
-      "flashcard",
+      "letters",
+      "letters",
+      "letters",
       "letters",
       "letters",
     ]);
+  });
+
+  it("lässt in Richtung Lernsprache weiter schreiben, wer schon über Phase 1 hinaus war", () => {
+    expect(planMode(1, "meaningToTerm", 2)).toBe("letters");
+    expect(planMode(1, "meaningToTerm", 1)).toBe("flashcard");
+    expect(planMode(1, "termToMeaning", 6)).toBe("flashcard");
   });
 
   it("richtet die Form fälliger Karten nach ihrer Phase, neue Karten sind Multiple Choice", () => {
     // Fällig: e0 in Phase 1, e1 in Phase 2, e2 in Phase 5; e3 in Phase 2 macht die Gegenrichtung neu.
     const states = cards([0, 1, 1], [1, 2, 3], [2, 5, 30], [3, 2, 0]);
     expect(modes(planSelection(set(5), states, TODAY))).toEqual({
-      "e0:→": "multipleChoice",
+      "e0:→": "flashcard",
       "e1:→": "flashcard",
       "e2:→": "flashcard",
       "e3:←": "multipleChoice",
@@ -190,23 +204,40 @@ describe("Abfrageform nach Lernstand", () => {
     });
   });
 
-  it("fragt fällige sichere Karten nur in Richtung Lernsprache mit Buchstaben ab", () => {
-    // e0 und e1 in Phase 4 fällig, e0 Lernsprache → Muttersprache, e1 umgekehrt.
-    const states = cards([0, 4, 14], [1, 4, 14, "meaningToTerm"], [1, 5, 1]);
-    expect(modes(planSelection(set(2), states, TODAY))).toEqual({
+  it("markiert nur neue Karten zum Erinnern in derselben Sitzung", () => {
+    const states = cards([0, 1, 1], [3, 2, 0]);
+    const recall = Object.fromEntries(
+      planSelection(set(5), states, TODAY).cards.map((card) => [card.entryId, card.recall]),
+    );
+    expect(recall).toEqual({ e0: undefined, e1: true, e2: true, e3: true, e4: true });
+  });
+
+  it("fragt fällige Karten nur in Richtung Lernsprache mit Buchstaben ab", () => {
+    // e0 und e1 in Phase 4 fällig, e0 Lernsprache → Muttersprache, e1 umgekehrt; e2 nach einem
+    // Fehler in Phase 1, war aber schon in Phase 3.
+    const states = cards(
+      [0, 4, 14],
+      [1, 4, 14, "meaningToTerm"],
+      [1, 5, 1],
+      [2, 6, 1],
+      [2, 1, 1, "meaningToTerm", 3],
+    );
+    expect(modes(planSelection(set(3), states, TODAY))).toEqual({
       "e0:→": "flashcard",
       "e1:←": "letters",
+      "e2:←": "letters",
     });
   });
 
   it("behält bei geänderten Einträgen die Form ihrer Phase", () => {
     const states = new Map<string, CardState>([
-      [cardKey("e0", "termToMeaning"), { phase: 3, lastDay: TODAY, stale: true }],
-      [cardKey("e1", "termToMeaning"), { phase: 1, lastDay: TODAY, stale: true }],
+      [cardKey("e0", "termToMeaning"), { phase: 3, lastDay: TODAY, stale: true, highest: 3 }],
+      [cardKey("e1", "meaningToTerm"), { phase: 2, lastDay: TODAY, stale: true, highest: 2 }],
     ]);
+    // e1 ist auch zum Verstehen neu; fällig geht vor, je Eintrag eine Richtung.
     expect(modes(planSelection(set(2), states, TODAY))).toEqual({
       "e0:→": "flashcard",
-      "e1:→": "multipleChoice",
+      "e1:←": "letters",
     });
   });
 });

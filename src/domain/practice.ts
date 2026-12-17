@@ -1,6 +1,7 @@
 // Ablauf einer Lernsitzung (TDD 12.2, 12.3), übernommen aus dem Prototyp: gemischte Warteschlange,
 // falsche Karten kommen erst nach sechs anderen wieder und müssen danach zweimal gewusst werden
-// (FR-10, D-60), „Nur Fehler üben“ stellt die Fehler erneut (D-29). Der Zustand liegt nur im
+// (FR-10, D-60), neue Karten aus dem Plan kommen nach Multiple Choice noch einmal als Karteikarte
+// (D-80), „Nur Fehler üben“ stellt die Fehler erneut (D-29). Der Zustand liegt nur im
 // Arbeitsspeicher. Dazu die Auswahl plausibler Antworten für Multiple Choice (D-18, FR-09).
 import type { Direction, StoredEntry } from "./model";
 
@@ -16,6 +17,11 @@ export interface Card {
   readonly firstAttempt: boolean;
   /** Wie oft die Karte noch gewusst werden muss; ohne Angabe einmal, nach einem Fehler zweimal. */
   readonly needed?: number;
+  /**
+   * Neue Karte als Multiple Choice: Die letzte nötige richtige Antwort ist eine Karteikarte, damit sie
+   * in der ersten Sitzung einmal aus dem Gedächtnis kommt (TDD 12.2, D-80).
+   */
+  readonly recall?: true;
 }
 
 export interface PracticeState {
@@ -106,6 +112,8 @@ export interface PlannedCard {
   readonly direction: Direction;
   /** Gewünschte Form; ohne Angabe Karteikarte. */
   readonly mode?: Mode;
+  /** Neue Karte: nach Multiple Choice noch einmal als Karteikarte (D-80). */
+  readonly recall?: true;
 }
 
 /**
@@ -124,12 +132,13 @@ export function startPlannedPractice(
       ? canChoose(entryId, direction)
       : mode === "letters" && direction === "meaningToTerm" && canSpell(entryId, direction);
   return fresh(
-    shuffle(cards, random).map(({ entryId, direction, mode }): Card => ({
-      entryId,
-      direction,
-      mode: mode && possible(entryId, direction, mode) ? mode : "flashcard",
-      firstAttempt: true,
-    })),
+    shuffle(cards, random).map(({ entryId, direction, mode, recall }): Card => {
+      const chosen = mode && possible(entryId, direction, mode) ? mode : "flashcard";
+      // Wer ohnehin als Karteikarte gefragt wird, ruft schon aus dem Gedächtnis ab.
+      return chosen === "multipleChoice" && recall
+        ? { entryId, direction, mode: chosen, firstAttempt: true, recall }
+        : { entryId, direction, mode: chosen, firstAttempt: true };
+    }),
   );
 }
 
@@ -175,7 +184,10 @@ const fresh = (queue: readonly Card[]): PracticeState => ({
 /** „Nur Fehler üben“ (D-29): jede Karte in Richtung und Form wie beim Fehler, neu gemischt. */
 export function repeatMistakes(missed: readonly Card[], random: () => number): PracticeState {
   return fresh(
-    shuffle(missed, random).map(({ needed: _, ...card }) => ({ ...card, firstAttempt: true })),
+    shuffle(missed, random).map(({ needed: _, recall: __, ...card }) => ({
+      ...card,
+      firstAttempt: true,
+    })),
   );
 }
 
@@ -190,15 +202,15 @@ export function answer(
   const [card, ...rest] = state.queue;
   if (!card) throw new Error("Die Sitzung hat keine Karte mehr");
   // Ein Fehler verlangt wieder zwei richtige Antworten; jede kommt erst nach `RETRY_GAP` anderen Karten.
-  const needed = result === "correct" ? (card.needed ?? 1) - 1 : CONFIRMATIONS;
-  const queue =
-    needed === 0
-      ? rest
-      : rest.toSpliced(Math.min(RETRY_GAP, rest.length), 0, {
-          ...card,
-          firstAttempt: false,
-          needed,
-        });
+  let needed = result === "correct" ? (card.needed ?? 1) - 1 : CONFIRMATIONS;
+  let again: Card = { ...card, firstAttempt: false, needed };
+  // Eine neue Karte, als Multiple Choice gewusst, kommt zuletzt als Karteikarte (D-80).
+  if (card.recall && result === "correct") {
+    const { recall: _, ...plain } = card;
+    needed = Math.max(needed, 1);
+    again = { ...plain, mode: "flashcard", firstAttempt: false, needed };
+  }
+  const queue = needed === 0 ? rest : rest.toSpliced(Math.min(RETRY_GAP, rest.length), 0, again);
   return {
     state: {
       queue,

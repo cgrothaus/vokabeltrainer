@@ -1,4 +1,4 @@
-// Hilfe „Wie lerne ich mit dem Plan?“ (TDD 13.1, FR-42, FR-44, D-64, D-74): Karteikasten mit Pausen,
+// Hilfe „Wie lerne ich mit dem Plan?“ (TDD 13.1, FR-42, FR-44, D-64, D-74, D-80): Karteikasten mit Pausen,
 // die drei Stufen des Lernstands, die Übungsformen, Hinweise zum ehrlichen Bewerten und ein Abschnitt für
 // Eltern. Der Text beschreibt 12.7 und 12.8 in Alltagssprache; wer dort Zahlen oder Regeln ändert,
 // passt ihn und die Fächer-Liste an.
@@ -6,7 +6,7 @@ import { frame } from "../components/frame";
 import { h } from "../dom";
 
 /** Pause je Fach (TDD 12.7). */
-const BOXES = ["1 Tag", "3 Tage", "7 Tage", "14 Tage", "30 Tage"];
+const BOXES = ["1 Tag", "3 Tage", "7 Tage", "14 Tage", "30 Tage", "60 Tage"];
 
 export function learningHelpView(): Node {
   const main = h(
@@ -24,12 +24,12 @@ export function learningHelpView(): Node {
       h(
         "p",
         null,
-        "Stell dir einen Karteikasten mit fünf Fächern vor. Beim ersten Abfragen kommt jede Vokabel ins erste Fach. Weißt du sie, wenn sie wieder dran ist, rückt sie ein Fach weiter. Weißt du sie nicht, geht sie zurück ins erste Fach.",
+        "Stell dir einen Karteikasten mit sechs Fächern vor. Beim ersten Abfragen kommt jede Vokabel ins erste Fach. Weißt du sie, wenn sie wieder dran ist, rückt sie ein Fach weiter. Weißt du sie nicht, geht sie zurück ins erste Fach.",
       ),
       h(
         "p",
         null,
-        "Je weiter hinten eine Vokabel steht, desto länger hat sie Pause. Ist die Pause vorbei, ist sie „fällig“.",
+        "Je weiter hinten eine Vokabel steht, desto länger hat sie Pause. Ist die Pause vorbei, ist sie „fällig“. Im letzten Fach bleibt sie und kommt alle 60 Tage wieder, damit du sie nicht vergisst.",
       ),
       h(
         "ol",
@@ -62,7 +62,7 @@ export function learningHelpView(): Node {
           "li",
           null,
           h("b", null, "sicher"),
-          ": Sie liegt im vierten oder fünften Fach. Du hast sie also an mehreren Tagen mit wachsendem Abstand gewusst, zuletzt nach mindestens einer Woche Pause.",
+          ": Sie liegt im vierten Fach oder weiter hinten. Du hast sie also an mehreren Tagen mit wachsendem Abstand gewusst, zuletzt nach mindestens einer Woche Pause.",
         ),
       ),
       h(
@@ -81,21 +81,21 @@ export function learningHelpView(): Node {
         h(
           "li",
           null,
-          h("small", null, "Neu und erstes Fach"),
+          h("small", null, "Neu"),
           h("b", null, "Multiple Choice"),
           "Du erkennst die richtige Antwort unter mehreren.",
         ),
         h(
           "li",
           null,
-          h("small", null, "Ab dem zweiten Fach"),
+          h("small", null, "Ab dem ersten Fach"),
           h("b", null, "Karteikarte"),
           "Du sagst die Antwort, bevor du aufdeckst.",
         ),
         h(
           "li",
           null,
-          h("small", null, "Ab dem vierten Fach, in die Fremdsprache"),
+          h("small", null, "Ab dem zweiten Fach, in die Fremdsprache"),
           h("b", null, "Buchstaben"),
           "Du setzt das Wort zusammen und übst die Schreibweise, wie im Vokabeltest.",
         ),
@@ -128,6 +128,12 @@ export function learningHelpView(): Node {
         h("b", null, "Nochmal heißt zweimal."),
         " Tippst du auf „Nochmal“, kommt die Karte in dieser Runde wieder. Geschafft ist sie erst, wenn du sie danach zweimal gewusst hast.",
       ),
+      h(
+        "p",
+        null,
+        h("b", null, "Neue Vokabeln kommen zweimal."),
+        " Hast du eine neue Vokabel bei Multiple Choice erkannt, kommt sie in derselben Runde noch einmal als Karteikarte. So weißt du sie schon am ersten Tag einmal selbst.",
+      ),
     ),
     h(
       "section",
@@ -141,7 +147,12 @@ export function learningHelpView(): Node {
       h(
         "p",
         null,
-        "Die Gegenrichtung ist schwerer: Ein Wort zu verstehen ist leichter, als selbst darauf zu kommen. Im Vokabeltest brauchst du meist beides.",
+        "Die Gegenrichtung ist schwerer: Ein Wort zu verstehen ist leichter, als selbst darauf zu kommen. Deshalb geht sie durch alle Fächer, und ab dem zweiten Fach schreibst du das Wort. So fragt auch der Vokabeltest meist.",
+      ),
+      h(
+        "p",
+        null,
+        "Verstehen geht schneller: Weißt du eine Vokabel von der Fremdsprache in deine Sprache im dritten Fach noch, also nach einer Woche Pause, springt sie in dieser Richtung gleich ins letzte Fach. Was du in die Fremdsprache übst, hilft dir auch beim Verstehen.",
       ),
     ),
     h(

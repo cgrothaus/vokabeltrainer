@@ -14,10 +14,13 @@ export const FILL_FRESH = 5;
 export const FRESH_ONLY = 10;
 /** Ab dieser Phase der ersten Richtung ist die Gegenrichtung als neu dran. */
 export const REVERSE_FROM_PHASE = 2;
-/** Bis zu dieser Phase fragt der Plan als Multiple Choice ab, danach als Karteikarte (D-66). */
-export const PLAN_CHOICE_MAX_PHASE = 1;
-/** Ab dieser Phase fragt der Plan in Richtung Lernsprache mit Buchstaben ab (D-70). */
-export const PLAN_LETTERS_FROM_PHASE = 4;
+/** Bis zu dieser Phase fragt der Plan als Multiple Choice ab, also nur neue Karten (D-66, D-80). */
+export const PLAN_CHOICE_MAX_PHASE = 0;
+/**
+ * Ab dieser Phase fragt der Plan in Richtung Lernsprache schreibend ab, bis S-67 mit Buchstaben
+ * (D-70, D-80); ebenso in Phase 1, wenn die Karte schon einmal so weit war.
+ */
+export const PLAN_WRITING_FROM_PHASE = 2;
 
 export interface PlanCard {
   readonly setId: string;
@@ -25,16 +28,19 @@ export interface PlanCard {
   readonly direction: Direction;
   /** Gewünschte Form; Multiple Choice bzw. Buchstaben nur, wenn es geht (TDD 12.3). */
   readonly mode: Mode;
+  /** Neue Karte: in derselben Sitzung einmal aus dem Gedächtnis abrufen (TDD 12.2, D-80). */
+  readonly recall?: true;
 }
 
 /**
- * Abfrageform nach Lernstand (TDD 12.8, FR-37, D-66, D-70): Neue und unsichere Karten als Multiple
- * Choice, sicherere als Karteikarte, damit sie ohne Auswahl erinnert werden; sichere in Richtung
- * Lernsprache aus Buchstaben, damit die Schreibweise geübt wird.
+ * Abfrageform nach Lernstand (TDD 12.8, FR-37, D-66, D-70, D-80): Neue Karten als Multiple Choice,
+ * danach als Karteikarte, damit sie ohne Auswahl erinnert werden; in Richtung Lernsprache ab Phase 2
+ * aus Buchstaben, damit die Schreibweise früh geübt wird. Wer schon so weit war (`highest`), schreibt
+ * auch nach einem Fehler weiter: Der Fehler lag dann meist an der Schreibweise.
  */
-export function planMode(phase: Phase, direction: Direction): Mode {
+export function planMode(phase: Phase, direction: Direction, highest: Phase = phase): Mode {
   if (phase <= PLAN_CHOICE_MAX_PHASE) return "multipleChoice";
-  return phase >= PLAN_LETTERS_FROM_PHASE && direction === "meaningToTerm"
+  return direction === "meaningToTerm" && Math.max(phase, highest) >= PLAN_WRITING_FROM_PHASE
     ? "letters"
     : "flashcard";
 }
@@ -83,7 +89,7 @@ function dueCards(parts: readonly PlanPart[], today: number): Due[] {
         const days = dueIn(card, today);
         if (days <= 0) {
           const { phase } = card;
-          const mode = planMode(phase, direction);
+          const mode = planMode(phase, direction, card.highest);
           due.push({ setId: set.id, entryId, direction, mode, days, phase, order: due.length });
         }
       }
@@ -111,6 +117,7 @@ function freshCards(set: StoredSet, cards: ReadonlyMap<string, CardState>): Plan
         entryId,
         direction: "termToMeaning",
         mode: planMode(0, "termToMeaning"),
+        recall: true,
       });
     else if (first.phase >= REVERSE_FROM_PHASE && !cards.has(cardKey(entryId, "meaningToTerm")))
       fresh.push({
@@ -118,6 +125,7 @@ function freshCards(set: StoredSet, cards: ReadonlyMap<string, CardState>): Plan
         entryId,
         direction: "meaningToTerm",
         mode: planMode(0, "meaningToTerm"),
+        recall: true,
       });
   }
   return fresh;

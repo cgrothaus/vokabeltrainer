@@ -337,6 +337,93 @@ describe("answer", () => {
   });
 });
 
+describe("Erinnern neuer Karten (D-80)", () => {
+  const others = ["b", "c", "d", "e", "f", "g", "h"].map((entryId) => ({
+    entryId,
+    direction: "termToMeaning" as const,
+  }));
+  /** `a` als neue Multiple-Choice-Karte vorn, dahinter sieben Karteikarten. */
+  const start = () =>
+    startPlannedPractice(
+      [
+        ...others,
+        { entryId: "a", direction: "termToMeaning", mode: "multipleChoice", recall: true },
+      ],
+      {},
+      // Der erste Schritt tauscht `a` mit 0 nach vorn (und `b` ans Ende), 0.99 lässt alles stehen.
+      sequence(0, 0.99, 0.99, 0.99, 0.99, 0.99, 0.99),
+    );
+
+  it("behält die Marke nur, wenn die Karte als Multiple Choice gestellt wird", () => {
+    const state = startPlannedPractice(
+      [
+        { entryId: "a", direction: "termToMeaning", mode: "multipleChoice", recall: true },
+        { entryId: "b", direction: "termToMeaning", mode: "multipleChoice", recall: true },
+      ],
+      { canChoose: (id) => id === "a" },
+      sequence(0.99),
+    );
+    expect(Object.fromEntries(state.queue.map((card) => [card.entryId, card.recall]))).toEqual({
+      a: true,
+      b: undefined,
+    });
+  });
+
+  it("stellt eine richtig gewählte neue Karte nach sechs anderen einmal als Karteikarte", () => {
+    let state = start();
+    expect(currentCard(state)).toMatchObject({ entryId: "a", mode: "multipleChoice" });
+    state = reply(state, "correct");
+    expect(state.done).toBe(0);
+    expect(state.queue[6]).toEqual({
+      entryId: "a",
+      direction: "termToMeaning",
+      mode: "flashcard",
+      firstAttempt: false,
+      needed: 1,
+    });
+    for (let i = 0; i < 6; i++) state = reply(state, "correct");
+    state = reply(state, "correct");
+    expect(ids(state)).not.toContain("a");
+    expect(state.done).toBe(7);
+  });
+
+  it("stellt sie nach einem Fehler als Multiple Choice, bis sie gewusst ist, dann als Karteikarte", () => {
+    let state = reply(start(), "incorrect");
+    expect(state.queue[6]).toMatchObject({ mode: "multipleChoice", needed: 2, recall: true });
+    for (let i = 0; i < 6; i++) state = reply(state, "correct");
+    state = reply(state, "correct");
+    expect(state.queue.at(-1)).toEqual({
+      entryId: "a",
+      direction: "termToMeaning",
+      mode: "flashcard",
+      firstAttempt: false,
+      needed: 1,
+    });
+    state = reply(reply(state, "correct"), "correct");
+    expect(currentCard(state)).toBeUndefined();
+    expect(state).toMatchObject({ done: 8, firstCorrect: 7 });
+  });
+
+  it("stellt eine falsche Karteikarte danach wie jede Karteikarte", () => {
+    let state = reply(start(), "correct");
+    for (let i = 0; i < 6; i++) state = reply(state, "correct");
+    state = reply(state, "incorrect");
+    expect(state.queue[1]).toEqual({
+      entryId: "a",
+      direction: "termToMeaning",
+      mode: "flashcard",
+      firstAttempt: false,
+      needed: 2,
+    });
+  });
+
+  it("übt bei „Nur Fehler üben“ ohne Marke", () => {
+    const state = reply(start(), "incorrect");
+    expect(state.missed[0]).toMatchObject({ recall: true });
+    expect(repeatMistakes(state.missed, sequence(0)).queue[0]).not.toHaveProperty("recall");
+  });
+});
+
 describe("repeatMistakes", () => {
   const missed: Card[] = [
     { entryId: "a", direction: "termToMeaning", mode: "flashcard", firstAttempt: true },

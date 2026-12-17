@@ -12,7 +12,7 @@ test("E2E-37 Hilfe aus den Einstellungen: Lernplan mit Eltern-Abschnitt und â€žÃ
   await page.getByRole("link", { name: "Wie lerne ich mit dem Plan?" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Wie lerne ich mit dem Plan?");
   await expect(page.getByRole("list", { name: "Pause je Fach" }).getByRole("listitem")).toHaveCount(
-    5,
+    6,
   );
   await expect(
     page.getByRole("heading", { name: "Erst erkennen, dann sagen, dann schreiben" }),

@@ -102,6 +102,8 @@ function backup(): string {
 test("E2E-33 Fälliges in Bibliothek und Set-Ansicht, „Jetzt wiederholen“ fragt genau das Fällige ab", async ({
   page,
 }) => {
+  // Zwölf Antworten mit Pausen nach Multiple Choice und vor dem Aufdecken (D-67, D-80).
+  test.slow();
   const errors = collectErrors(page);
   await page.clock.setFixedTime(new Date("2026-11-20T12:30:00.000Z"));
   await page.goto("./#/backup");
@@ -132,7 +134,8 @@ test("E2E-33 Fälliges in Bibliothek und Set-Ansicht, „Jetzt wiederholen“ fr
   await dock.getByRole("button", { name: "Wiederholen (2)" }).click();
 
   // Genau die fälligen (sun, rain) und fünf neue: die Gegenrichtung von wind und vier neue Wörter.
-  // Neue und Karten in Phase 1 als Multiple Choice, sun in Phase 2 als Karteikarte (S-51).
+  // Neue als Multiple Choice und danach in derselben Runde als Karteikarte, rain in Phase 1 und sun in
+  // Phase 2 als Karteikarte (S-51, D-80).
   await expect(page.getByText("0 von 7 geschafft")).toBeVisible();
   const answers = new Map(
     WORDS.flatMap(([term, meaning]) => [
@@ -140,40 +143,38 @@ test("E2E-33 Fälliges in Bibliothek und Set-Ansicht, „Jetzt wiederholen“ fr
       [meaning, term],
     ]),
   );
-  const modes: Record<string, string> = {};
-  for (let i = 0; i < 7; i++) {
+  const modes: Record<string, string[]> = {};
+  for (let i = 0; i < 12; i++) {
+    const shown = (await page.locator(".question, .flash").first().elementHandle())!;
     const prompt = page.locator(".question .prompt, .flash:not(.flipped) .front .prompt");
     const text = (await prompt.textContent())!;
     if ((await page.locator(".question").count()) > 0) {
-      modes[text] = "multipleChoice";
+      (modes[text] ??= []).push("multipleChoice");
       await page.getByRole("button", { name: "Antworten zeigen" }).click();
+      // Richtig: Es geht von selbst weiter (D-67).
       await page.locator(".options button", { hasText: answers.get(text)! }).click();
-      // Richtig: Es geht von selbst weiter (D-67); der Zähler steht schon vorher. Danach kommt eine
-      // Frage in beliebiger Form oder das Ergebnis.
-      await expect
-        .poll(async () => ((await prompt.count()) > 0 ? prompt.first().textContent() : ""))
-        .not.toBe(text);
     } else {
-      modes[text] = "flashcard";
+      (modes[text] ??= []).push("flashcard");
       await page.locator(".flash:not(.flipped) .front").click();
       await page.getByRole("button", { name: "Gewusst", exact: true }).click();
     }
-    // Nach der letzten Karte kommt das Ergebnis statt des Zählers.
-    if (i < 6) await expect(page.getByText(`${i + 1} von 7 geschafft`)).toBeVisible();
+    // Die Wiederholung kann gleich danach mit derselben Frage kommen: auf die neue Karte warten.
+    await expect.poll(() => shown.evaluate((element) => element.isConnected)).toBe(false);
   }
   await expect(page.getByRole("heading", { name: "Geschafft" })).toBeVisible();
+  const fresh = ["multipleChoice", "flashcard"];
   expect(modes).toEqual({
-    Brise: "multipleChoice",
-    cloud: "multipleChoice",
-    fog: "multipleChoice",
-    ice: "multipleChoice",
-    rain: "multipleChoice",
-    storm: "multipleChoice",
-    sun: "flashcard",
+    Brise: fresh,
+    cloud: fresh,
+    fog: fresh,
+    ice: fresh,
+    rain: ["flashcard"],
+    storm: fresh,
+    sun: ["flashcard"],
   });
   const sessions = await readStore<Session>(page, "sessions");
   const planned = sessions.find((session) => session.startedAt.startsWith("2026-11-20T12:30"));
-  expect(planned?.config).toEqual({ direction: "mixed", count: 7, mcShare: 86 });
+  expect(planned?.config).toEqual({ direction: "mixed", count: 7, mcShare: 71 });
   // Die gemerkte Einrichtung bleibt, wie sie war.
   expect(await readStore(page, "settings")).toContainEqual({
     key: `practice:${SET.id}`,
@@ -195,6 +196,6 @@ test("E2E-33 Fälliges in Bibliothek und Set-Ansicht, „Jetzt wiederholen“ fr
   await expect(page.getByText("1 von 8 geschafft")).toBeVisible();
   await endPractice(page);
   const events = await readStore<ReviewEvent>(page, "reviewEvents");
-  expect(events).toHaveLength(ANSWERS.length + 8);
+  expect(events).toHaveLength(ANSWERS.length + 13);
   expect(errors).toEqual([]);
 });
