@@ -4,6 +4,7 @@
 // Sektionen der gewählten Sets.
 import { dayNumber } from "../../domain/learningState";
 import { groupSets, pairsToCombine } from "../../domain/library";
+import { hasCloze } from "../../domain/cloze";
 import type { StoredSet } from "../../domain/model";
 import { type PlanSummary, planSummaryAcross } from "../../domain/plan";
 import {
@@ -84,6 +85,7 @@ function form(
     initial,
     { term: languageName(term), meaning: languageName(meaning) },
     () => update(),
+    candidates.some((set) => set.sections.some((section) => section.entries.some(hasCloze))),
   );
   const setup = (): TogetherSetup => {
     const chosen = options.value();
@@ -257,6 +259,7 @@ function form(
       options.count,
       options.share,
       options.typing,
+      options.cloze,
       status,
     ),
     problem,

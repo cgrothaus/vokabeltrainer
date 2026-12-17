@@ -121,6 +121,8 @@ export function entryEditorView(
         multiline?: boolean;
         hidden?: boolean;
         big?: boolean;
+        /** Hinweis unter dem Feld, als Beschreibung verknüpft. */
+        hint?: string;
       } = {},
     ): Child[] => {
       const messages = options.field ? fieldErrors(options.field) : [];
@@ -129,7 +131,10 @@ export function entryEditorView(
         lang: options.lang,
         class: options.big ? "big" : null,
         "aria-invalid": messages.length > 0 ? "true" : null,
-        "aria-describedby": messages.length > 0 ? `${id}-error` : null,
+        "aria-describedby":
+          [options.hint && `${id}-hint`, messages.length > 0 && `${id}-error`]
+            .filter(Boolean)
+            .join(" ") || null,
         oninput: (event: Event) => {
           update((event.target as HTMLInputElement).value);
           refreshSummary();
@@ -141,6 +146,7 @@ export function entryEditorView(
       return [
         h("label", { for: id, class: options.hidden ? "visually-hidden" : null }, label),
         input,
+        options.hint && h("p", { id: `${id}-hint`, class: "hint-text" }, options.hint),
         messages.length > 0 &&
           h("p", { id: `${id}-error`, class: "field-error" }, messages.join(" ")),
       ];
@@ -387,6 +393,19 @@ export function entryEditorView(
                   (value) => (example.translation = value),
                   { lang: set.meaningLanguage },
                 ),
+                textField(
+                  `example-${index}-gap`,
+                  "Wort für die Lücke",
+                  example.gap,
+                  (value) => (example.gap = value),
+                  {
+                    lang: set.termLanguage,
+                    field: `examples.${index}.gap`,
+                    hint: "So, wie es im Satz steht. Beim Lernen fehlt es im Satz, und du ergänzt es.",
+                  },
+                ),
+                example.added &&
+                  h("p", { class: "hint-text" }, "Diesen Satz hat ein KI-Chat ergänzt."),
               ),
             ),
             addButton("example-add", "Beispiel hinzufügen", () => {

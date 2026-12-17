@@ -36,6 +36,7 @@ import {
   type TogetherSetup,
   togetherSetIds,
 } from "../domain/practiceSetup";
+import { type Cloze, clozeFor } from "../domain/cloze";
 import { canType, specialKeys } from "../domain/typing";
 import { randomBytes } from "../platform/random";
 import { isSetMissing } from "../storage/errors";
@@ -54,6 +55,13 @@ export type Question =
       /** Tasten für die Sonderzeichen der Lernsprache aus den Wörtern der Sets (D-79). */
       readonly keys: readonly string[];
     }
+  | {
+      /** Lückensatz, das Wort im Satz getippt (FR-47, D-83). */
+      readonly mode: "cloze";
+      readonly cloze: Cloze;
+      readonly keys: readonly string[];
+    }
+  | { readonly mode: "clozeCard"; readonly cloze: Cloze }
   | {
       readonly mode: "multipleChoice";
       readonly options: readonly string[];
@@ -85,10 +93,10 @@ export interface PracticeSession {
   readonly unsaved: number;
   /** Vorzeitiges Ende, z. B. beim Verlassen der Ansicht. */
   end(): void;
-  /** „Lieber aufdecken“: die aktuelle getippte Karte als Karteikarte (FR-46). */
+  /** „Lieber aufdecken“: die aktuelle getippte Karte zum Aufdecken (FR-46, D-83). */
   revealInstead(): void;
   /**
-   * „Ohne Tippen lernen“ (FR-46): alle getippten Karten der Sitzung als Karteikarte und „Im Lernplan
+   * „Ohne Tippen lernen“ (FR-46): alle getippten Karten der Sitzung zum Aufdecken und „Im Lernplan
    * tippen“ aus. Scheitert das Speichern, gilt die Wahl bis zum Schließen der App.
    */
   withoutTyping(): Promise<SavePlanTypingOutcome>;
@@ -230,11 +238,16 @@ async function beginPlannedAcross(
     }),
   );
   const material = gather(sets, selection.cards, sectionIds);
-  // Ohne „Im Lernplan tippen“ bleiben die Karten Karteikarte (D-82).
+  // Ohne „Im Lernplan tippen“ bleiben die Karten Karteikarte, Lückensätze zum Aufdecken (D-82, D-83).
   const planTyping = await loadPlanTyping(db);
   const state = startPlannedPractice(
     selection.cards.map((card) => ({ ...card, entryId: keyOf(sets, card) })),
-    { canChoose: canChoose(material), canType: planTyping ? typeable(material) : () => false },
+    {
+      canChoose: canChoose(material),
+      canType: typeable(material),
+      canCloze: withCloze(material),
+      typing: planTyping,
+    },
     Math.random,
   );
   const choices = state.queue.filter((card) => card.mode === "multipleChoice").length;
@@ -300,12 +313,21 @@ const typeable =
   (key: string, direction: Direction) =>
     direction === "meaningToTerm" && canType(items.get(key)!.entry.term);
 
-/** Sondertasten aus allen Wörtern der Sets, auch denen ohne Karte in der Sitzung (D-79). */
+const withCloze =
+  ({ items }: Material) =>
+  (key: string) =>
+    clozeFor(items.get(key)!.entry) !== null;
+
+/**
+ * Sondertasten aus allen Wörtern und Lücken der Sets, auch denen ohne Karte in der Sitzung (D-79):
+ * gebeugte Formen in Lücken haben manchmal Zeichen, die im Wort fehlen.
+ */
 function typingKeys(material: Material): readonly string[] {
   material.keys ??= specialKeys(
-    [...material.preferred, ...material.rest].flatMap(({ term }) => [
+    [...material.preferred, ...material.rest].flatMap(({ term, examples = [] }) => [
       term.text,
       ...(term.acceptedVariants ?? []),
+      ...examples.flatMap((example) => (example.gap ? [example.gap] : [])),
     ]),
     material.sets[0]!.termLanguage,
   );
@@ -374,7 +396,7 @@ async function beginChosen(
   sets: readonly StoredSet[],
   chosen: readonly EntryRef[],
   sectionIds: ReadonlyMap<string, readonly string[]>,
-  setup: Pick<PracticeSetup, "direction" | "mcShare" | "typing">,
+  setup: Pick<PracticeSetup, "direction" | "mcShare" | "typing" | "cloze">,
   remember: { key: string; value: unknown },
 ): Promise<void> {
   const material = gather(sets, chosen, sectionIds);
@@ -386,6 +408,8 @@ async function beginChosen(
       canChoose: canChoose(material),
       typing: setup.typing,
       canType: typeable(material),
+      cloze: setup.cloze,
+      canCloze: withCloze(material),
     },
     Math.random,
   );
@@ -419,14 +443,20 @@ function run(
         card.mode === "multipleChoice"
           ? multipleChoice(entry, card.direction, preferred, rest, Math.random)
           : null;
-      // Ohne genug falsche Antworten als Karteikarte; beim Start geprüft, also nur zur Sicherheit.
+      const cloze = card.mode === "cloze" || card.mode === "clozeCard" ? clozeFor(entry) : null;
+      // Ohne genug falsche Antworten bzw. ohne Lückensatz als Karteikarte; beim Start geprüft, also
+      // nur zur Sicherheit.
       asked = {
         state,
         question: choice
           ? { mode: "multipleChoice", ...choice }
           : card.mode === "typing"
             ? { mode: "typing", keys: typingKeys(material) }
-            : { mode: "flashcard" },
+            : cloze && card.mode === "cloze"
+              ? { mode: "cloze", cloze, keys: typingKeys(material) }
+              : cloze
+                ? { mode: "clozeCard", cloze }
+                : { mode: "flashcard" },
       };
     }
     return asked.question;

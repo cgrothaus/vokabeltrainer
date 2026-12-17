@@ -7,6 +7,7 @@
 // „Beenden“ und die Zurück-Taste zeigen den Zwischenstand als Blatt über der Karte (D-51); das
 // Ergebnis listet die Fehler mit „Nur Fehler üben“ (D-29).
 import type { StoredEntry } from "../../domain/model";
+import { type Cloze, checkCloze, clozeSentence } from "../../domain/cloze";
 import { checkTyped, typingHint } from "../../domain/typing";
 import {
   type Card,
@@ -279,6 +280,47 @@ export function practiceView(
     // Das Wort der Lernsprache: Frage in Richtung Muttersprache, sonst die Antwort.
     const term = sideText(entry, "term");
     const asksTerm = card.direction === "termToMeaning";
+    /**
+     * Lückensatz (FR-47): mit Lücke, für Screenreader „Lücke“ statt der Striche, oder mit dem Wort,
+     * hervorgehoben durch Fettdruck, nicht nur durch Farbe.
+     */
+    const sentence = (cloze: Cloze, filled: boolean) =>
+      h(
+        "span",
+        { class: "cloze-sentence", lang: practice.termLanguage },
+        cloze.before,
+        filled
+          ? h("b", { class: "gap" }, cloze.gap)
+          : h(
+              "span",
+              { class: "gap" },
+              h("span", { class: "visually-hidden" }, "Lücke"),
+              h("span", { "aria-hidden": "true" }, "___"),
+            ),
+        cloze.after,
+      );
+    // Übersetzung und die Marke „ergänzt“ (FR-47); fehlt beides, nichts.
+    const translation = (cloze: Cloze) =>
+      cloze.translation || cloze.added
+        ? h(
+            "span",
+            { class: "translation" },
+            cloze.translation && h("span", { lang: practice.meaningLanguage }, cloze.translation),
+            cloze.added && [" ", h("span", { class: "added" }, "ergänzt")],
+          )
+        : null;
+    /** Details ohne den Satz, der schon als Lückensatz dasteht. */
+    const detailsWithout = (cloze: Cloze | null) =>
+      details(
+        cloze
+          ? {
+              ...entry,
+              examples: entry.examples?.filter(
+                (example) => example.text.normalize("NFC") !== clozeSentence(cloze),
+              ),
+            }
+          : entry,
+      );
     const speakSlot = h("span", { class: "speak-slot" });
     const [promptLanguage, answerLanguage] =
       card.direction === "termToMeaning"
@@ -322,7 +364,10 @@ export function practiceView(
       return shown === at;
     };
 
-    const showFlashcard = () => {
+    /** Karteikarte, mit `cloze` als Lückensatz zum Aufdecken (D-83). */
+    const showFlashcard = (cloze: Cloze | null = null) => {
+      // Vorgelesen wird nach dem Aufdecken der ganze Satz.
+      const spoken = cloze ? clozeSentence(cloze) : term;
       let revealed = false;
       let rating = false;
       // Wie beim Wischen: „Gewusst“ schiebt die Karte nach rechts, „Nochmal“ nach links, während die
@@ -349,23 +394,49 @@ export function practiceView(
         h("span", null, "Gewusst"),
       );
 
-      const front = h(
-        "button",
-        { type: "button", class: "face front", "aria-disabled": "true" },
-        h("span", { class: "lang-tag" }, languageName(promptLanguage)),
-        h("span", { class: "prompt", lang: promptLanguage }, faces.prompt),
-        // Lädt ein, sich vor dem Aufdecken festzulegen (FR-09, D-60).
-        h("span", { class: "small" }, "Sag es laut, dann tipp zum Aufdecken"),
-      );
-      const back = h(
-        "div",
-        { class: "face back", tabindex: -1, inert: true },
-        h("span", { class: "lang-tag" }, languageName(answerLanguage)),
-        h("span", { class: "prompt small", lang: promptLanguage }, faces.prompt),
-        h("span", { class: "answer", lang: answerLanguage }, faces.answer),
-        ...details(entry),
-        h("span", { class: "small swipe-hint" }, "← Nochmal · Gewusst →"),
-      );
+      const front = cloze
+        ? h(
+            "button",
+            { type: "button", class: "face front", "aria-disabled": "true" },
+            h("span", { class: "lang-tag" }, `Lückensatz · ${languageName(answerLanguage)}`),
+            h("span", { class: "prompt cloze" }, sentence(cloze, false)),
+            h("span", { class: "cloze-meaning", lang: promptLanguage }, faces.prompt),
+            h("span", { class: "small" }, "Sag das fehlende Wort laut, dann tipp zum Aufdecken"),
+          )
+        : h(
+            "button",
+            { type: "button", class: "face front", "aria-disabled": "true" },
+            h("span", { class: "lang-tag" }, languageName(promptLanguage)),
+            h("span", { class: "prompt", lang: promptLanguage }, faces.prompt),
+            // Lädt ein, sich vor dem Aufdecken festzulegen (FR-09, D-60).
+            h("span", { class: "small" }, "Sag es laut, dann tipp zum Aufdecken"),
+          );
+      const back = cloze
+        ? h(
+            "div",
+            { class: "face back", tabindex: -1, inert: true },
+            h("span", { class: "lang-tag" }, `Lückensatz · ${languageName(answerLanguage)}`),
+            h("span", { class: "answer cloze" }, sentence(cloze, true)),
+            translation(cloze),
+            h(
+              "span",
+              { class: "prompt small" },
+              h("span", { lang: answerLanguage }, faces.answer),
+              " – ",
+              h("span", { lang: promptLanguage }, faces.prompt),
+            ),
+            ...detailsWithout(cloze),
+            h("span", { class: "small swipe-hint" }, "← Nochmal · Gewusst →"),
+          )
+        : h(
+            "div",
+            { class: "face back", tabindex: -1, inert: true },
+            h("span", { class: "lang-tag" }, languageName(answerLanguage)),
+            h("span", { class: "prompt small", lang: promptLanguage }, faces.prompt),
+            h("span", { class: "answer", lang: answerLanguage }, faces.answer),
+            ...details(entry),
+            h("span", { class: "small swipe-hint" }, "← Nochmal · Gewusst →"),
+          );
       const flash = h(
         "div",
         { class: "flash", onclick: () => reveal() },
@@ -393,7 +464,7 @@ export function practiceView(
         front.inert = true;
         back.inert = false;
         page.setDock(again, known);
-        if (!asksTerm) offerSpeech(speakSlot, term);
+        if (!asksTerm) offerSpeech(speakSlot, spoken);
         onKey = (event) => {
           if (event.key === "ArrowRight") void rate("correct");
           else if (event.key === "ArrowLeft") void rate("incorrect");
@@ -421,7 +492,12 @@ export function practiceView(
         "Aufdecken",
       );
       page.setDock(uncover);
-      show("cards", h("p", { class: "kind" }, "Karteikarte"), cardWithSpeaker, problem);
+      show(
+        "cards",
+        h("p", { class: "kind" }, cloze ? "Lückensatz" : "Karteikarte"),
+        cardWithSpeaker,
+        problem,
+      );
       if (asksTerm) offerSpeech(speakSlot, term);
       onKey = (event) => {
         if ((event.key !== "Enter" && event.key !== " ") || handledByTarget(event)) return false;
@@ -563,7 +639,11 @@ export function practiceView(
       focusSoon(prompt);
     };
 
-    const showTyping = (question: Extract<Question, { mode: "typing" }>) => {
+    /** Tippen, mit einem Lückensatz statt der Frage, wenn `question` einen bringt (FR-47, D-83). */
+    const showTyping = (question: Extract<Question, { mode: "typing" | "cloze" }>) => {
+      const cloze = question.mode === "cloze" ? question.cloze : null;
+      // Gesucht ist das Wort bzw. das Wort in der Lücke, so wie es im Satz steht.
+      const target = cloze ? cloze.gap : term;
       // Was getippt ist, überdauert den Zwischenstand (gleiche Karte, neu gezeichnet).
       const card = currentCard(practice.state)!;
       const kept = typed?.card === card ? typed : null;
@@ -577,9 +657,16 @@ export function practiceView(
         h(
           "span",
           { class: "lang-tag" },
-          `${languageName(promptLanguage)} → ${answerName} schreiben`,
+          cloze
+            ? `Lückensatz · ${answerName}`
+            : `${languageName(promptLanguage)} → ${answerName} schreiben`,
         ),
-        h("span", { class: "prompt", lang: promptLanguage }, faces.prompt),
+        cloze
+          ? [
+              h("span", { class: "prompt cloze" }, sentence(cloze, false)),
+              h("span", { class: "cloze-meaning", lang: promptLanguage }, faces.prompt),
+            ]
+          : h("span", { class: "prompt", lang: promptLanguage }, faces.prompt),
         speakSlot,
       );
       const input = h("input", {
@@ -653,7 +740,7 @@ export function practiceView(
       const feedback = h("p", { class: "feedback", "aria-live": "polite" });
       const after = h("div", null);
       const showHint = () => {
-        const { pattern, letters, first } = typingHint(term);
+        const { pattern, letters, first } = typingHint(target);
         hint.textContent = pattern;
         hint.hidden = false;
         return `Tipp: ${letters} Buchstaben, beginnt mit „${first}“.`;
@@ -671,13 +758,18 @@ export function practiceView(
           hint.hidden = false;
           hint.className = "solution";
           hint.removeAttribute("aria-hidden");
-          hint.replaceChildren("Richtig ist: ", h("b", { lang: answerLanguage }, term));
+          hint.replaceChildren("Richtig ist: ", h("b", { lang: answerLanguage }, target));
         }
-        offerSpeech(speakSlot, term);
+        // Der Satz steht jetzt vollständig da, mit Übersetzung.
+        if (cloze)
+          prompt
+            .querySelector(".prompt")!
+            .replaceChildren(sentence(cloze, true), " ", translation(cloze) ?? "");
+        offerSpeech(speakSlot, cloze ? clozeSentence(cloze) : term);
         bar.replaceChildren();
         instead.hidden = true;
         if (!(await save(result))) return;
-        after.replaceChildren(...details(entry));
+        after.replaceChildren(...detailsWithout(cloze));
         const next = h("button", { type: "button", "data-keep": true, onclick: proceed }, "Weiter");
         bar.replaceChildren(next);
         keepFocus();
@@ -695,7 +787,9 @@ export function practiceView(
 
       const check = () => {
         if (checked) return;
-        const verdict = checkTyped(input.value, entry.term);
+        const verdict = cloze
+          ? checkCloze(input.value, cloze)
+          : checkTyped(input.value, entry.term);
         if (verdict.kind === "empty") {
           feedback.className = "feedback";
           feedback.textContent = "Schreib zuerst deine Antwort.";
@@ -806,8 +900,8 @@ export function practiceView(
 
     const question = practice.question();
     if (question.mode === "multipleChoice") showChoice(question);
-    else if (question.mode === "typing") showTyping(question);
-    else showFlashcard();
+    else if (question.mode === "typing" || question.mode === "cloze") showTyping(question);
+    else showFlashcard(question.mode === "clozeCard" ? question.cloze : null);
   };
 
   const quota = (): Node[] => {

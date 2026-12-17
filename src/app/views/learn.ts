@@ -1,6 +1,7 @@
 // Sitzung einrichten (TDD 12.1, FR-07, FR-08, D-27): oben „Wie beim letzten Mal“ mit der gemerkten
 // Einrichtung, darunter Sektionen als Chips, Richtung und Anzahl als Segmentschalter und der Anteil an
 // Multiple Choice, vorbelegt mit der gemerkten Einrichtung oder der Voreinstellung.
+import { hasCloze } from "../../domain/cloze";
 import type { StoredSet } from "../../domain/model";
 import {
   defaultSetup,
@@ -74,6 +75,7 @@ function form(
     initial,
     { term: languageName(set.termLanguage), meaning: languageName(set.meaningLanguage) },
     () => update(),
+    set.sections.some((section) => section.entries.some(hasCloze)),
   );
 
   const sectionIds = () => set.sections.map((s) => s.id).filter((id) => selected.has(id));
@@ -228,6 +230,7 @@ function form(
       options.count,
       options.share,
       options.typing,
+      options.cloze,
       status,
     ),
     problem,

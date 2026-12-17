@@ -227,6 +227,14 @@ describe("Beispielset (TDD 13.2, FR-32)", () => {
     expect(examples.some((example) => typeof example === "string")).toBe(true);
     expect(examples.some((example) => typeof example === "object")).toBe(true);
     expect(entries.some((entry) => "notes" in entry)).toBe(true);
+    // Lückensätze (FR-47): auch mit gebeugter Form in der Lücke und ergänzte Sätze.
+    const gaps = examples.filter(
+      (example): example is { text: string; gap: string; added?: true } =>
+        typeof example === "object" && example !== null && "gap" in example,
+    );
+    expect(gaps.some((example) => !example.added)).toBe(true);
+    expect(gaps.some((example) => example.added)).toBe(true);
+    expect(gaps.some((example) => example.gap === "caught")).toBe(true);
   });
 
   it("bleibt exportiert gültig, als ganzes Set und als Teil (TDD 11.1)", () => {

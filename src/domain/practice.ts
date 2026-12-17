@@ -5,8 +5,14 @@
 // Arbeitsspeicher. Dazu die Auswahl plausibler Antworten für Multiple Choice (D-18, FR-09).
 import type { Direction, StoredEntry } from "./model";
 
-/** `typing`: in die Lernsprache tippen, nur in dieser Richtung (TDD 12.3, ab S-67, D-79). */
-export type Mode = "flashcard" | "multipleChoice" | "typing";
+/**
+ * `typing`: in die Lernsprache tippen, nur in dieser Richtung (TDD 12.3, ab S-67, D-79). `cloze`:
+ * Lückensatz, das Wort im Satz getippt; `clozeCard`: Lückensatz zum Aufdecken (ab S-68, D-83).
+ */
+export type Mode = "flashcard" | "multipleChoice" | "typing" | "cloze" | "clozeCard";
+
+/** Formen, in denen getippt wird; „Lieber aufdecken“ macht daraus die Form zum Aufdecken. */
+const UNCOVERED: Partial<Record<Mode, Mode>> = { typing: "flashcard", cloze: "clozeCard" };
 
 export interface Card {
   readonly entryId: string;
@@ -89,6 +95,10 @@ export interface PracticeOptions {
   readonly typing?: boolean;
   /** Ob sich der Eintrag in dieser Richtung tippen lässt; ohne Angabe immer. */
   readonly canType?: (entryId: string, direction: Direction) => boolean;
+  /** Lückensätze, wo der Eintrag einen hat; mit `typing` getippt, sonst zum Aufdecken (D-83). */
+  readonly cloze?: boolean;
+  /** Ob der Eintrag einen Lückensatz hat; ohne Angabe nie. */
+  readonly canCloze?: (entryId: string) => boolean;
 }
 
 /** `random` liefert Werte in `[0, 1)`, z. B. `Math.random`; Tests übergeben eine feste Folge. */
@@ -127,17 +137,28 @@ export interface PlannedCard {
  */
 export function startPlannedPractice(
   cards: readonly PlannedCard[],
-  options: Pick<PracticeOptions, "canChoose" | "canType">,
+  options: Pick<PracticeOptions, "canChoose" | "canType" | "canCloze" | "typing">,
   random: () => number,
 ): PracticeState {
-  const { canChoose = () => true, canType = () => true } = options;
-  const possible = (entryId: string, direction: Direction, mode: Mode | undefined) =>
-    mode === "multipleChoice"
-      ? canChoose(entryId, direction)
-      : mode === "typing" && direction === "meaningToTerm" && canType(entryId, direction);
+  const {
+    canChoose = () => true,
+    canType = () => true,
+    canCloze = () => false,
+    typing = true,
+  } = options;
+  const typed = (entryId: string, direction: Direction) =>
+    typing && direction === "meaningToTerm" && canType(entryId, direction);
+  // Lückensatz, wo einer da ist, ohne Tippen zum Aufdecken; sonst wie Tippen (D-83).
+  const form = (entryId: string, direction: Direction, mode: Mode | undefined): Mode => {
+    if (mode === "multipleChoice" && canChoose(entryId, direction)) return mode;
+    if (mode === "cloze" && direction === "meaningToTerm" && canCloze(entryId))
+      return typing ? "cloze" : "clozeCard";
+    if ((mode === "cloze" || mode === "typing") && typed(entryId, direction)) return "typing";
+    return "flashcard";
+  };
   return fresh(
     shuffle(cards, random).map(({ entryId, direction, mode, recall }): Card => {
-      const chosen = mode && possible(entryId, direction, mode) ? mode : "flashcard";
+      const chosen = form(entryId, direction, mode);
       // Wer ohnehin als Karteikarte gefragt wird, ruft schon aus dem Gedächtnis ab.
       return chosen === "multipleChoice" && recall
         ? { entryId, direction, mode: chosen, firstAttempt: true, recall }
@@ -148,14 +169,22 @@ export function startPlannedPractice(
 
 /**
  * Feste Quote (D-28): genau so viele geeignete Karten wie der Anteil ergibt, zufällig gewählt. Die
- * übrigen sind Karteikarten, mit `typing` in Richtung Lernsprache getippt, wo es geht (D-79).
+ * übrigen sind Karteikarten, mit `typing` in Richtung Lernsprache getippt, wo es geht (D-79); mit
+ * `cloze` vorrangig als Lückensatz, wo der Eintrag einen hat (D-83).
  */
 function withModes(
   cards: readonly PlannedCard[],
   options: PracticeOptions,
   random: () => number,
 ): Card[] {
-  const { mcShare = 0, canChoose = () => true, typing = false, canType = () => true } = options;
+  const {
+    mcShare = 0,
+    canChoose = () => true,
+    typing = false,
+    canType = () => true,
+    cloze = false,
+    canCloze = () => false,
+  } = options;
   const quota = Math.round((cards.length * mcShare) / 100);
   // Nur so viele Karten prüfen, bis die Quote voll ist: Die Prüfung durchsucht das Set.
   const chosen = new Set<PlannedCard>();
@@ -169,9 +198,13 @@ function withModes(
     ...card,
     mode: chosen.has(card)
       ? "multipleChoice"
-      : typing && card.direction === "meaningToTerm" && canType(card.entryId, card.direction)
-        ? "typing"
-        : "flashcard",
+      : cloze && card.direction === "meaningToTerm" && canCloze(card.entryId)
+        ? typing
+          ? "cloze"
+          : "clozeCard"
+        : typing && card.direction === "meaningToTerm" && canType(card.entryId, card.direction)
+          ? "typing"
+          : "flashcard",
     firstAttempt: true,
   }));
 }
@@ -228,22 +261,25 @@ export function answer(
   };
 }
 
-/** „Lieber aufdecken“ (FR-46): die aktuelle Karte als Karteikarte, auch wenn sie wiederkommt. */
+/** Die Karte zum Aufdecken statt zum Tippen: Karteikarte bzw. Lückensatz zum Aufdecken. */
+const uncovered = (card: Card): Card => {
+  const mode = UNCOVERED[card.mode];
+  return mode ? { ...card, mode } : card;
+};
+
+/**
+ * „Lieber aufdecken“ (FR-46): die aktuelle Karte zum Aufdecken, auch wenn sie wiederkommt; ein
+ * Lückensatz bleibt Lückensatz (D-83).
+ */
 export function revealInstead(state: PracticeState): PracticeState {
   const [card, ...rest] = state.queue;
-  if (!card || card.mode !== "typing") return state;
-  return { ...state, queue: [{ ...card, mode: "flashcard" }, ...rest] };
+  if (!card || !UNCOVERED[card.mode]) return state;
+  return { ...state, queue: [uncovered(card), ...rest] };
 }
 
-/** „Ohne Tippen lernen“ (FR-46): alle getippten Karten der Sitzung als Karteikarte. */
+/** „Ohne Tippen lernen“ (FR-46): alle getippten Karten der Sitzung zum Aufdecken. */
 export function withoutTyping(state: PracticeState): PracticeState {
-  const queue = state.queue.map((card): Card =>
-    card.mode === "typing" ? { ...card, mode: "flashcard" } : card,
-  );
-  const missed = state.missed.map((card): Card =>
-    card.mode === "typing" ? { ...card, mode: "flashcard" } : card,
-  );
-  return { ...state, queue, missed };
+  return { ...state, queue: state.queue.map(uncovered), missed: state.missed.map(uncovered) };
 }
 
 export type Side = "term" | "meanings";

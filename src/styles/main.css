@@ -913,6 +913,37 @@ button.textbtn {
   font-size: clamp(1.5rem, 7vw, 2.25rem);
 }
 
+/* Lückensatz (FR-47, D-83): kleiner als ein einzelnes Wort, die Lücke als Strich, das Wort fett. */
+.practice .prompt.cloze,
+.practice .answer.cloze,
+.practice .typing-q .prompt.cloze {
+  font-size: var(--text-xl);
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.cloze-sentence .gap {
+  font-weight: 750;
+}
+
+.cloze-sentence span.gap {
+  color: var(--accent);
+  letter-spacing: 0.1em;
+}
+
+.practice .cloze-meaning,
+.practice .translation {
+  display: block;
+  color: var(--muted);
+  font-size: var(--text-m);
+  font-weight: 500;
+}
+
+.practice .cloze-meaning::before {
+  content: "→ " / "";
+}
+
 .typing-field {
   display: grid;
   gap: 0.625rem;
@@ -3688,4 +3719,17 @@ pre.prompt {
 
 .notice p {
   margin: 0;
+}
+
+/* Von einem KI-Chat ergänzter Beispielsatz (FR-47): Text, nicht nur Farbe. */
+.examples .added,
+.practice .translation .added {
+  display: inline-block;
+  padding: 0 0.375rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  vertical-align: 0.1em;
 }

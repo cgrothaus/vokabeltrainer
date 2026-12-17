@@ -125,6 +125,65 @@ describe("startPlannedPractice", () => {
       c: "flashcard",
     });
   });
+
+  it("stellt Lückensätze, wo einer da ist, ohne Tippen zum Aufdecken, sonst getippt (D-83)", () => {
+    const cards = [
+      { entryId: "a", direction: "meaningToTerm", mode: "cloze" },
+      { entryId: "b", direction: "meaningToTerm", mode: "cloze" },
+      { entryId: "c", direction: "meaningToTerm", mode: "cloze" },
+      { entryId: "d", direction: "termToMeaning", mode: "cloze" },
+    ] as const;
+    const options = { canCloze: (id: string) => id !== "b", canType: (id: string) => id !== "c" };
+    const modes = (typing: boolean) =>
+      Object.fromEntries(
+        startPlannedPractice(cards, { ...options, typing }, sequence(0)).queue.map((card) => [
+          card.entryId,
+          card.mode,
+        ]),
+      );
+    expect(modes(true)).toEqual({ a: "cloze", b: "typing", c: "cloze", d: "flashcard" });
+    expect(modes(false)).toEqual({
+      a: "clozeCard",
+      b: "flashcard",
+      c: "clozeCard",
+      d: "flashcard",
+    });
+  });
+
+  it("lässt ohne Tippen auch gewünschtes Tippen aufdecken", () => {
+    const state = startPlannedPractice(
+      [{ entryId: "a", direction: "meaningToTerm", mode: "typing" }],
+      { typing: false },
+      sequence(0),
+    );
+    expect(state.queue[0]!.mode).toBe("flashcard");
+  });
+});
+
+describe("startPractice mit Lückensätzen", () => {
+  const modes = (options: { typing?: boolean; cloze?: boolean }) =>
+    Object.fromEntries(
+      startPractice(
+        ["a", "b", "c"],
+        { direction: "meaningToTerm", canCloze: (id) => id !== "c", ...options },
+        sequence(0),
+      ).queue.map((card) => [card.entryId, card.mode]),
+    );
+
+  it("stellt mit dem Schalter Lückensätze vor dem Tippen, sonst wie bisher", () => {
+    expect(modes({ cloze: true, typing: true })).toEqual({ a: "cloze", b: "cloze", c: "typing" });
+    expect(modes({ cloze: true })).toEqual({ a: "clozeCard", b: "clozeCard", c: "flashcard" });
+    expect(modes({ typing: true })).toEqual({ a: "typing", b: "typing", c: "typing" });
+  });
+
+  it("stellt Lückensätze nur in Richtung Lernsprache", () => {
+    const state = startPractice(
+      ["a"],
+      { direction: "termToMeaning", cloze: true, typing: true, canCloze: () => true },
+      sequence(0),
+    );
+    expect(state.queue[0]!.mode).toBe("flashcard");
+  });
 });
 
 describe("startPractice mit Multiple Choice", () => {
@@ -462,6 +521,17 @@ describe("revealInstead und withoutTyping", () => {
     expect(next.queue.every((card) => card.mode === "flashcard")).toBe(true);
     expect(next.missed.map((card) => card.mode)).toEqual(["flashcard"]);
     expect(next).toMatchObject({ done: 0, firstAttempts: 1, total: 3 });
+  });
+  it("„Lieber aufdecken“ lässt einen Lückensatz Lückensatz bleiben, zum Aufdecken", () => {
+    const cloze = startPractice(
+      ["a", "b"],
+      { direction: "meaningToTerm", typing: true, cloze: true, canCloze: () => true },
+      sequence(0),
+    );
+    expect(revealInstead(cloze).queue.map((card) => card.mode)).toEqual(["clozeCard", "cloze"]);
+    expect(withoutTyping(cloze).queue.map((card) => card.mode)).toEqual(["clozeCard", "clozeCard"]);
+    const card = revealInstead(cloze);
+    expect(revealInstead(card)).toBe(card);
   });
 });
 

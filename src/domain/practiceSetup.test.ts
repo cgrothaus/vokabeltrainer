@@ -65,6 +65,7 @@ describe("defaultSetup", () => {
       count: 20,
       mcShare: 25,
       typing: false,
+      cloze: false,
     });
   });
 
@@ -89,6 +90,7 @@ describe("restoreSetup", () => {
       count: 20,
       mcShare: 40,
       typing: false,
+      cloze: false,
     });
     expect(restoreSetup(set, { ...stored, mcShare: 0 }).mcShare).toBe(0);
     expect(restoreSetup(set, { ...stored, mcShare: 100 }).mcShare).toBe(100);
@@ -133,6 +135,7 @@ describe("restoreSetup", () => {
       count: 20,
       mcShare: 25,
       typing: false,
+      cloze: false,
     });
     // Nur ganze Prozent in Schritten des Reglers.
     for (const mcShare of [-5, 105, 33, 12.5, "25", null, Number.NaN]) {
@@ -152,6 +155,7 @@ describe("storedSetup", () => {
       count: 10,
       mcShare: 25,
       typing: false,
+      cloze: false,
     };
     expect(storedSetup(set, all)).toEqual({
       sections: "all",
@@ -159,6 +163,7 @@ describe("storedSetup", () => {
       count: 10,
       mcShare: 25,
       typing: false,
+      cloze: false,
     });
     const some: PracticeSetup = {
       sectionIds: ["b"],
@@ -166,6 +171,7 @@ describe("storedSetup", () => {
       count: "all",
       mcShare: 0,
       typing: false,
+      cloze: false,
     };
     expect(storedSetup(set, some)).toEqual({
       sections: ["b"],
@@ -173,6 +179,7 @@ describe("storedSetup", () => {
       count: "all",
       mcShare: 0,
       typing: false,
+      cloze: false,
     });
   });
 
@@ -183,6 +190,7 @@ describe("storedSetup", () => {
       count: 30,
       mcShare: 55,
       typing: false,
+      cloze: false,
     };
     expect(restoreSetup(set, storedSetup(set, setup))).toEqual(setup);
   });
@@ -230,6 +238,7 @@ describe("pickEntries", () => {
       count: "all",
       mcShare: 25,
       typing: false,
+      cloze: false,
     };
     expect(pickEntries(set, setup, sequence(0.5))).toEqual([...ids("a"), ...ids("c")]);
   });
@@ -241,6 +250,7 @@ describe("pickEntries", () => {
       count: 10,
       mcShare: 25,
       typing: false,
+      cloze: false,
     };
     const picked = pickEntries(set, setup, sequence(0.7, 0.1, 0.4, 0.9, 0.3));
     expect(picked).toHaveLength(10);
@@ -258,6 +268,7 @@ describe("pickEntries", () => {
       count: 10,
       mcShare: 25,
       typing: false,
+      cloze: false,
     };
     expect(pickEntries(set, setup, sequence(0.5))).toEqual(ids("c"));
   });
@@ -271,6 +282,7 @@ describe("describeSetup", () => {
     count: 20,
     mcShare: 25,
     typing: false,
+    cloze: false,
   };
 
   it("fasst die gemerkte Einrichtung zusammen", () => {
@@ -306,6 +318,20 @@ describe("describeSetup", () => {
     expect(
       describeSetup(set, { ...letters, direction: "mixed", mcShare: 100 }, names),
     ).not.toContain("mit Tippen");
+  });
+
+  it("nennt Lückensätze nur, wo Sätze mit Lücke vorkommen", () => {
+    const withGap = JSON.parse(JSON.stringify(set)) as StoredSet;
+    withGap.sections[1]!.entries[0]!.examples = [{ text: "It is a word.", gap: "word" }];
+    const cloze = { ...base, direction: "meaningToTerm" as const, cloze: true };
+    expect(describeSetup(withGap, cloze, names).at(-1)).toBe("mit Lückensätzen");
+    expect(describeSetup(set, cloze, names)).not.toContain("mit Lückensätzen");
+    expect(describeSetup(withGap, { ...cloze, sectionIds: ["a"] }, names)).not.toContain(
+      "mit Lückensätzen",
+    );
+    expect(describeSetup(withGap, { ...cloze, direction: "termToMeaning" }, names)).not.toContain(
+      "mit Lückensätzen",
+    );
   });
 
   it("lässt die Sektionen bei nur einer weg", () => {
@@ -344,6 +370,7 @@ describe("Zusammen lernen (TDD 12.10)", () => {
       count: 10,
       mcShare: 50,
       typing: true,
+      cloze: false,
     });
   });
 
@@ -355,6 +382,7 @@ describe("Zusammen lernen (TDD 12.10)", () => {
       count: 20,
       mcShare: 25,
       typing: false,
+      cloze: false,
     });
     expect(restoreTogether(candidates, undefined).setIds).toHaveLength(3);
   });
@@ -366,6 +394,7 @@ describe("Zusammen lernen (TDD 12.10)", () => {
       count: "all",
       mcShare: 0,
       typing: false,
+      cloze: false,
     } as const;
     expect(togetherEntryCount(candidates, setup.setIds)).toBe(9);
     const all = pickAcross(candidates, setup, sequence(0.5));
@@ -386,6 +415,7 @@ describe("Zusammen lernen (TDD 12.10)", () => {
       count: 10,
       mcShare: 0,
       typing: false,
+      cloze: false,
     } as const;
     const drawn = pickAcross([big, second], setup, sequence(0.1, 0.9, 0.4));
     expect(drawn).toHaveLength(10);

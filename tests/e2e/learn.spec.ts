@@ -104,6 +104,7 @@ test("Sektion, Richtung, Anzahl und Anteil bestimmen die Sitzung und bleiben gem
         count: 10,
         mcShare: 40,
         typing: false,
+        cloze: false,
       },
     },
   ]);

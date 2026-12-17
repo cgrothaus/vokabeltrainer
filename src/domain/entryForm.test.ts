@@ -33,7 +33,7 @@ describe("entryToForm und formToEntry", () => {
     expect(result).toEqual({ ok: true, entry: full });
   });
 
-  it("erhalten Lücke und „ergänzt“; eine Lücke, die nicht mehr im Satz steht, entfällt", () => {
+  it("erhalten Lücke und „ergänzt“; eine Lücke, die nicht mehr im Satz steht, ist ein Fehler", () => {
     const examples = [
       { text: "Leaves fall in autumn.", gap: "autumn", added: true as const },
       { text: "It is autumn.", translation: "Es ist Herbst.", gap: "autumn" },
@@ -49,11 +49,24 @@ describe("entryToForm und formToEntry", () => {
     expect(formToEntry(form, full.id, withGaps)).toEqual({ ok: true, entry: withGaps });
     expect(formChanged(form, entryToForm(full))).toBe(true);
 
+    // Seit S-68 steht die Lücke im Formular: Wer den Satz ändert, sieht den Fehler am Feld.
     form.examples[1]!.text = "It is fall.";
+    expect(errors(form, withGaps)).toEqual([
+      {
+        field: "examples.1.gap",
+        message: "Das Wort für die Lücke kommt in Beispiel 2 nicht vor.",
+      },
+    ]);
+    form.examples[1]!.gap = " fall ";
     const changed = formToEntry(form, full.id, withGaps);
     expect(changed.ok && changed.entry.examples).toEqual([
       examples[0],
-      { text: "It is fall.", translation: "Es ist Herbst." },
+      { text: "It is fall.", translation: "Es ist Herbst.", gap: "fall" },
+    ]);
+    // Ohne Satz bleibt eine Lücke nicht stehen.
+    form.examples[1] = { text: "", translation: "", gap: "fall", added: false };
+    expect(errors(form, withGaps)).toEqual([
+      { field: "examples.1", message: "Bei Beispiel 2 fehlt der Satz." },
     ]);
   });
 

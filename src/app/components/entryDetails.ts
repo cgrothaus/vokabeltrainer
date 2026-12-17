@@ -1,6 +1,6 @@
 // Grammatik, Beispiele und Notiz eines Eintrags (TDD 12.3, 13.1): in der Set-Ansicht und auf der
 // Rückseite einer Karte. Fehlende Angaben entfallen.
-import type { StoredEntry, StoredSet } from "../../domain/model";
+import type { Example, StoredEntry, StoredSet } from "../../domain/model";
 import { type Child, h } from "../dom";
 
 // Die Formatspezifikation (5.4) nennt englische Beispielwerte; bekannte erscheinen deutsch, alle
@@ -46,7 +46,9 @@ export function entryDetails(
           h(
             "li",
             null,
-            h("span", { lang: set.termLanguage }, example.text),
+            h("span", { lang: set.termLanguage }, ...withGap(example)),
+            // Von einem KI-Chat ergänzt, nicht aus der Vorlage (FR-47).
+            example.added && [" ", h("span", { class: "added" }, "ergänzt")],
             example.translation && [
               " – ",
               h("span", { lang: set.meaningLanguage }, example.translation),
@@ -56,6 +58,15 @@ export function entryDetails(
       ),
     entry.notes && h("p", { class: "extra" }, `Notiz: ${entry.notes}`),
   ];
+}
+
+/** Der Satz mit dem Wort der Lücke in Fettdruck, sonst unverändert. */
+function withGap(example: Example): Child[] {
+  const text = example.text.normalize("NFC");
+  const gap = example.gap?.normalize("NFC").trim();
+  const at = gap ? text.indexOf(gap) : -1;
+  if (!gap || at < 0) return [example.text];
+  return [text.slice(0, at), h("b", null, gap), text.slice(at + gap.length)];
 }
 
 /** Hat der Eintrag etwas, das `entryDetails` zeigt? */

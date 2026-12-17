@@ -413,6 +413,68 @@ test("Beispielset: Einrichtung mit Tippen, Tippen mit Tipp und Rückmeldung, Ang
   expect(errors).toEqual([]);
 });
 
+test("Beispielset: Einrichtung mit Lückensätzen, Lückensatz getippt und zum Aufdecken (S-68)", async ({
+  page,
+}) => {
+  const errors = collectErrors(page);
+  const findings: string[] = [];
+  await page.goto("./");
+  await page.getByRole("button", { name: "Beispielset ausprobieren" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Beispielset");
+  const setup = async (typing: boolean) => {
+    await page.getByRole("link", { name: /selbst auswählen$/ }).click();
+    // Nur „Freizeit und Sport“: vier der Einträge haben einen Lückensatz.
+    for (const title of ["In der Schule", "Essen und Trinken", "Unterwegs"])
+      await page.getByRole("checkbox", { name: new RegExp(title) }).uncheck();
+    await page.getByRole("radio", { name: "Deutsch → Englisch", exact: true }).check();
+    await page.getByRole("slider", { name: "Multiple Choice" }).fill("0");
+    await page.getByRole("switch", { name: /Antworten tippen/ }).setChecked(typing);
+    await page.getByRole("switch", { name: /Lückensätze/ }).check();
+    if (typing) findings.push(...(await audit(page, "Einrichtung mit Lückensätzen")));
+    await page.getByRole("radio", { name: /^alle/ }).check();
+    await page.getByRole("button", { name: /Vokabeln lernen$/ }).click();
+  };
+
+  // Getippt: Tippkarten ohne Lücke mit „Lösung“ übergehen, bis ein Lückensatz kommt.
+  await setup(true);
+  const field = page.getByRole("textbox", { name: "Antwort auf Englisch" });
+  for (;;) {
+    await expect(field).toBeFocused();
+    if ((await page.locator(".typing-q .prompt.cloze").count()) > 0) break;
+    await page.getByRole("button", { name: "Tipp" }).click();
+    await page.getByRole("button", { name: "Lösung" }).click();
+    await page.getByRole("button", { name: "Weiter" }).click();
+  }
+  findings.push(...(await audit(page, "Lückensatz")));
+  await field.fill("qqqq");
+  await page.getByRole("button", { name: "Prüfen" }).click();
+  await expect(page.locator(".solution")).toBeVisible();
+  findings.push(...(await audit(page, "Lückensatz mit Lösung")));
+  await endPractice(page);
+
+  // Zum Aufdecken: Karteikarten übergehen, bis ein Lückensatz kommt.
+  await page
+    .getByRole("link", { name: /Beispielset/ })
+    .first()
+    .click();
+  await setup(false);
+  for (;;) {
+    await expect(page.locator(".flash:not(.flipped) .front")).toBeVisible();
+    if ((await page.locator(".kind").textContent()) === "Lückensatz") break;
+    await page.locator(".flash:not(.flipped) .front").click();
+    const shown = (await page.locator(".flash").elementHandle())!;
+    await page.getByRole("button", { name: "Gewusst", exact: true }).click();
+    await expect.poll(() => shown.evaluate((element) => element.isConnected)).toBe(false);
+  }
+  findings.push(...(await audit(page, "Lückensatz zum Aufdecken")));
+  await page.locator(".flash:not(.flipped) .front").click();
+  await expect(page.locator(".flash.flipped .back")).toBeFocused();
+  findings.push(...(await audit(page, "Lückensatz aufgedeckt")));
+
+  expect(findings).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
 test("Tablet: Set-Ansicht, Bibliothek und Karteikarte bei 768 px (TDD 13.7)", async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 1024 });
   const errors = collectErrors(page);

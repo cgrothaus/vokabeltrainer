@@ -52,7 +52,8 @@
           "examples": [
             {
               "text": "Can you explain the word, please?",
-              "translation": "Kannst du bitte das Wort erklären?"
+              "translation": "Kannst du bitte das Wort erklären?",
+              "gap": "explain"
             }
           ]
         },
@@ -64,7 +65,8 @@
           "examples": [
             {
               "text": "Don't forget your homework.",
-              "translation": "Vergiss deine Hausaufgaben nicht."
+              "translation": "Vergiss deine Hausaufgaben nicht.",
+              "gap": "forget"
             }
           ]
         },
@@ -75,7 +77,8 @@
           "examples": [
             {
               "text": "How do you spell your name?",
-              "translation": "Wie buchstabiert man deinen Namen?"
+              "translation": "Wie buchstabiert man deinen Namen?",
+              "gap": "spell"
             }
           ]
         }
@@ -88,7 +91,15 @@
         {
           "term": "hobby",
           "meanings": ["Hobby"],
-          "grammar": { "partOfSpeech": "noun", "plural": "hobbies" }
+          "grammar": { "partOfSpeech": "noun", "plural": "hobbies" },
+          "examples": [
+            {
+              "text": "My hobby is drawing.",
+              "translation": "Mein Hobby ist Zeichnen.",
+              "gap": "hobby",
+              "added": true
+            }
+          ]
         },
         {
           "term": { "text": "football", "acceptedVariants": ["soccer"] },
@@ -110,7 +121,15 @@
         {
           "term": "to swim",
           "meanings": ["schwimmen"],
-          "grammar": { "partOfSpeech": "verb", "forms": ["swim", "swam", "swum"] }
+          "grammar": { "partOfSpeech": "verb", "forms": ["swim", "swam", "swum"] },
+          "examples": [
+            {
+              "text": "We swim in the lake in summer.",
+              "translation": "Im Sommer schwimmen wir im See.",
+              "gap": "swim",
+              "added": true
+            }
+          ]
         },
         {
           "term": { "text": "bike", "acceptedVariants": ["bicycle"] },
@@ -140,7 +159,8 @@
           "examples": [
             {
               "text": "What did you do at the weekend?",
-              "translation": "Was hast du am Wochenende gemacht?"
+              "translation": "Was hast du am Wochenende gemacht?",
+              "gap": "weekend"
             }
           ]
         },
@@ -148,7 +168,11 @@
           "term": "to miss",
           "meanings": ["vermissen", "verpassen"],
           "examples": [
-            { "text": "I miss my friends.", "translation": "Ich vermisse meine Freunde." }
+            {
+              "text": "I miss my friends.",
+              "translation": "Ich vermisse meine Freunde.",
+              "gap": "miss"
+            }
           ]
         }
       ]
@@ -190,13 +214,19 @@
         {
           "term": "hungry",
           "meanings": ["hungrig"],
-          "examples": [{ "text": "I'm hungry.", "translation": "Ich habe Hunger." }]
+          "examples": [
+            { "text": "I'm hungry.", "translation": "Ich habe Hunger.", "gap": "hungry" }
+          ]
         },
         {
           "term": "delicious",
           "meanings": [{ "text": "lecker", "acceptedVariants": ["köstlich"] }]
         },
-        { "term": "to cook", "meanings": ["kochen"], "examples": ["My dad cooks on Sundays."] }
+        {
+          "term": "to cook",
+          "meanings": ["kochen"],
+          "examples": [{ "text": "My dad cooks on Sundays.", "gap": "cooks" }]
+        }
       ]
     },
     {
@@ -220,6 +250,14 @@
           "meanings": [
             { "text": "Fahrkarte", "acceptedVariants": ["Fahrschein"] },
             "Eintrittskarte"
+          ],
+          "examples": [
+            {
+              "text": "I need a ticket for the train.",
+              "translation": "Ich brauche eine Fahrkarte für den Zug.",
+              "gap": "ticket",
+              "added": true
+            }
           ]
         },
         {
@@ -229,7 +267,8 @@
           "examples": [
             {
               "text": "We caught the last bus.",
-              "translation": "Wir haben den letzten Bus erwischt."
+              "translation": "Wir haben den letzten Bus erwischt.",
+              "gap": "caught"
             }
           ]
         },

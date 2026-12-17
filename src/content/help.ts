@@ -55,12 +55,17 @@ export const FORMAT_EXAMPLE = `{
       "title": "Unterwegs",
       "entries": [
         { "term": "bus stop", "meanings": ["Bushaltestelle"], "grammar": { "partOfSpeech": "noun" } },
-        { "term": "to miss", "meanings": ["vermissen", "verpassen"], "grammar": { "partOfSpeech": "verb" } },
+        {
+          "term": "to miss",
+          "meanings": ["vermissen", "verpassen"],
+          "grammar": { "partOfSpeech": "verb" },
+          "examples": [{ "text": "I miss my friends.", "translation": "Ich vermisse meine Freunde.", "gap": "miss", "added": true }]
+        },
         {
           "term": "to catch",
           "meanings": ["erwischen", "fangen"],
           "grammar": { "partOfSpeech": "verb", "forms": ["catch", "caught", "caught"] },
-          "examples": [{ "text": "We caught the last bus.", "translation": "Wir haben den letzten Bus erwischt." }]
+          "examples": [{ "text": "We caught the last bus.", "translation": "Wir haben den letzten Bus erwischt.", "gap": "caught" }]
         }
       ]
     },

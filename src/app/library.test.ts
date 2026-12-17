@@ -157,6 +157,7 @@ describe("loadLibraryStart", () => {
       count: "all",
       mcShare: 0,
       typing: false,
+      cloze: false,
     } as const;
     await beginTogether(db, [large, small], setup);
     // Erst mit einer Antwort zählt die Sitzung.

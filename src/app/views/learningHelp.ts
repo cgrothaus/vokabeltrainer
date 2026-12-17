@@ -99,11 +99,18 @@ export function learningHelpView(): Node {
           h("b", null, "Tippen"),
           "Du schreibst das Wort selbst, wie im Vokabeltest. Ein Tipp hilft, wenn du nicht draufkommst.",
         ),
+        h(
+          "li",
+          null,
+          h("small", null, "Ab dem vierten Fach, in die Fremdsprache"),
+          h("b", null, "Lückensatz"),
+          "Du ergänzt das Wort in einem Satz, so wie es dort stehen muss. Hat eine Vokabel keinen Satz mit Lücke, tippst du sie weiter.",
+        ),
       ),
       h(
         "p",
         null,
-        "Jede Stufe ist etwas schwerer als die vorige: Wiedererkennen ist leichter, als selbst draufzukommen, und selbst draufkommen ist leichter, als das Wort richtig zu schreiben. So wächst die Aufgabe mit dem, was du schon kannst.",
+        "Jede Stufe ist etwas schwerer als die vorige: Wiedererkennen ist leichter, als selbst draufzukommen, selbst draufkommen ist leichter, als das Wort richtig zu schreiben, und im Satz musst du es auch noch richtig verwenden. So wächst die Aufgabe mit dem, was du schon kannst.",
       ),
       h(
         "p",

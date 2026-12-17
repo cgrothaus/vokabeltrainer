@@ -139,12 +139,19 @@ export function formToEntry(form: EntryForm, id: string, previous?: StoredEntry)
     const field = `examples.${i}`;
     const name = `Beispiel ${i + 1}`;
     if (isBlank(example.text)) {
-      if (!isBlank(example.translation))
+      if (!isBlank(example.translation) || !isBlank(example.gap))
         errors.push({ field, message: `Bei ${name} fehlt der Satz.` });
       return;
     }
     tooLong(field, example.text, MAX_LENGTH.answer, name);
     tooLong(field, example.translation, MAX_LENGTH.answer, `Die Übersetzung von ${name}`);
+    // Die Lücke ist ein Wort aus dem Satz, so wie es dort steht (FR-47).
+    const gap = example.gap.normalize("NFC").trim();
+    if (gap && !example.text.normalize("NFC").includes(gap))
+      errors.push({
+        field: `${field}.gap`,
+        message: `Das Wort für die Lücke kommt in ${name} nicht vor.`,
+      });
   });
 
   tooLong("notes", form.notes, MAX_LENGTH.notes, "Die Notiz");
@@ -165,7 +172,6 @@ function toFileEntry(form: EntryForm, previous?: StoredEntry): FileEntry {
     notes: form.notes,
     examples: form.examples
       .filter((example) => !isBlank(example.text))
-      // Eine Lücke, deren Wort nach einer Änderung nicht mehr im Satz steht, entfällt (`normalizeEntry`).
       .map((example) => ({
         text: example.text,
         translation: example.translation,

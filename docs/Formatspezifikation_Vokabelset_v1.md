@@ -48,12 +48,17 @@ Ein Set entspricht einer Lektion oder einer ähnlich großen Lerneinheit und ist
       "title": "Unterwegs",
       "entries": [
         { "term": "bus stop", "meanings": ["Bushaltestelle"], "grammar": { "partOfSpeech": "noun" } },
-        { "term": "to miss", "meanings": ["vermissen", "verpassen"], "grammar": { "partOfSpeech": "verb" } },
+        {
+          "term": "to miss",
+          "meanings": ["vermissen", "verpassen"],
+          "grammar": { "partOfSpeech": "verb" },
+          "examples": [{ "text": "I miss my friends.", "translation": "Ich vermisse meine Freunde.", "gap": "miss", "added": true }]
+        },
         {
           "term": "to catch",
           "meanings": ["erwischen", "fangen"],
           "grammar": { "partOfSpeech": "verb", "forms": ["catch", "caught", "caught"] },
-          "examples": [{ "text": "We caught the last bus.", "translation": "Wir haben den letzten Bus erwischt." }]
+          "examples": [{ "text": "We caught the last bus.", "translation": "Wir haben den letzten Bus erwischt.", "gap": "caught" }]
         }
       ]
     },
@@ -78,6 +83,7 @@ Ein Set entspricht einer Lektion oder einer ähnlich großen Lerneinheit und ist
 - `term` ist das Wort in der **Lernsprache** (hier Englisch).
 - `meanings` ist eine **Liste von Bedeutungen** in der **Bedeutungssprache** (hier Deutsch).
 - Was die Vorlage sonst zu einer Vokabel angibt, etwa Beispielsatz mit Übersetzung, Stammformen, Genus, Plural oder Hinweise, gehört zum **selben Eintrag** (Kapitel 5.6). Lernende sehen es auf der Rückseite der Karteikarte; ein Beispielsatz beim falschen Wort führt sie in die Irre. Die Wortart steht am besten bei jedem Eintrag, bei dem sie eindeutig ist, auch wenn die Vorlage sie nicht nennt; das Genus nur bei Nomen einer Lernsprache mit grammatischem Geschlecht, also nicht bei Englisch (Kapitel 5.4).
+- Jeder Eintrag hat möglichst einen Beispielsatz mit dem Wort als `gap`: einen gedruckten, sonst einen ergänzten mit `"added": true` (Kapitel 10).
 - IDs werden bei neuen Sets **weggelassen**; die App vergibt sie beim Import.
 
 Ein ausführlicheres Beispiel mit Varianten, mehreren Bedeutungen, Grammatik und Beispielsätzen ist das **Beispielset der App** („Beispielset ausprobieren“ bei leerer Bibliothek). Es ist eine eigene Zusammenstellung aus allgemeinem Grundwortschatz und frei verwendbar unter CC0; beides steht auch in seinen Angaben `source` und `license`.
@@ -244,7 +250,7 @@ Vokabellisten in Lehrwerken haben oft mehrere Spalten und Zusatzangaben. Ein Set
 | Wort oder Ausdruck in der Lernsprache, wie abgedruckt, also mit „to“, Artikel oder Ergänzungen wie „sb./sth.“ | `term` |
 | Übersetzungen, oft durch Komma oder Semikolon getrennt | `meanings` bzw. `acceptedVariants`, je nachdem, ob es verschiedene Bedeutungen oder gleichwertige Wörter sind (5.3) |
 | Stammformen unregelmäßiger Verben, Plural, Genus oder Wortart, wenn sie getrennt vom Wort stehen | `grammar` (5.4) |
-| Beispielsatz, gegebenenfalls mit Übersetzung | `examples` |
+| Beispielsatz, gegebenenfalls mit Übersetzung | `examples`, das Wort des Eintrags darin als `gap` |
 | Hinweise wie „BE“/„AE“, „umgangssprachlich“, Gegenteil oder verwandte Wörter | `notes` |
 | Verweise auf verwandte Wörter anderer Sprachen wie „F le monde“, „E famous“, „L mundus“ und Zeichen wie „≠“ (Gegenteil) oder „▸“ (siehe auch) | `notes`, so wie gedruckt, z. B. „F: le monde“ oder „Gegenteil: small“ |
 | Wörter und Wendungen in Kästen oder Wortfeldern, jeweils mit Übersetzung, auch unter einem gemeinsamen Anfang wie „to go … by bus / by bike“ | je ein eigener Eintrag an der Stelle des Kastens, z. B. „to go by bus“ und „to go by bike“ |
@@ -408,7 +414,7 @@ Diese Punkte fassen zusammen, was eine Datei braucht, damit die App sie ohne Nac
 
 1. **Einfügbar:** Eine Antwort aus dem KI-Chat wird meist als Ganzes kopiert und in die App eingefügt. Die App nimmt daraus den ersten JSON-Codeblock; kurzer Begleittext davor oder danach stört nicht (8.4). Ein Set gehört daher vollständig in genau einen Codeblock mit gültigem JSON.
 2. **Zuschnitt:** ein Set pro Lektion oder vergleichbarer Lerneinheit (3.1), gegliedert in wenige Sektionen nach den größeren Zwischenüberschriften (4). Mehrere Lektionen ergeben mehrere Sets in getrennten Codeblöcken.
-3. **Vollständig und treu zur Vorlage:** Sektionen und Einträge stehen in der Reihenfolge der Vorlage. Übernommen wird alles, was die Vorlage zu den Vokabeln angibt, jeweils beim Eintrag, zu dem es gehört: auch Beispielsätze mit Übersetzung, Grammatik und Hinweise (5.6). Ergänzt wird nichts, was dort nicht steht, also keine zusätzlichen Vokabeln, Bedeutungen oder Beispielsätze. Ausnahme sind die Wortart und, bei einer Lernsprache mit grammatischem Geschlecht, das Genus (5.4): Sie dürfen ergänzt werden, wo sie eindeutig sind. `term` bleibt dabei so, wie er gedruckt ist, mit Artikel, „to“ und Ergänzungen wie „sth.“ oder „algo“. Naheliegende gleichwertige Schreibweisen als `acceptedVariants` (z. B. „jeder“, „jede“, „jedes“ zu „jede/-r/-s“) sind willkommen, weil sie die Abfrage erleichtern.
+3. **Vollständig und treu zur Vorlage:** Sektionen und Einträge stehen in der Reihenfolge der Vorlage. Übernommen wird alles, was die Vorlage zu den Vokabeln angibt, jeweils beim Eintrag, zu dem es gehört: auch Beispielsätze mit Übersetzung, Grammatik und Hinweise (5.6). Ergänzt wird nichts, was dort nicht steht, also keine zusätzlichen Vokabeln oder Bedeutungen. Ausnahmen: die Wortart und, bei einer Lernsprache mit grammatischem Geschlecht, das Genus (5.4), wo sie eindeutig sind; und ein Beispielsatz für jeden Eintrag, zu dem die Vorlage keinen hat, kurz und einfach, passend zur Lernstufe, mit Übersetzung und `"added": true`. In jedem Beispielsatz nennt `gap` das Wort des Eintrags so, wie es im Satz steht, auch gebeugt; daraus macht die App Lückensätze. Gedruckte Sätze bleiben wörtlich. `term` bleibt dabei so, wie er gedruckt ist, mit Artikel, „to“ und Ergänzungen wie „sth.“ oder „algo“. Naheliegende gleichwertige Schreibweisen als `acceptedVariants` (z. B. „jeder“, „jede“, „jedes“ zu „jede/-r/-s“) sind willkommen, weil sie die Abfrage erleichtern.
 4. **Zuordnung:** `term` in der Lernsprache (`termLanguage`), `meanings` in der Bedeutungssprache (`meaningLanguage`); Zusatzangaben wie in 5.6. Varianten (gleichwertige Wörter derselben Bedeutung → `acceptedVariants`) und verschiedene Bedeutungen (→ mehrere Elemente in `meanings`) unterscheiden sich wie in 5.3. Ohne Varianten genügt die Kurzform (String).
 5. **Feldnamen:** nur die Feldnamen dieser Spezifikation, genau so geschrieben. Zusätzliche Felder ignoriert die App und listet sie in der Vorschau als „wird ignoriert“ auf.
 6. **Neues Set:** keine `id`, kein `rev`, kein `scope`, kein `exportedAt`; die App vergibt die IDs selbst (6).
@@ -453,3 +459,4 @@ Die App veröffentlicht dieses Dokument als `formatspezifikation.md` neben sich 
 | 27. November 2026 | Lizenz für diese Beschreibung und das JSON Schema: CC BY 4.0 (Einleitung). Formatversion bleibt 1. Claude Opus 5.5, in Zusammenarbeit mit dem Nutzer. |
 | 1. Dezember 2026 | Angaben der Vorlage vollständig beim richtigen Eintrag (1, 5.6, 10); Beispiel mit Wortart, Stammformen, Beispielsatz, Variante und Hinweis (1); feste Werte für Wortart und Genus, die ergänzt werden dürfen, wo sie eindeutig sind, das Genus nur bei einer Lernsprache mit grammatischem Geschlecht (5.4, 10); Verweise auf andere Sprachen, Kästen, Formenkästen und angeschnittene Reste anderer Seiten (5.6); die App kopiert das Dokument ohne Änderungshistorie in den KI-Chat (11). Formatversion bleibt 1. Claude Opus 5.5, in Zusammenarbeit mit dem Nutzer. |
 | 17. Dezember 2026 | Beispielsätze können das Wort für eine Lücke (`gap`) nennen und als nicht aus der Vorlage stammend gekennzeichnet sein (`added`, 5.1, 8.4). Formatversion bleibt 1. Claude Opus 5.5, in Zusammenarbeit mit dem Nutzer. |
+| 17. Dezember 2026 | Lückensätze: Zu jedem Eintrag ohne Beispielsatz einen einfachen Satz ergänzen und kennzeichnen, in jedem Beispielsatz das Wort als `gap` nennen (1, 5.6, 10); Beispiel mit Lücke und ergänztem Satz (1). Formatversion bleibt 1. Claude Opus 5.5, in Zusammenarbeit mit dem Nutzer. |

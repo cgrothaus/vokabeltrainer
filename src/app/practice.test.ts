@@ -252,6 +252,7 @@ describe("Mehrere Sets (TDD 12.10, AK-22, AK-33)", () => {
       count: "all",
       mcShare,
       typing: false,
+      cloze: false,
     }) as const;
 
   beforeEach(async () => {
@@ -479,5 +480,111 @@ describe("Tippen", () => {
     expect(await practice.withoutTyping()).toEqual({ ok: true });
     expect(new Set(queued().map((card) => card.mode))).toEqual(new Set(["flashcard"]));
     expect(await getSetting(db, PLAN_TYPING_KEY)).toBe(false);
+  });
+});
+
+describe("Lückensätze", () => {
+  /** Sechs Einträge, die ersten vier mit Lückensatz; „ú“ steht nur in einer Lücke. */
+  function clozeSet(): StoredSet {
+    const set = setWith("c6l9z2e4sx", 6);
+    set.termLanguage = "es";
+    set.sections
+      .flatMap((section) => section.entries)
+      .forEach((entry, index) => {
+        if (index < 4)
+          (entry as StoredSet["sections"][0]["entries"][0]).examples = [
+            { text: `Hoy tú ves word ${index}.`, gap: index === 0 ? "tú" : `word ${index}` },
+          ];
+      });
+    return set;
+  }
+
+  it("stellt mit gemerktem Schalter Lückensätze vor dem Tippen und speichert die Form", async () => {
+    const set = clozeSet();
+    await addSet(db, set);
+    await setSetting(db, {
+      key: settingKey(set.id),
+      value: {
+        sections: "all",
+        direction: "meaningToTerm",
+        count: "all",
+        mcShare: 0,
+        typing: true,
+        cloze: true,
+      },
+    });
+    await quickStart(db, set);
+    const modes = Object.fromEntries(queued().map((card) => [card.entryId, card.mode]));
+    expect(modes).toEqual({
+      e00000: "cloze",
+      e00001: "cloze",
+      e00002: "cloze",
+      e00003: "cloze",
+      e00004: "typing",
+      e00005: "typing",
+    });
+    const practice = currentPractice()!;
+    const question = practice.question();
+    if (question.mode !== "cloze" && question.mode !== "typing") throw new Error("Nicht getippt");
+    expect(question.keys).toEqual(["ú"]);
+    // Bis zum ersten Lückensatz beantworten (höchstens zwei getippte Karten davor).
+    for (let i = 0; i < 2 && practice.question().mode !== "cloze"; i++)
+      await practice.answer("correct");
+    const cloze = practice.question();
+    if (cloze.mode !== "cloze") throw new Error("Kein Lückensatz");
+    expect(cloze.cloze.before).toBe("Hoy tú ves ");
+    await practice.answer("correct");
+    expect((await events()).map((event) => event.mode)).toContain("cloze");
+  });
+
+  it("deckt ohne Tippen auf, „Lieber aufdecken“ ebenso", async () => {
+    const set = clozeSet();
+    await addSet(db, set);
+    await setSetting(db, {
+      key: settingKey(set.id),
+      value: { sections: "all", direction: "meaningToTerm", count: "all", mcShare: 0, cloze: true },
+    });
+    await quickStart(db, set);
+    expect(
+      queued()
+        .map((card) => card.mode)
+        .sort(),
+    ).toEqual(["clozeCard", "clozeCard", "clozeCard", "clozeCard", "flashcard", "flashcard"]);
+    const question = currentPractice()!.question();
+    if (question.mode === "clozeCard") expect(question.cloze.gap).toMatch(/tú|word/);
+  });
+
+  it("fragt im Plan ab Phase 4 als Lückensatz, mit „Im Lernplan tippen“ aus zum Aufdecken", async () => {
+    const set = clozeSet();
+    await addSet(db, set);
+    // Richtig am 26. und 27. Oktober, 30. Oktober und 6. November: Phase 4, heute fällig.
+    for (const at of ["2026-10-26", "2026-10-27", "2026-10-30", "2026-11-06"])
+      await answered(set, 6, `${at}T08:00:00.000Z`, "meaningToTerm");
+    const toTerm = () =>
+      Object.fromEntries(
+        queued()
+          .filter((card) => card.direction === "meaningToTerm")
+          .map((card) => [card.entryId, card.mode]),
+      );
+    await recommendedStart(db, set);
+    expect(toTerm()).toEqual({
+      e00000: "cloze",
+      e00001: "cloze",
+      e00002: "cloze",
+      e00003: "cloze",
+      e00004: "typing",
+      e00005: "typing",
+    });
+    currentPractice()!.end();
+    await setSetting(db, { key: PLAN_TYPING_KEY, value: false });
+    await recommendedStart(db, set);
+    expect(Object.values(toTerm()).sort()).toEqual([
+      "clozeCard",
+      "clozeCard",
+      "clozeCard",
+      "clozeCard",
+      "flashcard",
+      "flashcard",
+    ]);
   });
 });

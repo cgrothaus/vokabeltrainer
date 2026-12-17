@@ -2,6 +2,7 @@
 // an Multiple Choice. Die zuletzt gewählte Einrichtung wird pro Set in `settings` gemerkt, die letzte
 // Zusammenstellung mehrerer Sets einmal für alle (12.10); beides wird beim Lesen tolerant geprüft, weil
 // es auch aus einem Backup stammen kann.
+import { hasCloze } from "./cloze";
 import type { Direction, StoredSet } from "./model";
 import { shuffle } from "./practice";
 
@@ -22,6 +23,8 @@ export interface PracticeSetup {
   readonly mcShare: number;
   /** In Richtung Lernsprache tippen statt Karteikarten (TDD 12.3, D-79). */
   readonly typing: boolean;
+  /** In Richtung Lernsprache Lückensätze, wo Einträge einen haben (TDD 12.3, D-83). */
+  readonly cloze: boolean;
 }
 
 /** Gemerkte Form: „alle Sektionen“ bleibt „alle“, auch wenn später Sektionen hinzukommen. */
@@ -31,6 +34,7 @@ export interface StoredPracticeSetup {
   readonly count: CountChoice;
   readonly mcShare: number;
   readonly typing: boolean;
+  readonly cloze: boolean;
 }
 
 const DIRECTIONS: readonly unknown[] = ["termToMeaning", "meaningToTerm", "mixed"];
@@ -48,6 +52,7 @@ export function defaultSetup(set: StoredSet): PracticeSetup {
     count: 20,
     mcShare: DEFAULT_MC_SHARE,
     typing: false,
+    cloze: false,
   };
 }
 
@@ -62,7 +67,7 @@ function restoreOptions(
   stored: Record<string, unknown>,
   fallback: Omit<PracticeSetup, "sectionIds">,
 ): Omit<PracticeSetup, "sectionIds"> {
-  const { direction, count, mcShare, typing, letters } = stored;
+  const { direction, count, mcShare, typing, letters, cloze } = stored;
   return {
     direction: DIRECTIONS.includes(direction)
       ? (direction as PracticeSetup["direction"])
@@ -72,6 +77,8 @@ function restoreOptions(
     // Ältere Einrichtungen kennen den Schalter nicht: dann aus. Bis S-67 hieß er „Schreiben mit
     // Buchstaben“ (`letters`); wer ihn an hatte, tippt jetzt.
     typing: (typing ?? letters) === true,
+    // Seit S-68; fehlt er, ist er aus.
+    cloze: cloze === true,
   };
 }
 
@@ -98,6 +105,7 @@ export function storedSetup(set: StoredSet, setup: PracticeSetup): StoredPractic
     count: setup.count,
     mcShare: setup.mcShare,
     typing: setup.typing,
+    cloze: setup.cloze,
   };
 }
 
@@ -144,6 +152,7 @@ export interface TogetherSetup {
   readonly count: CountChoice;
   readonly mcShare: number;
   readonly typing: boolean;
+  readonly cloze: boolean;
 }
 
 /** Ein Eintrag in einem bestimmten Set; Eintrags-IDs sind nur innerhalb eines Sets eindeutig. */
@@ -207,8 +216,8 @@ export function pickAcross(
 
 /**
  * Zusammenfassung für „Wie beim letzten Mal“ (TDD 12.1), z. B. „20 Vokabeln“, „Englisch → Deutsch“,
- * „alle Sektionen“, „25 % Multiple Choice“, „mit Tippen“. Bei nur einer Sektion entfällt die Angabe
- * dazu, Tippen nennt sie nur, wo es in dieser Richtung vorkommt.
+ * „alle Sektionen“, „25 % Multiple Choice“, „mit Tippen“, „mit Lückensätzen“. Bei nur einer Sektion
+ * entfällt die Angabe dazu, Tippen und Lückensätze nennt sie nur, wo sie vorkommen.
  */
 export function describeSetup(
   set: StoredSet,
@@ -239,9 +248,11 @@ export function describeSetup(
       : setup.mcShare === 100
         ? "nur Multiple Choice"
         : `${setup.mcShare} % Multiple Choice`;
-  const typing =
-    setup.typing && setup.direction !== "termToMeaning" && setup.mcShare < 100
-      ? ["mit Tippen"]
+  const writing = setup.direction !== "termToMeaning" && setup.mcShare < 100;
+  const typing = writing && setup.typing ? ["mit Tippen"] : [];
+  const cloze =
+    writing && setup.cloze && chosen.some((section) => section.entries.some(hasCloze))
+      ? ["mit Lückensätzen"]
       : [];
   return [
     cards === 1 ? "1 Vokabel" : `${cards} Vokabeln`,
@@ -249,5 +260,6 @@ export function describeSetup(
     ...sections,
     share,
     ...typing,
+    ...cloze,
   ];
 }

@@ -173,17 +173,20 @@ describe("Abfrageform nach Lernstand", () => {
     ]);
   });
 
-  it("stellt in Richtung Lernsprache Phase 1 als Karteikarte, ab Phase 2 getippt", () => {
+  it("stellt in Richtung Lernsprache Phase 1 als Karteikarte, ab Phase 2 getippt, ab 4 als Lückensatz", () => {
     const phases = [0, 1, 2, 3, 4, 5, 6] as const;
     expect(phases.map((phase) => planMode(phase, "meaningToTerm"))).toEqual([
       "multipleChoice",
       "flashcard",
       "typing",
       "typing",
-      "typing",
-      "typing",
-      "typing",
+      "cloze",
+      "cloze",
+      "cloze",
     ]);
+    // Nach einem Rückfall zählt die Phase jetzt: erst wieder das Wort allein.
+    expect(planMode(2, "meaningToTerm", 6)).toBe("typing");
+    expect(planMode(6, "termToMeaning")).toBe("flashcard");
   });
 
   it("lässt in Richtung Lernsprache weiter schreiben, wer schon über Phase 1 hinaus war", () => {
@@ -212,7 +215,7 @@ describe("Abfrageform nach Lernstand", () => {
     expect(recall).toEqual({ e0: undefined, e1: true, e2: true, e3: true, e4: true });
   });
 
-  it("fragt fällige Karten nur in Richtung Lernsprache getippt ab", () => {
+  it("fragt fällige Karten nur in Richtung Lernsprache getippt bzw. als Lückensatz ab", () => {
     // e0 und e1 in Phase 4 fällig, e0 Lernsprache → Muttersprache, e1 umgekehrt; e2 nach einem
     // Fehler in Phase 1, war aber schon in Phase 3.
     const states = cards(
@@ -224,7 +227,7 @@ describe("Abfrageform nach Lernstand", () => {
     );
     expect(modes(planSelection(set(3), states, TODAY))).toEqual({
       "e0:→": "flashcard",
-      "e1:←": "typing",
+      "e1:←": "cloze",
       "e2:←": "typing",
     });
   });

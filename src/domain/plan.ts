@@ -21,6 +21,11 @@ export const PLAN_CHOICE_MAX_PHASE = 0;
  * die Karte schon einmal so weit war. Ohne „Im Lernplan tippen“ bleibt es Karteikarte (D-82).
  */
 export const PLAN_WRITING_FROM_PHASE = 2;
+/**
+ * Ab dieser Phase fragt der Plan in Richtung Lernsprache als Lückensatz, wo der Eintrag einen hat
+ * (FR-47, D-81, D-83); maßgeblich ist die Phase jetzt, nach einem Rückfall wird erst wieder getippt.
+ */
+export const PLAN_CLOZE_FROM_PHASE = 4;
 
 export interface PlanCard {
   readonly setId: string;
@@ -36,10 +41,12 @@ export interface PlanCard {
  * Abfrageform nach Lernstand (TDD 12.8, FR-37, D-66, D-79, D-80): Neue Karten als Multiple Choice,
  * danach als Karteikarte, damit sie ohne Auswahl erinnert werden; in Richtung Lernsprache ab Phase 2
  * getippt, damit die Schreibweise früh geübt wird. Wer schon so weit war (`highest`), schreibt
- * auch nach einem Fehler weiter: Der Fehler lag dann meist an der Schreibweise.
+ * auch nach einem Fehler weiter: Der Fehler lag dann meist an der Schreibweise. Ab Phase 4 kommt
+ * statt des Worts ein Lückensatz, falls der Eintrag einen hat (sonst getippt, D-83).
  */
 export function planMode(phase: Phase, direction: Direction, highest: Phase = phase): Mode {
   if (phase <= PLAN_CHOICE_MAX_PHASE) return "multipleChoice";
+  if (direction === "meaningToTerm" && phase >= PLAN_CLOZE_FROM_PHASE) return "cloze";
   return direction === "meaningToTerm" && Math.max(phase, highest) >= PLAN_WRITING_FROM_PHASE
     ? "typing"
     : "flashcard";
