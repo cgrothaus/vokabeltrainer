@@ -4,6 +4,7 @@ import {
   answer,
   type Card,
   cardFaces,
+  CONFIRMATIONS,
   currentCard,
   distractors,
   hasChoices,
@@ -12,9 +13,12 @@ import {
   MAX_RESPONSE_MS,
   repeatMistakes,
   responseTime,
+  type Result,
+  revealInstead,
   sideText,
   startPlannedPractice,
   startPractice,
+  withoutTyping,
 } from "./practice";
 
 /** Liefert die angegebenen Werte der Reihe nach und danach immer wieder von vorn. */
@@ -26,8 +30,7 @@ function sequence(...values: number[]): () => number {
 const ids = (state: PracticeState) => state.queue.map((card) => card.entryId);
 
 /** Beantwortet die aktuelle Karte und liefert nur den neuen Zustand. */
-const reply = (state: PracticeState, result: "correct" | "incorrect") =>
-  answer(state, result).state;
+const reply = (state: PracticeState, result: Result) => answer(state, result).state;
 
 describe("startPractice", () => {
   it("mischt die Einträge (Fisher-Yates mit übergebenem Zufall)", () => {
@@ -106,18 +109,18 @@ describe("startPlannedPractice", () => {
     });
   });
 
-  it("stellt Buchstaben nur in Richtung Lernsprache und bei passender Länge", () => {
+  it("lässt nur in Richtung Lernsprache und bei geeigneter Antwort tippen", () => {
     const state = startPlannedPractice(
       [
-        { entryId: "a", direction: "meaningToTerm", mode: "letters" },
-        { entryId: "b", direction: "meaningToTerm", mode: "letters" },
-        { entryId: "c", direction: "termToMeaning", mode: "letters" },
+        { entryId: "a", direction: "meaningToTerm", mode: "typing" },
+        { entryId: "b", direction: "meaningToTerm", mode: "typing" },
+        { entryId: "c", direction: "termToMeaning", mode: "typing" },
       ],
-      { canSpell: (id) => id !== "b" },
+      { canType: (id) => id !== "b" },
       sequence(0),
     );
     expect(Object.fromEntries(state.queue.map((card) => [card.entryId, card.mode]))).toEqual({
-      a: "letters",
+      a: "typing",
       b: "flashcard",
       c: "flashcard",
     });
@@ -181,21 +184,21 @@ describe("startPractice mit Multiple Choice", () => {
     }
   });
 
-  it("stellt mit Buchstaben die übrigen Karten in Richtung Lernsprache so, wo es geht", () => {
-    const canSpell = (entryId: string) => entryId !== "c";
-    const options = { direction: "mixed", mcShare: 30, letters: true, canSpell } as const;
+  it("lässt mit Tippen die übrigen Karten in Richtung Lernsprache tippen, wo es geht", () => {
+    const canType = (entryId: string) => entryId !== "c";
+    const options = { direction: "mixed", mcShare: 30, typing: true, canType } as const;
     const state = startPractice(entryIds, options, sequence(0.2, 0.7, 0.4));
     // Der Anteil an Multiple Choice bleibt.
     expect(choices(state)).toHaveLength(3);
     for (const card of state.queue) {
       if (card.mode === "multipleChoice") continue;
-      const spellable = card.direction === "meaningToTerm" && card.entryId !== "c";
-      expect(card.mode).toBe(spellable ? "letters" : "flashcard");
+      const typeable = card.direction === "meaningToTerm" && card.entryId !== "c";
+      expect(card.mode).toBe(typeable ? "typing" : "flashcard");
     }
-    expect(state.queue.some((card) => card.mode === "letters")).toBe(true);
+    expect(state.queue.some((card) => card.mode === "typing")).toBe(true);
   });
 
-  it("stellt ohne Buchstaben in Richtung Lernsprache Karteikarten", () => {
+  it("stellt ohne Tippen in Richtung Lernsprache Karteikarten", () => {
     const state = startPractice(entryIds, { direction: "meaningToTerm" }, sequence(0.5));
     expect(state.queue.every((card) => card.mode === "flashcard")).toBe(true);
   });
@@ -424,12 +427,50 @@ describe("Erinnern neuer Karten (D-80)", () => {
   });
 });
 
+describe("mit Hilfe", () => {
+  const typed = () =>
+    startPractice(["a", "b", "c"], { direction: "meaningToTerm", typing: true }, sequence(0));
+
+  it("bringt die Karte wie „Nochmal“ wieder und zählt sie nicht als gewusst (FR-46)", () => {
+    const state = typed();
+    const { state: next, recorded } = answer(state, "assisted");
+    expect(recorded).toMatchObject({ entryId: "b", mode: "typing", result: "assisted" });
+    expect(next).toMatchObject({ done: 0, firstAttempts: 1, firstCorrect: 0 });
+    expect(next.queue.at(-1)).toMatchObject({ entryId: "b", needed: CONFIRMATIONS });
+    expect(next.missed).toEqual([state.queue[0]]);
+  });
+});
+
+describe("revealInstead und withoutTyping", () => {
+  const state = startPractice(
+    ["a", "b", "c"],
+    { direction: "meaningToTerm", typing: true },
+    sequence(0),
+  );
+
+  it("„Lieber aufdecken“ macht nur die aktuelle Karte zur Karteikarte", () => {
+    const next = revealInstead(state);
+    expect(next.queue.map((card) => card.mode)).toEqual(["flashcard", "typing", "typing"]);
+    // Sie kommt nach einem Fehler als Karteikarte wieder (D-28).
+    expect(answer(next, "incorrect").state.queue.at(-1)!.mode).toBe("flashcard");
+    expect(revealInstead(revealInstead(state)).queue[0]!.mode).toBe("flashcard");
+  });
+
+  it("„Ohne Tippen lernen“ macht alle getippten Karten zu Karteikarten, auch die Fehler", () => {
+    const after = answer(state, "incorrect").state;
+    const next = withoutTyping(after);
+    expect(next.queue.every((card) => card.mode === "flashcard")).toBe(true);
+    expect(next.missed.map((card) => card.mode)).toEqual(["flashcard"]);
+    expect(next).toMatchObject({ done: 0, firstAttempts: 1, total: 3 });
+  });
+});
+
 describe("repeatMistakes", () => {
   const missed: Card[] = [
     { entryId: "a", direction: "termToMeaning", mode: "flashcard", firstAttempt: true },
     { entryId: "b", direction: "meaningToTerm", mode: "multipleChoice", firstAttempt: true },
     { entryId: "c", direction: "termToMeaning", mode: "multipleChoice", firstAttempt: true },
-    { entryId: "d", direction: "meaningToTerm", mode: "letters", firstAttempt: true },
+    { entryId: "d", direction: "meaningToTerm", mode: "typing", firstAttempt: true },
   ];
 
   it("stellt jede Karte in Richtung und Form wie beim Fehler, neu gemischt", () => {

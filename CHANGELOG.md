@@ -4,6 +4,8 @@ Hier steht, was sich im Vokabeltrainer geändert hat. Das Neueste steht oben.
 
 ## 2026-12-17
 
+- In die Fremdsprache tippst du Wörter jetzt selbst, statt Buchstaben zu legen. Ist ein Wort fast richtig, sagt dir die App, woran es liegt, und „Tipp“ hilft, wenn du nicht draufkommst.
+- Magst du gerade nicht tippen, nimm „Lieber aufdecken“. In den Einstellungen kannst du „Im Lernplan tippen“ ausschalten.
 - Neue Vokabeln kommen beim Lernen mit Plan in derselben Runde noch einmal als Karteikarte, damit du sie gleich einmal selbst weißt.
 - Mit Plan schreibst du Wörter in die Fremdsprache jetzt schon nach ein paar Tagen, nicht erst nach Wochen.
 - Wörter, die du gut kannst, kommen seltener dran: Im neuen sechsten Fach ist alle 60 Tage Pause, und was du verstehst, springt schneller nach hinten.

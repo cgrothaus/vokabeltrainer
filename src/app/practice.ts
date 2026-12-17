@@ -7,7 +7,6 @@
 import { entryRev } from "../domain/hash";
 import { createId, ID_LENGTH } from "../domain/ids";
 import { dayNumber } from "../domain/learningState";
-import { canSpell, letterPuzzle, type PatternPart } from "../domain/letters";
 import { joinTitles } from "../domain/library";
 import type { Direction, ReviewEvent, Session, StoredEntry, StoredSet } from "../domain/model";
 import {
@@ -18,8 +17,10 @@ import {
   type PracticeState,
   repeatMistakes,
   type Result,
+  revealInstead,
   startPlannedPractice,
   startPractice,
+  withoutTyping,
 } from "../domain/practice";
 import { planSelectionAcross } from "../domain/plan";
 import {
@@ -35,6 +36,7 @@ import {
   type TogetherSetup,
   togetherSetIds,
 } from "../domain/practiceSetup";
+import { canType, specialKeys } from "../domain/typing";
 import { randomBytes } from "../platform/random";
 import { isSetMissing } from "../storage/errors";
 import { finishSession, recordAnswer, startSession } from "../storage/sessions";
@@ -42,15 +44,15 @@ import { getSetting } from "../storage/settings";
 import { reportStorageProblem } from "./components/storageNotice";
 import { forgetOverview, loadOverview } from "./overview";
 import { failureMessage, SET_MISSING } from "./storageMessages";
+import { loadPlanTyping, savePlanTyping, type SavePlanTypingOutcome } from "./typing";
 
 /** Wie die aktuelle Karte gestellt wird (TDD 12.3). */
 export type Question =
   | { readonly mode: "flashcard" }
   | {
-      readonly mode: "letters";
-      /** `null` ist eine Stelle für eine Kachel, ein Text steht fest. */
-      readonly pattern: readonly PatternPart[];
-      readonly tiles: readonly string[];
+      readonly mode: "typing";
+      /** Tasten für die Sonderzeichen der Lernsprache aus den Wörtern der Sets (D-79). */
+      readonly keys: readonly string[];
     }
   | {
       readonly mode: "multipleChoice";
@@ -83,6 +85,13 @@ export interface PracticeSession {
   readonly unsaved: number;
   /** Vorzeitiges Ende, z. B. beim Verlassen der Ansicht. */
   end(): void;
+  /** „Lieber aufdecken“: die aktuelle getippte Karte als Karteikarte (FR-46). */
+  revealInstead(): void;
+  /**
+   * „Ohne Tippen lernen“ (FR-46): alle getippten Karten der Sitzung als Karteikarte und „Im Lernplan
+   * tippen“ aus. Scheitert das Speichern, gilt die Wahl bis zum Schließen der App.
+   */
+  withoutTyping(): Promise<SavePlanTypingOutcome>;
   /**
    * „Nur Fehler üben“: legt eine neue Sitzung mit den Fehlern an und beendet danach diese, falls sie
    * noch läuft. Scheitert das Speichern, bleibt diese Sitzung bestehen.
@@ -106,6 +115,8 @@ interface Material {
   /** Kandidaten für falsche Antworten: erst die Sektionen der Sitzung, dann das Übrige der Sets. */
   readonly preferred: readonly StoredEntry[];
   readonly rest: readonly StoredEntry[];
+  /** Sondertasten zum Tippen, erst bei Bedarf ermittelt. */
+  keys?: readonly string[];
 }
 
 const CONTINUE = "Du kannst trotzdem weiterlernen.";
@@ -219,9 +230,11 @@ async function beginPlannedAcross(
     }),
   );
   const material = gather(sets, selection.cards, sectionIds);
+  // Ohne „Im Lernplan tippen“ bleiben die Karten Karteikarte (D-82).
+  const planTyping = await loadPlanTyping(db);
   const state = startPlannedPractice(
     selection.cards.map((card) => ({ ...card, entryId: keyOf(sets, card) })),
-    { canChoose: canChoose(material), canSpell: spellable(material) },
+    { canChoose: canChoose(material), canType: planTyping ? typeable(material) : () => false },
     Math.random,
   );
   const choices = state.queue.filter((card) => card.mode === "multipleChoice").length;
@@ -282,10 +295,22 @@ const canChoose = ({ items, preferred, rest }: Material) => {
     hasChoices(items.get(key)!.entry, direction, everything);
 };
 
-const spellable =
+const typeable =
   ({ items }: Material) =>
   (key: string, direction: Direction) =>
-    canSpell(items.get(key)!.entry, direction);
+    direction === "meaningToTerm" && canType(items.get(key)!.entry.term);
+
+/** Sondertasten aus allen Wörtern der Sets, auch denen ohne Karte in der Sitzung (D-79). */
+function typingKeys(material: Material): readonly string[] {
+  material.keys ??= specialKeys(
+    [...material.preferred, ...material.rest].flatMap(({ term }) => [
+      term.text,
+      ...(term.acceptedVariants ?? []),
+    ]),
+    material.sets[0]!.termLanguage,
+  );
+  return material.keys;
+}
 
 /**
  * Je Set mit Karten ein Datensatz, alle mit demselben Beginn; bei mehreren eine gemeinsame `groupId`
@@ -349,7 +374,7 @@ async function beginChosen(
   sets: readonly StoredSet[],
   chosen: readonly EntryRef[],
   sectionIds: ReadonlyMap<string, readonly string[]>,
-  setup: Pick<PracticeSetup, "direction" | "mcShare" | "letters">,
+  setup: Pick<PracticeSetup, "direction" | "mcShare" | "typing">,
   remember: { key: string; value: unknown },
 ): Promise<void> {
   const material = gather(sets, chosen, sectionIds);
@@ -359,8 +384,8 @@ async function beginChosen(
       direction: setup.direction,
       mcShare: setup.mcShare,
       canChoose: canChoose(material),
-      letters: setup.letters,
-      canSpell: spellable(material),
+      typing: setup.typing,
+      canType: typeable(material),
     },
     Math.random,
   );
@@ -394,17 +419,13 @@ function run(
         card.mode === "multipleChoice"
           ? multipleChoice(entry, card.direction, preferred, rest, Math.random)
           : null;
-      // Zusätzliche Buchstaben aus den Wörtern der Sitzung und ihrer Sets (TDD 12.3).
-      const puzzle =
-        card.mode === "letters" ? letterPuzzle(entry, [...preferred, ...rest], Math.random) : null;
-      // Ohne genug falsche Antworten bzw. bei ungeeigneter Länge als Karteikarte; beim Start geprüft,
-      // also nur zur Sicherheit.
+      // Ohne genug falsche Antworten als Karteikarte; beim Start geprüft, also nur zur Sicherheit.
       asked = {
         state,
         question: choice
           ? { mode: "multipleChoice", ...choice }
-          : puzzle
-            ? { mode: "letters", ...puzzle }
+          : card.mode === "typing"
+            ? { mode: "typing", keys: typingKeys(material) }
             : { mode: "flashcard" },
       };
     }
@@ -478,6 +499,13 @@ function run(
         void close("completed");
       }
       return outcome;
+    },
+    revealInstead() {
+      state = revealInstead(state);
+    },
+    withoutTyping() {
+      state = withoutTyping(state);
+      return savePlanTyping(db, false);
     },
     end() {
       if (current === practice) current = null;

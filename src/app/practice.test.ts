@@ -2,7 +2,8 @@ import "fake-indexeddb/auto";
 import { IDBFactory } from "fake-indexeddb";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { entryRev } from "../domain/hash";
-import type { ReviewEvent, Session, StoredSet } from "../domain/model";
+import type { Direction, ReviewEvent, Session, StoredSet } from "../domain/model";
+import { PLAN_TYPING_KEY } from "../domain/typing";
 import { settingKey, TOGETHER_KEY } from "../domain/practiceSetup";
 import { validateRecords } from "../domain/validateRecords";
 import { openDatabase } from "../storage/database";
@@ -50,7 +51,12 @@ const small = setWith("k2n7w4b8qp", 3);
 let counter = 0;
 
 /** Richtige Antworten Lernsprache → Muttersprache zu den ersten `count` Einträgen am Tag `at`. */
-async function answered(set: StoredSet, count: number, at: string): Promise<void> {
+async function answered(
+  set: StoredSet,
+  count: number,
+  at: string,
+  direction: Direction = "termToMeaning",
+): Promise<void> {
   const session: Session = {
     id: `session${String(counter++).padStart(5, "0")}`,
     setId: set.id,
@@ -69,7 +75,7 @@ async function answered(set: StoredSet, count: number, at: string): Promise<void
       entryId: entry.id,
       entryRev: entryRev(entry),
       occurredAt: at,
-      direction: "termToMeaning",
+      direction,
       mode: "flashcard",
       result: "correct",
       firstAttempt: true,
@@ -245,7 +251,7 @@ describe("Mehrere Sets (TDD 12.10, AK-22, AK-33)", () => {
       direction: "termToMeaning",
       count: "all",
       mcShare,
-      letters: false,
+      typing: false,
     }) as const;
 
   beforeEach(async () => {
@@ -368,28 +374,110 @@ describe("Mehrere Sets (TDD 12.10, AK-22, AK-33)", () => {
   });
 });
 
-describe("Buchstaben", () => {
-  it("stellt mit gemerktem Schalter in Richtung Lernsprache Buchstaben und speichert die Form", async () => {
+describe("Tippen", () => {
+  it("lässt mit gemerktem Schalter in Richtung Lernsprache tippen und speichert die Form", async () => {
+    await setSetting(db, {
+      key: settingKey(large.id),
+      value: { sections: "all", direction: "meaningToTerm", count: 10, mcShare: 0, typing: true },
+    });
+    expect(await quickStart(db, large)).toBe("started");
+    expect(new Set(queued().map((card) => card.mode))).toEqual(new Set(["typing"]));
+    const practice = currentPractice()!;
+    const question = practice.question();
+    if (question.mode !== "typing") throw new Error("Nicht getippt");
+    // Englisch braucht keine Sondertasten.
+    expect(question.keys).toEqual([]);
+    // Dieselbe Karte fragt beim erneuten Zeichnen nicht neu.
+    expect(practice.question()).toBe(question);
+    await practice.answer("assisted", 1500);
+    expect(await events()).toMatchObject([
+      { mode: "typing", direction: "meaningToTerm", result: "assisted" },
+    ]);
+    const [session] = await sessions();
+    // Die Sitzung hält den Schalter nicht fest, nur die Antworten (D-70).
+    expect(session!.config).toEqual({ direction: "meaningToTerm", count: 10, mcShare: 0 });
+  });
+
+  it("übernimmt den früheren Schalter „Buchstaben“", async () => {
     await setSetting(db, {
       key: settingKey(large.id),
       value: { sections: "all", direction: "meaningToTerm", count: 10, mcShare: 0, letters: true },
     });
-    expect(await quickStart(db, large)).toBe("started");
-    expect(new Set(queued().map((card) => card.mode))).toEqual(new Set(["letters"]));
-    const practice = currentPractice()!;
-    const question = practice.question();
-    if (question.mode !== "letters") throw new Error("Keine Buchstaben");
-    // „word 7“ bzw. „word 17“: Leerzeichen fest, dazu zwei zusätzliche Kacheln.
-    expect(question.pattern.slice(0, 5)).toEqual([null, null, null, null, " "]);
-    expect(question.tiles).toHaveLength(
-      question.pattern.filter((part) => part === null).length + 2,
+    await quickStart(db, large);
+    expect(new Set(queued().map((card) => card.mode))).toEqual(new Set(["typing"]));
+  });
+
+  it("bietet Tasten für die Sonderzeichen aus allen Wörtern der Sets", async () => {
+    const spanish: StoredSet = {
+      ...setWith("s5p7n3x2kd", 6),
+      termLanguage: "es",
+    };
+    const words = ["el niño", "el café", "la mesa", "el árbol", "pequeño", "la canción"];
+    spanish.sections
+      .flatMap((section) => section.entries)
+      .forEach((entry, index) => {
+        (entry as { term: { text: string } }).term = { text: words[index]! };
+      });
+    await addSet(db, spanish);
+    await setSetting(db, {
+      key: settingKey(spanish.id),
+      value: {
+        sections: ["q7h3kd"],
+        direction: "meaningToTerm",
+        count: 10,
+        mcShare: 0,
+        typing: true,
+      },
+    });
+    await quickStart(db, spanish);
+    const question = currentPractice()!.question();
+    if (question.mode !== "typing") throw new Error("Nicht getippt");
+    expect(question.keys).toEqual(["á", "é", "ñ", "ó"]);
+  });
+
+  it("tippt im Plan ab Phase 2, mit „Im Lernplan tippen“ aus als Karteikarte (D-82)", async () => {
+    await answered(large, 3, "2026-11-16T08:00:00.000Z", "meaningToTerm");
+    await answered(large, 3, "2026-11-17T08:00:00.000Z", "meaningToTerm");
+    const due = (mode: string) =>
+      Object.fromEntries(
+        queued()
+          .filter((card) => card.direction === "meaningToTerm")
+          .map((card) => [card.entryId, mode]),
+      );
+    await recommendedStart(db, large);
+    const typed = Object.fromEntries(
+      queued()
+        .filter((card) => card.direction === "meaningToTerm")
+        .map((card) => [card.entryId, card.mode]),
     );
-    // Dieselbe Karte mischt beim erneuten Zeichnen nicht neu.
-    expect(practice.question()).toBe(question);
-    await practice.answer("correct", 1500);
-    expect(await events()).toMatchObject([{ mode: "letters", direction: "meaningToTerm" }]);
-    const [session] = await sessions();
-    // Die Sitzung hält den Schalter nicht fest, nur die Antworten (D-70).
-    expect(session!.config).toEqual({ direction: "meaningToTerm", count: 10, mcShare: 0 });
+    expect(typed).toEqual(due("typing"));
+    expect(Object.keys(typed)).toHaveLength(3);
+    currentPractice()!.end();
+    await setSetting(db, { key: PLAN_TYPING_KEY, value: false });
+    await recommendedStart(db, large);
+    const plain = Object.fromEntries(
+      queued()
+        .filter((card) => card.direction === "meaningToTerm")
+        .map((card) => [card.entryId, card.mode]),
+    );
+    expect(plain).toEqual(due("flashcard"));
+  });
+
+  it("„Lieber aufdecken“ und „Ohne Tippen lernen“ stellen Karteikarten", async () => {
+    await setSetting(db, {
+      key: settingKey(large.id),
+      value: { sections: "all", direction: "meaningToTerm", count: 10, mcShare: 0, typing: true },
+    });
+    await quickStart(db, large);
+    const practice = currentPractice()!;
+    expect(practice.question().mode).toBe("typing");
+    practice.revealInstead();
+    expect(practice.question().mode).toBe("flashcard");
+    expect(queued()[1]!.mode).toBe("typing");
+    await practice.answer("correct");
+    expect(await events()).toMatchObject([{ mode: "flashcard" }]);
+    expect(await practice.withoutTyping()).toEqual({ ok: true });
+    expect(new Set(queued().map((card) => card.mode))).toEqual(new Set(["flashcard"]));
+    expect(await getSetting(db, PLAN_TYPING_KEY)).toBe(false);
   });
 });

@@ -90,7 +90,7 @@ test("E2E-31 Muttersprache → Lernsprache: Lautsprecher erst nach dem Aufdecken
   expect(errors, "Fehler in der Konsole").toEqual([]);
 });
 
-test("E2E-31 Ohne englische Stimme auf dem Gerät: kein Knopf und keine Einstellung", async ({
+test("E2E-31 Ohne englische Stimme auf dem Gerät: kein Knopf und keine Einstellung zum Vorlesen", async ({
   page,
 }) => {
   const errors = collectErrors(page);
@@ -106,8 +106,9 @@ test("E2E-31 Ohne englische Stimme auf dem Gerät: kein Knopf und keine Einstell
   await page.getByRole("button", { name: "Beenden" }).click();
   await page.getByRole("link", { name: "Einstellungen" }).click();
   await expect(page.getByRole("heading", { name: "Deine Daten" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Lernen" })).toBeHidden();
-  await expect(page.getByRole("switch")).toHaveCount(0);
+  // Ohne Stimme steht unter „Lernen“ nur „Im Lernplan tippen“ (D-82).
+  await expect(page.getByRole("heading", { name: "Lernen" })).toBeVisible();
+  await expect(page.getByRole("switch")).toHaveAccessibleName(/^Im Lernplan tippen/);
   expect(await spoken(page)).toEqual([]);
   expect(errors, "Fehler in der Konsole").toEqual([]);
 });

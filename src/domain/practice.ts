@@ -5,8 +5,8 @@
 // Arbeitsspeicher. Dazu die Auswahl plausibler Antworten für Multiple Choice (D-18, FR-09).
 import type { Direction, StoredEntry } from "./model";
 
-/** `letters`: aus Kacheln zusammensetzen, nur in Richtung Lernsprache (TDD 12.3, ab S-55). */
-export type Mode = "flashcard" | "multipleChoice" | "letters";
+/** `typing`: in die Lernsprache tippen, nur in dieser Richtung (TDD 12.3, ab S-67, D-79). */
+export type Mode = "flashcard" | "multipleChoice" | "typing";
 
 export interface Card {
   readonly entryId: string;
@@ -36,7 +36,11 @@ export interface PracticeState {
   readonly missed: readonly Card[];
 }
 
-export type Result = "correct" | "incorrect";
+/**
+ * `assisted`: getippt richtig, aber erst nach Tipp oder im zweiten Versuch (FR-46, D-81). In der
+ * Sitzung wie „Nochmal“: Die Karte kommt wieder und zählt nicht als beim ersten Mal gewusst.
+ */
+export type Result = "correct" | "incorrect" | "assisted";
 
 export interface RecordedAnswer extends Card {
   readonly result: Result;
@@ -81,10 +85,10 @@ export interface PracticeOptions {
   readonly mcShare?: number;
   /** Ob der Eintrag in dieser Richtung genug Antwortmöglichkeiten hat; ohne Angabe immer. */
   readonly canChoose?: (entryId: string, direction: Direction) => boolean;
-  /** Karten in Richtung Lernsprache ohne Multiple Choice aus Buchstaben statt als Karteikarte. */
-  readonly letters?: boolean;
-  /** Ob sich der Eintrag in dieser Richtung aus Buchstaben zusammensetzen lässt; ohne Angabe immer. */
-  readonly canSpell?: (entryId: string, direction: Direction) => boolean;
+  /** Karten in Richtung Lernsprache ohne Multiple Choice getippt statt als Karteikarte. */
+  readonly typing?: boolean;
+  /** Ob sich der Eintrag in dieser Richtung tippen lässt; ohne Angabe immer. */
+  readonly canType?: (entryId: string, direction: Direction) => boolean;
 }
 
 /** `random` liefert Werte in `[0, 1)`, z. B. `Math.random`; Tests übergeben eine feste Folge. */
@@ -117,20 +121,20 @@ export interface PlannedCard {
 }
 
 /**
- * Sitzung nach Plan (TDD 12.8, D-63, D-66, D-70): Richtung und Form kommen von jeder Karte; Multiple
- * Choice nur mit genug Kandidaten, Buchstaben nur in Richtung Lernsprache und bei passender Länge,
+ * Sitzung nach Plan (TDD 12.8, D-63, D-66, D-79): Richtung und Form kommen von jeder Karte; Multiple
+ * Choice nur mit genug Kandidaten, Tippen nur in Richtung Lernsprache und bei geeigneter Antwort,
  * sonst Karteikarte (D-28). Einen Anteil gibt es hier nicht.
  */
 export function startPlannedPractice(
   cards: readonly PlannedCard[],
-  options: Pick<PracticeOptions, "canChoose" | "canSpell">,
+  options: Pick<PracticeOptions, "canChoose" | "canType">,
   random: () => number,
 ): PracticeState {
-  const { canChoose = () => true, canSpell = () => true } = options;
+  const { canChoose = () => true, canType = () => true } = options;
   const possible = (entryId: string, direction: Direction, mode: Mode | undefined) =>
     mode === "multipleChoice"
       ? canChoose(entryId, direction)
-      : mode === "letters" && direction === "meaningToTerm" && canSpell(entryId, direction);
+      : mode === "typing" && direction === "meaningToTerm" && canType(entryId, direction);
   return fresh(
     shuffle(cards, random).map(({ entryId, direction, mode, recall }): Card => {
       const chosen = mode && possible(entryId, direction, mode) ? mode : "flashcard";
@@ -144,14 +148,14 @@ export function startPlannedPractice(
 
 /**
  * Feste Quote (D-28): genau so viele geeignete Karten wie der Anteil ergibt, zufällig gewählt. Die
- * übrigen sind Karteikarten, mit `letters` in Richtung Lernsprache Buchstaben, wo es geht (D-70).
+ * übrigen sind Karteikarten, mit `typing` in Richtung Lernsprache getippt, wo es geht (D-79).
  */
 function withModes(
   cards: readonly PlannedCard[],
   options: PracticeOptions,
   random: () => number,
 ): Card[] {
-  const { mcShare = 0, canChoose = () => true, letters = false, canSpell = () => true } = options;
+  const { mcShare = 0, canChoose = () => true, typing = false, canType = () => true } = options;
   const quota = Math.round((cards.length * mcShare) / 100);
   // Nur so viele Karten prüfen, bis die Quote voll ist: Die Prüfung durchsucht das Set.
   const chosen = new Set<PlannedCard>();
@@ -165,8 +169,8 @@ function withModes(
     ...card,
     mode: chosen.has(card)
       ? "multipleChoice"
-      : letters && card.direction === "meaningToTerm" && canSpell(card.entryId, card.direction)
-        ? "letters"
+      : typing && card.direction === "meaningToTerm" && canType(card.entryId, card.direction)
+        ? "typing"
         : "flashcard",
     firstAttempt: true,
   }));
@@ -218,10 +222,28 @@ export function answer(
       done: state.done + (needed === 0 ? 1 : 0),
       firstAttempts: state.firstAttempts + (card.firstAttempt ? 1 : 0),
       firstCorrect: state.firstCorrect + (card.firstAttempt && result === "correct" ? 1 : 0),
-      missed: card.firstAttempt && result === "incorrect" ? [...state.missed, card] : state.missed,
+      missed: card.firstAttempt && result !== "correct" ? [...state.missed, card] : state.missed,
     },
     recorded: { ...card, result },
   };
+}
+
+/** „Lieber aufdecken“ (FR-46): die aktuelle Karte als Karteikarte, auch wenn sie wiederkommt. */
+export function revealInstead(state: PracticeState): PracticeState {
+  const [card, ...rest] = state.queue;
+  if (!card || card.mode !== "typing") return state;
+  return { ...state, queue: [{ ...card, mode: "flashcard" }, ...rest] };
+}
+
+/** „Ohne Tippen lernen“ (FR-46): alle getippten Karten der Sitzung als Karteikarte. */
+export function withoutTyping(state: PracticeState): PracticeState {
+  const queue = state.queue.map((card): Card =>
+    card.mode === "typing" ? { ...card, mode: "flashcard" } : card,
+  );
+  const missed = state.missed.map((card): Card =>
+    card.mode === "typing" ? { ...card, mode: "flashcard" } : card,
+  );
+  return { ...state, queue, missed };
 }
 
 export type Side = "term" | "meanings";

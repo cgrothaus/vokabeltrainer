@@ -1,5 +1,5 @@
 // Einstellungen (TDD 3.2, 10, 13.5, 13.6, FR-21, FR-25, FR-35, FR-40): Darstellung als Segmentschalter,
-// „Automatisch vorlesen“, wenn das Gerät eine Stimme für eine Lernsprache hat, Stand des Speicherschutzes mit „Als App installieren“ bzw. dem Weg zum Home-Bildschirm, Backup, alle Daten
+// „Im Lernplan tippen“ und „Automatisch vorlesen“, wenn das Gerät eine Stimme für eine Lernsprache hat, Stand des Speicherschutzes mit „Als App installieren“ bzw. dem Weg zum Home-Bildschirm, Backup, alle Daten
 // löschen und die App-Version.
 import type { RecordCounts } from "../../domain/backup";
 import type { PersistenceState } from "../../domain/storageProtection";
@@ -12,6 +12,7 @@ import { focusSoon, h } from "../dom";
 import { icon } from "../icons";
 import type { SaveSpeakAloudOutcome } from "../speech";
 import type { SaveThemeOutcome } from "../theme";
+import type { SavePlanTypingOutcome } from "../typing";
 
 export interface SettingsContext {
   theme: Theme;
@@ -20,6 +21,9 @@ export interface SettingsContext {
   speakAloud: boolean;
   /** Gilt sofort und wird danach gespeichert (TDD 12.11). */
   chooseSpeakAloud: (on: boolean) => Promise<SaveSpeakAloudOutcome>;
+  /** „Im Lernplan tippen“ (D-82), aus dem Speicher gelesen. */
+  planTyping: () => Promise<boolean>;
+  choosePlanTyping: (on: boolean) => Promise<SavePlanTypingOutcome>;
   /** Ob das Gerät für eine Lernsprache der Bibliothek eine Stimme hat. */
   hasVoice: () => Promise<boolean>;
   dataScope: () => Promise<RecordCounts>;
@@ -178,12 +182,51 @@ function protection(context: SettingsContext, within: Element, signal: AbortSign
   );
 }
 
-/** Abschnitt „Lernen“ (TDD 13.6, D-61): erscheint nur, wenn es eine passende Stimme gibt. */
+/**
+ * Abschnitt „Lernen“ (TDD 13.6, D-61, D-82): „Im Lernplan tippen“ immer, „Automatisch vorlesen“ nur,
+ * wenn es eine passende Stimme gibt.
+ */
 function learning(context: SettingsContext): Node {
   const status = h("p", { "aria-live": "polite" });
+  const typingBox = h("input", {
+    type: "checkbox",
+    role: "switch",
+    checked: true,
+    "aria-describedby": "settings-typing-hint",
+    onchange: async () => {
+      status.textContent = "";
+      const outcome = await context.choosePlanTyping(typingBox.checked);
+      if (!outcome.ok) status.textContent = outcome.error;
+    },
+  });
+  void context.planTyping().then((on) => (typingBox.checked = on));
+  const speakRow = h(
+    "label",
+    { class: "switch-row", hidden: true },
+    h(
+      "span",
+      null,
+      h("span", { class: "label" }, "Automatisch vorlesen"),
+      h(
+        "span",
+        { class: "muted" },
+        "Liest Wörter der Lernsprache in der Lernsitzung vor, sobald sie erscheinen.",
+      ),
+    ),
+    h("input", {
+      type: "checkbox",
+      role: "switch",
+      checked: context.speakAloud,
+      onchange: async (event: Event) => {
+        status.textContent = "";
+        const outcome = await context.chooseSpeakAloud((event.target as HTMLInputElement).checked);
+        if (!outcome.ok) status.textContent = outcome.error;
+      },
+    }),
+  );
   const section = h(
     "section",
-    { "aria-labelledby": "settings-learning", hidden: true },
+    { "aria-labelledby": "settings-learning" },
     h("h2", { id: "settings-learning" }, "Lernen"),
     h(
       "label",
@@ -191,30 +234,20 @@ function learning(context: SettingsContext): Node {
       h(
         "span",
         null,
-        h("span", { class: "label" }, "Automatisch vorlesen"),
+        h("span", { class: "label" }, "Im Lernplan tippen"),
         h(
           "span",
-          { class: "muted" },
-          "Liest Wörter der Lernsprache in der Lernsitzung vor, sobald sie erscheinen.",
+          { class: "muted", id: "settings-typing-hint" },
+          "Beim Wiederholen tippst du bekannte Vokabeln in der Lernsprache. Aus: Du deckst sie als Karteikarte auf.",
         ),
       ),
-      h("input", {
-        type: "checkbox",
-        role: "switch",
-        checked: context.speakAloud,
-        onchange: async (event: Event) => {
-          status.textContent = "";
-          const outcome = await context.chooseSpeakAloud(
-            (event.target as HTMLInputElement).checked,
-          );
-          if (!outcome.ok) status.textContent = outcome.error;
-        },
-      }),
+      typingBox,
     ),
+    speakRow,
     status,
   );
   void context.hasVoice().then(
-    (found) => (section.hidden = !found),
+    (found) => (speakRow.hidden = !found),
     (error: unknown) => console.warn("Stimmen nicht geprüft", error),
   );
   return section;

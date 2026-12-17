@@ -856,98 +856,180 @@ button.textbtn {
   color: var(--wrong);
 }
 
-/* Buchstaben (TDD 12.3, 13.7): oben das Wort mit Stellen und festen Zeichen, unten die Kacheln in der
-   Daumenzone. Stellen und Kacheln sind mindestens 44 × 44 groß und brechen um. */
-.practice .word {
+/* Tippen (TDD 12.3, 13.7, D-79): kompakt, damit Frage, Feld und „Prüfen“ mit offener Tastatur zu
+   sehen sind. Die Ansicht füllt dann nur den sichtbaren Bereich (`--viewport-height` aus
+   `visualViewport`), die Knöpfe stehen direkt unter dem Feld; Schriftgrößen bleiben gleich. */
+.screen.typing {
+  position: fixed;
+  inset: var(--viewport-top, 0px) 0 auto;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 0.5rem 1rem;
-  min-width: 0;
-  padding: 0.25rem;
-  border: 2px solid transparent;
-  border-radius: var(--radius-m);
+  flex-direction: column;
+  height: var(--viewport-height, 100dvh);
+  overflow: hidden;
 }
 
-/* Ein Wort der Antwort; Leerzeichen trennen die Gruppen. */
-.practice .word .part {
+.screen.typing > .appbar {
+  flex: none;
+}
+
+.screen.typing > main {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 1rem;
+}
+
+.practice .typing-q {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: end;
+  flex-direction: column;
+  align-items: center;
   gap: 0.25rem;
   min-width: 0;
+  padding: 2.25rem 3rem 0.875rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  font-weight: 400;
+  text-align: center;
+  animation: card-in 0.22s ease-out;
 }
 
-.practice .word .slot {
+.practice .typing-q .lang-tag {
+  top: 0.625rem;
+  right: 3rem;
+}
+
+.practice .typing-q > .speak-slot {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+}
+
+.practice .typing-q .prompt {
+  font-size: clamp(1.5rem, 7vw, 2.25rem);
+}
+
+.typing-field {
   display: grid;
-  min-width: 2.75rem;
-  min-height: 2.75rem;
-  border-bottom: 2px solid var(--muted);
+  gap: 0.625rem;
+  min-width: 0;
 }
 
-.practice .word .slot > button,
-.letter-tiles .tile {
-  min-width: 2.75rem;
-  min-height: 2.75rem;
-  padding: 0 0.5rem;
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius-s);
+.typing-field > * {
+  min-width: 0;
+  margin: 0;
+}
+
+.type-in {
+  width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  padding: 0.625rem 0.875rem;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-m);
   background: var(--surface);
   color: var(--ink);
+  font: inherit;
   font-size: var(--text-l);
-  font-weight: 600;
+  font-weight: 650;
+  text-align: center;
 }
 
-.practice .word .fixed {
-  font-size: var(--text-l);
-  font-weight: 600;
+.type-in:focus {
+  outline: none;
+  border-color: var(--accent);
 }
 
-.practice .word.right {
+/* Zustände nicht nur in Farbe: gestrichelt beim Beinahe-Treffer, Satz und Lösung darunter. */
+.type-in.near {
+  border-style: dashed;
+  border-color: var(--marker);
+}
+
+.type-in.good {
   border-color: var(--right);
   background: var(--right-soft);
 }
 
-.practice .word.wrong {
-  border-style: dashed;
+.type-in.bad {
   border-color: var(--wrong);
   background: var(--wrong-soft);
 }
 
-.practice .word .mark {
-  font-size: var(--text-l);
-  font-weight: 650;
-}
-
-.practice .word.right .mark {
-  color: var(--right);
-}
-
-.practice .word.wrong .mark {
-  color: var(--wrong);
-}
-
-.practice .word button:disabled {
-  opacity: 1;
-}
-
-.letter-tiles:not([hidden]) {
+.keys:not([hidden]) {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.5rem;
-  margin-top: auto;
+  gap: 0.25rem;
 }
 
-/* Benutzte Kacheln behalten ihren Platz, damit die übrigen nicht springen. */
-.letter-tiles .tile.used {
-  visibility: hidden;
+.keys .key {
+  flex: 1 1 0;
+  min-width: 2.75rem;
+  max-width: 3.5rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--text-l);
+  font-weight: 500;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.letter-tiles .tile:disabled:not(.used) {
-  opacity: 0.6;
+.keys .key:active {
+  background: var(--accent-soft);
+}
+
+.practice .pattern {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--text-l);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  white-space: pre-wrap;
+  color: var(--muted);
+  text-align: center;
+}
+
+.practice .solution {
+  font-weight: 400;
+  text-align: center;
+}
+
+.practice .solution b {
+  font-size: var(--text-l);
+}
+
+.typing-actions:not(:empty) {
+  display: flex;
+  gap: 0.625rem;
+}
+
+.typing-actions > button {
+  flex: 1 1 0;
+  min-height: 48px;
+  touch-action: manipulation;
+}
+
+/* „Lieber aufdecken“: leise, als Text unter der Karte. */
+button.reveal-instead {
+  align-self: center;
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.practice .feedback.near {
+  color: var(--ink);
 }
 
 .practice .feedback {

@@ -236,7 +236,7 @@ export function entryEditorView(
           h(
             "p",
             { class: "hint-text", id: "term-variant-hint" },
-            "Eine Variante ist eine andere Schreibweise, die beim Schreiben mit Buchstaben auch zählt, zum Beispiel „grey“ neben „gray“.",
+            "Eine Variante ist eine andere Schreibweise, die beim Tippen auch zählt, zum Beispiel „grey“ neben „gray“.",
           ),
       );
 

@@ -1,15 +1,16 @@
-// Lernsitzung (TDD 12.2, 12.3, FR-09, FR-10, FR-12) mit Karteikarten, Multiple Choice und Buchstaben.
+// Lernsitzung (TDD 12.2, 12.3, FR-09, FR-10, FR-12) mit Karteikarten, Multiple Choice und Tippen.
 // Karteikarte: Tippen, Enter, Leertaste oder Wischen deckt auf, die Karte wendet sich; erst danach
 // bewerten die Schaltflächen unten, Pfeil links/rechts oder Wischen. Jede Eingabe löst genau eine
-// Aktion aus. Buchstaben (FR-41): Kacheln antippen oder Buchstaben tippen, ohne Eingabefeld und damit
-// ohne Bildschirmtastatur; „Prüfen“ wertet aus.
+// Aktion aus. Tippen (FR-46, D-79): Eingabefeld ohne Autokorrektur, Tasten für Sonderzeichen, „Tipp“
+// bzw. „Lösung“ und „Prüfen“ direkt unter dem Feld; mit offener Tastatur wird die Ansicht auf den
+// sichtbaren Bereich zugeschnitten.
 // „Beenden“ und die Zurück-Taste zeigen den Zwischenstand als Blatt über der Karte (D-51); das
 // Ergebnis listet die Fehler mit „Nur Fehler üben“ (D-29).
 import type { StoredEntry } from "../../domain/model";
-import { composeWord, spelled } from "../../domain/letters";
+import { checkTyped, typingHint } from "../../domain/typing";
 import {
+  type Card,
   cardFaces,
-  comparable,
   currentCard,
   responseTime,
   type Result,
@@ -153,6 +154,7 @@ export function practiceView(
   let shown = {};
   const show = (next: typeof screen, ...children: Node[]) => {
     onKey = null;
+    page.element.classList.remove("typing");
     screen = next;
     shown = {};
     offered = null;
@@ -203,6 +205,59 @@ export function practiceView(
   );
 
   const proceed = () => (practice.finished ? showResult() : showCard());
+
+  // Tippen (D-79): Die Eingabe einer Karte überdauert den Zwischenstand; „Lieber aufdecken“ zählt mit.
+  let typed: { card: Card; value: string; helped: boolean; tries: number } | null = null;
+  let revealed = 0;
+  // Knöpfe der Tipp-Karte nehmen dem Feld den Fokus nicht, damit die Tastatur offen bleibt.
+  for (const type of ["pointerdown", "mousedown"])
+    main.addEventListener(type, (event) => {
+      if (event.target instanceof Element && event.target.closest("[data-keep]"))
+        event.preventDefault();
+    });
+  // Mit offener Tastatur füllt die Ansicht nur den sichtbaren Bereich; so steht „Prüfen“ direkt über
+  // der Tastatur (D-79). Ohne `visualViewport` bleibt es bei der vollen Höhe.
+  const fitToViewport = () => {
+    const viewport = window.visualViewport;
+    if (!viewport || !page.element.classList.contains("typing")) return;
+    page.element.style.setProperty("--viewport-height", `${viewport.height}px`);
+    page.element.style.setProperty("--viewport-top", `${viewport.offsetTop}px`);
+  };
+  window.visualViewport?.addEventListener("resize", fitToViewport, { signal });
+  window.visualViewport?.addEventListener("scroll", fitToViewport, { signal });
+
+  /** Nach dem dritten „Lieber aufdecken“ einmal das Angebot, ohne Tippen weiterzulernen (FR-46). */
+  const offerFlashcards = () => {
+    const keepTyping = h(
+      "button",
+      { type: "button", class: "secondary", onclick: () => sheet.close() },
+      "Weiter tippen",
+    );
+    const stop = h(
+      "button",
+      {
+        type: "button",
+        onclick: async () => {
+          sheet.close();
+          const saved = await practice.withoutTyping();
+          if (!saved.ok && !signal.aborted) problem.textContent = saved.error;
+        },
+      },
+      "Ohne Tippen lernen",
+    );
+    const sheet = openSheet(page.element, {
+      title: "Lieber ohne Tippen?",
+      content: [
+        h("p", null, "Du deckst gerade oft lieber auf. Das ist in Ordnung."),
+        h(
+          "p",
+          null,
+          "Ohne Tippen kommen die Vokabeln als Karteikarte, jetzt und später im Lernplan. In den Einstellungen kannst du das Tippen wieder einschalten.",
+        ),
+        h("div", { class: "actions" }, keepTyping, stop),
+      ],
+    });
+  };
 
   /** Fortschritt in der App-Leiste; „3 von 12 geschafft“ liest der Screenreader am Balken vor. */
   const showProgress = () => {
@@ -377,7 +432,7 @@ export function practiceView(
     };
 
     /**
-     * Rückmeldung nach Multiple Choice und Buchstaben (TDD 12.3): Satz im Live-Bereich, speichern, dann
+     * Rückmeldung nach Multiple Choice (TDD 12.3): Satz im Live-Bereich, speichern, dann
      * Details und „Weiter“. Richtig geht es nach kurzer Zeit von selbst weiter, „Weiter“ geht sofort
      * (D-67). Ein Fehler wartet, damit die richtige Antwort und die Details gelesen werden können.
      */
@@ -508,168 +563,250 @@ export function practiceView(
       focusSoon(prompt);
     };
 
-    const showLetters = (question: Extract<Question, { mode: "letters" }>) => {
-      const { pattern, tiles } = question;
+    const showTyping = (question: Extract<Question, { mode: "typing" }>) => {
+      // Was getippt ist, überdauert den Zwischenstand (gleiche Karte, neu gezeichnet).
+      const card = currentCard(practice.state)!;
+      const kept = typed?.card === card ? typed : null;
+      let helped = kept?.helped ?? false;
+      let tries = kept?.tries ?? 0;
+      let checked = false;
+      const answerName = languageName(answerLanguage);
       const prompt = h(
         "div",
-        { class: "question", tabindex: -1 },
-        h("span", { class: "lang-tag" }, languageName(promptLanguage)),
+        { class: "typing-q", tabindex: -1 },
+        h(
+          "span",
+          { class: "lang-tag" },
+          `${languageName(promptLanguage)} → ${answerName} schreiben`,
+        ),
         h("span", { class: "prompt", lang: promptLanguage }, faces.prompt),
         speakSlot,
       );
+      const input = h("input", {
+        type: "text",
+        id: "typed-answer",
+        class: "type-in",
+        lang: answerLanguage,
+        autocomplete: "off",
+        autocorrect: "off",
+        autocapitalize: "off",
+        spellcheck: "false",
+        enterkeyhint: "done",
+      });
+      input.value = kept?.value ?? "";
+      const remember = () => {
+        typed = { card, value: input.value, helped, tries };
+      };
+      input.addEventListener("input", () => {
+        input.classList.remove("near");
+        remember();
+      });
+      // Nach dem Prüfen bleibt das Feld fokussiert, damit die Tastatur nicht zu- und aufgeht, nimmt
+      // aber nichts mehr an.
+      input.addEventListener("beforeinput", (event) => {
+        if (checked) event.preventDefault();
+      });
+      input.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" || event.repeat) return;
+        event.preventDefault();
+        if (checked) proceed();
+        else check();
+      });
+      const label = h(
+        "label",
+        { class: "visually-hidden", for: "typed-answer" },
+        `Antwort auf ${answerName}`,
+      );
+      const keepFocus = () => input.focus({ preventScroll: true });
+      const insert = (key: string) => {
+        if (checked) return keepFocus();
+        const { selectionStart: start, selectionEnd: end } = input;
+        if (start === null || end === null) input.value += key;
+        else input.setRangeText(key, start, end, "end");
+        input.classList.remove("near");
+        remember();
+        keepFocus();
+      };
+      const keys =
+        question.keys.length === 0
+          ? null
+          : h(
+              "div",
+              { class: "keys", role: "group", "aria-label": "Sonderzeichen" },
+              question.keys.map((key) =>
+                h(
+                  "button",
+                  {
+                    type: "button",
+                    class: "key",
+                    "data-keep": true,
+                    "aria-label": `„${key}“ einfügen`,
+                    onclick: () => insert(key),
+                  },
+                  key,
+                ),
+              ),
+            );
+      // Tipp bzw. Lösung: das Muster ist nur zum Sehen, der Satz im Live-Bereich sagt dasselbe.
+      const hint = h("p", { class: "pattern", lang: answerLanguage, "aria-hidden": "true" });
+      hint.hidden = true;
       const feedback = h("p", { class: "feedback", "aria-live": "polite" });
       const after = h("div", null);
-      // Je Stelle die Kachel, die dort liegt; Antippen im Wort nimmt sie zurück.
-      const placed: (number | null)[] = pattern.filter((part) => part === null).map(() => null);
-      let checked = false;
-      const letters = () => placed.flatMap((tile) => (tile === null ? [] : [tiles[tile]!]));
-      const complete = () => placed.every((tile) => tile !== null);
-
-      const tileButtons = tiles.map((tile, index) =>
-        h("button", { type: "button", class: "tile", onclick: () => place(index) }, tile),
-      );
-      const tileBox = h("div", { class: "letter-tiles", lang: answerLanguage }, tileButtons);
-      const slots = placed.map(() => h("span", { class: "slot" }));
-      // Je Wort eine Gruppe: Bei wenig Platz bricht die Zeile so zuerst an den Leerzeichen um.
-      const groups: Node[][] = [[]];
-      let next = 0;
-      for (const part of pattern) {
-        if (part !== null && part.trim() === "") groups.push([]);
-        else
-          groups.at(-1)!.push(part === null ? slots[next++]! : h("span", { class: "fixed" }, part));
-      }
-      const word = h(
-        "div",
-        { class: "word", lang: answerLanguage },
-        groups.map((group) => h("span", { class: "part" }, group)),
-      );
-      // Für Screenreader: was bisher zusammengesetzt ist.
-      const sofar = h("p", { class: "visually-hidden", "aria-live": "polite" });
-      const check = h(
-        "button",
-        { type: "button", "aria-disabled": "true", onclick: () => void submit() },
-        "Prüfen",
-      );
-
-      const render = () => {
-        placed.forEach((tile, slot) => {
-          slots[slot]!.replaceChildren(
-            ...(tile === null
-              ? []
-              : [
-                  h(
-                    "button",
-                    {
-                      type: "button",
-                      "aria-label": `„${tiles[tile]}“ zurücknehmen`,
-                      disabled: checked,
-                      onclick: () => take(slot),
-                    },
-                    tiles[tile]!,
-                  ),
-                ]),
-          );
-        });
-        const used = new Set(placed);
-        tileButtons.forEach((button, index) => {
-          button.disabled = checked || used.has(index);
-          button.classList.toggle("used", used.has(index));
-        });
-        if (complete()) check.removeAttribute("aria-disabled");
-        else check.setAttribute("aria-disabled", "true");
-        sofar.textContent = letters().length === 0 ? "" : `Bisher: ${letters().join(" ")}`;
-      };
-      // Eine verschwundene Kachel nähme den Fokus mit: weiter zur nächsten bzw. zu „Prüfen“.
-      const keepFocus = (from: HTMLButtonElement | null) => {
-        if (from === null || !from.disabled) return;
-        const target = complete() ? check : tileButtons.find((button) => !button.disabled);
-        target?.focus();
-      };
-      const place = (index: number) => {
-        const slot = placed.indexOf(null);
-        if (checked || slot < 0 || placed.includes(index)) return;
-        const button = tileButtons[index]!;
-        const focused = document.activeElement === button ? button : null;
-        placed[slot] = index;
-        render();
-        keepFocus(focused);
-      };
-      const take = (slot: number) => {
-        const tile = placed[slot];
-        if (checked || tile === null || tile === undefined) return;
-        placed[slot] = null;
-        render();
-        tileButtons[tile]!.focus();
-      };
-      const takeLast = () => {
-        const slot = placed.findLastIndex((tile) => tile !== null);
-        if (slot >= 0) take(slot);
-      };
-      /** Eine getippte Taste: dieselbe Kachel, sonst eine, die ohne Groß-/Kleinschreibung passt. */
-      const typed = (key: string) => {
-        const free = tiles.map((_, index) => index).filter((index) => !placed.includes(index));
-        const index =
-          free.find((i) => tiles[i] === key) ??
-          free.find((i) => comparable(tiles[i]!) === comparable(key));
-        if (index === undefined) return false;
-        place(index);
-        return true;
+      const showHint = () => {
+        const { pattern, letters, first } = typingHint(term);
+        hint.textContent = pattern;
+        hint.hidden = false;
+        return `Tipp: ${letters} Buchstaben, beginnt mit „${first}“.`;
       };
 
-      const submit = async () => {
-        if (checked || !complete()) return;
-        measure();
+      const finish = async (result: Result, text: string) => {
         checked = true;
-        onKey = null;
-        render();
-        const right = spelled(entry, pattern, letters()) === "correct";
-        // Markiert mit Zeichen und Rahmen, nicht nur mit Farbe (TDD 13.4).
-        word.classList.add(right ? "right" : "wrong");
-        word.prepend(
-          h("span", { class: "mark", "aria-hidden": "true" }, right ? "✓" : "✗"),
-          h(
-            "span",
-            { class: "visually-hidden" },
-            `Deine Antwort: ${composeWord(pattern, letters())}`,
-          ),
-        );
-        // Die übrigen Kacheln braucht es nicht mehr.
-        tileBox.hidden = true;
-        page.setDock();
-        await respond(right, sideText(entry, "term"), feedback, after);
+        typed = null;
+        const right = result !== "incorrect";
+        input.classList.remove("near");
+        input.classList.add(right ? "good" : "bad");
+        feedback.className = `feedback ${right ? "good" : "bad"}`;
+        feedback.textContent = text;
+        if (!right) {
+          hint.hidden = false;
+          hint.className = "solution";
+          hint.removeAttribute("aria-hidden");
+          hint.replaceChildren("Richtig ist: ", h("b", { lang: answerLanguage }, term));
+        }
+        offerSpeech(speakSlot, term);
+        bar.replaceChildren();
+        instead.hidden = true;
+        if (!(await save(result))) return;
+        after.replaceChildren(...details(entry));
+        const next = h("button", { type: "button", "data-keep": true, onclick: proceed }, "Weiter");
+        bar.replaceChildren(next);
+        keepFocus();
+        if (result === "correct") {
+          const at = shown;
+          main.classList.add("auto-advance");
+          const advance = setTimeout(() => {
+            if (screen !== "cards" || shown !== at) return;
+            if (held) waiting = at;
+            else proceed();
+          }, CORRECT_ADVANCE);
+          signal.addEventListener("abort", () => clearTimeout(advance));
+        }
       };
 
-      page.setDock(check);
+      const check = () => {
+        if (checked) return;
+        const verdict = checkTyped(input.value, entry.term);
+        if (verdict.kind === "empty") {
+          feedback.className = "feedback";
+          feedback.textContent = "Schreib zuerst deine Antwort.";
+          return keepFocus();
+        }
+        // Gemessen bis zum ersten Prüfen (TDD 12.4).
+        if (tries === 0) measure();
+        tries++;
+        remember();
+        if (verdict.kind === "correct") {
+          if (helped || tries > 1)
+            void finish("assisted", "Richtig – mit Hilfe. Die Vokabel kommt gleich noch einmal.");
+          else void finish("correct", "Richtig!");
+          return;
+        }
+        if (verdict.kind === "near" && tries === 1) {
+          // Ein zweiter Versuch; richtig zählt er dann als „mit Hilfe“ (FR-46).
+          helped = true;
+          remember();
+          input.classList.add("near");
+          feedback.className = "feedback near";
+          feedback.textContent =
+            verdict.reason === "accent"
+              ? "Fast! Achte auf die Akzente."
+              : verdict.reason === "start"
+                ? `Fast! Am Anfang fehlt „${verdict.missing}“.${verdict.accent ? " Achte auch auf die Akzente." : ""}`
+                : "Fast! Ein Buchstabe stimmt nicht.";
+          ask();
+          return keepFocus();
+        }
+        void finish("incorrect", "Nicht ganz. Die Vokabel kommt gleich noch einmal.");
+      };
+
+      const bar = h("div", { class: "typing-actions" });
+      const ask = () => {
+        const help = helped
+          ? h(
+              "button",
+              {
+                type: "button",
+                class: "secondary",
+                "data-keep": true,
+                onclick: () => {
+                  if (tries === 0) measure();
+                  void finish(
+                    "incorrect",
+                    "Hier ist die Lösung. Die Vokabel kommt gleich noch einmal.",
+                  );
+                },
+              },
+              "Lösung",
+            )
+          : h(
+              "button",
+              {
+                type: "button",
+                class: "secondary",
+                "data-keep": true,
+                onclick: () => {
+                  helped = true;
+                  remember();
+                  feedback.className = "feedback";
+                  feedback.textContent = showHint();
+                  ask();
+                  keepFocus();
+                },
+              },
+              "Tipp",
+            );
+        bar.replaceChildren(
+          help,
+          h("button", { type: "button", "data-keep": true, onclick: check }, "Prüfen"),
+        );
+      };
+      ask();
+      if (kept?.helped && tries === 0) showHint();
+
+      // „Lieber aufdecken“ (FR-46): diese Karte als Karteikarte; beim dritten Mal einmal das Angebot.
+      const instead = h(
+        "button",
+        { type: "button", class: "link reveal-instead", onclick: () => revealInstead() },
+        "Lieber aufdecken",
+      );
+      const revealInstead = () => {
+        if (checked) return;
+        typed = null;
+        input.blur();
+        practice.revealInstead();
+        revealed++;
+        proceed();
+        if (revealed === 3) offerFlashcards();
+      };
+
+      page.setDock();
       show(
         "cards",
-        h("p", { class: "kind" }, "Buchstaben"),
         prompt,
-        word,
-        sofar,
-        feedback,
+        h("div", { class: "typing-field" }, label, input, keys, hint, feedback, bar),
+        instead,
         after,
-        tileBox,
         problem,
       );
+      page.element.classList.add("typing");
+      fitToViewport();
       if (asksTerm) offerSpeech(speakSlot, term);
-      onKey = (event) => {
-        if (event.key === "Backspace") takeLast();
-        // Eine fokussierte Kachel nähme Enter sonst als Tippen auf sich selbst.
-        else if (
-          event.key === "Enter" &&
-          (!handledByTarget(event) || (complete() && event.target !== check))
-        )
-          void submit();
-        else if (event.key.length > 2 || !/[\p{L}\p{N}]/u.test(event.key) || !typed(event.key))
-          return false;
-        return true;
-      };
-      focusSoon(prompt);
+      focusSoon(input);
     };
 
     const question = practice.question();
     if (question.mode === "multipleChoice") showChoice(question);
-    else if (question.mode === "letters") showLetters(question);
+    else if (question.mode === "typing") showTyping(question);
     else showFlashcard();
   };
 

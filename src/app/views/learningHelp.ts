@@ -96,8 +96,8 @@ export function learningHelpView(): Node {
           "li",
           null,
           h("small", null, "Ab dem zweiten Fach, in die Fremdsprache"),
-          h("b", null, "Buchstaben"),
-          "Du setzt das Wort zusammen und übst die Schreibweise, wie im Vokabeltest.",
+          h("b", null, "Tippen"),
+          "Du schreibst das Wort selbst, wie im Vokabeltest. Ein Tipp hilft, wenn du nicht draufkommst.",
         ),
       ),
       h(
@@ -119,7 +119,7 @@ export function learningHelpView(): Node {
       h(
         "p",
         null,
-        h("b", null, "Tipp ehrlich."),
+        h("b", null, "Bewerte ehrlich."),
         " Bei der Karteikarte entscheidest du selbst, ob du die Vokabel gewusst hast. Tipp nur auf „Gewusst“, wenn sie ganz richtig war. Sonst schiebt die App sie zu weit nach hinten, und du vergisst sie, bevor sie wieder drankommt.",
       ),
       h(
@@ -127,6 +127,12 @@ export function learningHelpView(): Node {
         null,
         h("b", null, "Nochmal heißt zweimal."),
         " Tippst du auf „Nochmal“, kommt die Karte in dieser Runde wieder. Geschafft ist sie erst, wenn du sie danach zweimal gewusst hast.",
+      ),
+      h(
+        "p",
+        null,
+        h("b", null, "Mit Hilfe zählt auch."),
+        " Brauchst du beim Tippen einen Tipp oder einen zweiten Versuch, kommt die Vokabel in dieser Runde noch einmal. In ihrem Fach bleibt sie und ist morgen wieder dran. Magst du gerade nicht tippen, nimm „Lieber aufdecken“; ganz ausschalten kannst du das Tippen in den Einstellungen.",
       ),
       h(
         "p",
@@ -178,7 +184,7 @@ export function learningHelpView(): Node {
           "li",
           null,
           h("b", null, "Selbst auswählen"),
-          ": Du bestimmst Sektionen, Richtung, Anzahl und den Anteil an Multiple Choice, zum Beispiel vor einer Klassenarbeit. Mit „Schreiben mit Buchstaben“ setzt du in Richtung Fremdsprache die Wörter zusammen, statt Karten aufzudecken. Auch das zählt für den Lernstand: Weißt du eine Vokabel nicht, geht sie zurück ins erste Fach. Weißt du eine, die noch nicht fällig ist, rückt sie dadurch aber nicht weiter.",
+          ": Du bestimmst Sektionen, Richtung, Anzahl und den Anteil an Multiple Choice, zum Beispiel vor einer Klassenarbeit. Mit „Antworten tippen“ schreibst du in Richtung Fremdsprache die Wörter selbst, statt Karten aufzudecken. Auch das zählt für den Lernstand: Weißt du eine Vokabel nicht, geht sie zurück ins erste Fach. Weißt du eine, die noch nicht fällig ist, rückt sie dadurch aber nicht weiter.",
         ),
       ),
       h(
@@ -218,7 +224,7 @@ export function learningHelpView(): Node {
           "li",
           null,
           h("b", null, "Vor einer Klassenarbeit"),
-          " hilft „Selbst auswählen“: nur die Sektionen der Arbeit, beide Richtungen, mit „Schreiben mit Buchstaben“.",
+          " hilft „Selbst auswählen“: nur die Sektionen der Arbeit, beide Richtungen, mit „Antworten tippen“.",
         ),
         h(
           "li",

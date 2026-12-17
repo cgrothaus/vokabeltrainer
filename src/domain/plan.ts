@@ -17,8 +17,8 @@ export const REVERSE_FROM_PHASE = 2;
 /** Bis zu dieser Phase fragt der Plan als Multiple Choice ab, also nur neue Karten (D-66, D-80). */
 export const PLAN_CHOICE_MAX_PHASE = 0;
 /**
- * Ab dieser Phase fragt der Plan in Richtung Lernsprache schreibend ab, bis S-67 mit Buchstaben
- * (D-70, D-80); ebenso in Phase 1, wenn die Karte schon einmal so weit war.
+ * Ab dieser Phase lässt der Plan in Richtung Lernsprache tippen (D-79, D-80); ebenso in Phase 1, wenn
+ * die Karte schon einmal so weit war. Ohne „Im Lernplan tippen“ bleibt es Karteikarte (D-82).
  */
 export const PLAN_WRITING_FROM_PHASE = 2;
 
@@ -26,22 +26,22 @@ export interface PlanCard {
   readonly setId: string;
   readonly entryId: string;
   readonly direction: Direction;
-  /** Gewünschte Form; Multiple Choice bzw. Buchstaben nur, wenn es geht (TDD 12.3). */
+  /** Gewünschte Form; Multiple Choice bzw. Tippen nur, wenn es geht (TDD 12.3). */
   readonly mode: Mode;
   /** Neue Karte: in derselben Sitzung einmal aus dem Gedächtnis abrufen (TDD 12.2, D-80). */
   readonly recall?: true;
 }
 
 /**
- * Abfrageform nach Lernstand (TDD 12.8, FR-37, D-66, D-70, D-80): Neue Karten als Multiple Choice,
+ * Abfrageform nach Lernstand (TDD 12.8, FR-37, D-66, D-79, D-80): Neue Karten als Multiple Choice,
  * danach als Karteikarte, damit sie ohne Auswahl erinnert werden; in Richtung Lernsprache ab Phase 2
- * aus Buchstaben, damit die Schreibweise früh geübt wird. Wer schon so weit war (`highest`), schreibt
+ * getippt, damit die Schreibweise früh geübt wird. Wer schon so weit war (`highest`), schreibt
  * auch nach einem Fehler weiter: Der Fehler lag dann meist an der Schreibweise.
  */
 export function planMode(phase: Phase, direction: Direction, highest: Phase = phase): Mode {
   if (phase <= PLAN_CHOICE_MAX_PHASE) return "multipleChoice";
   return direction === "meaningToTerm" && Math.max(phase, highest) >= PLAN_WRITING_FROM_PHASE
-    ? "letters"
+    ? "typing"
     : "flashcard";
 }
 

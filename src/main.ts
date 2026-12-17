@@ -50,6 +50,7 @@ import { goBack, historyDepth, replaceRoute, type Router, startRouter } from "./
 import { archiveView } from "./app/views/archive";
 import { levelView } from "./app/views/level";
 import { loadSpeakAloud, saveSpeakAloud } from "./app/speech";
+import { loadPlanTyping, savePlanTyping } from "./app/typing";
 import { applyTheme, loadTheme, saveTheme } from "./app/theme";
 import { backupView } from "./app/views/backup";
 import { editSetView } from "./app/views/editSet";
@@ -468,6 +469,8 @@ async function start(): Promise<void> {
           speakAloud = on;
           return saveSpeakAloud(db, on);
         },
+        planTyping: () => loadPlanTyping(db),
+        choosePlanTyping: (on) => savePlanTyping(db, on),
         hasVoice: async () => {
           const languages = new Set((await listSets(db)).map((set) => set.termLanguage));
           for (const lang of languages) if (await speakerFor(lang)) return true;

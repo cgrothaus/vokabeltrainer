@@ -64,7 +64,7 @@ describe("defaultSetup", () => {
       direction: "termToMeaning",
       count: 20,
       mcShare: 25,
-      letters: false,
+      typing: false,
     });
   });
 
@@ -88,19 +88,23 @@ describe("restoreSetup", () => {
       direction: "mixed",
       count: 20,
       mcShare: 40,
-      letters: false,
+      typing: false,
     });
     expect(restoreSetup(set, { ...stored, mcShare: 0 }).mcShare).toBe(0);
     expect(restoreSetup(set, { ...stored, mcShare: 100 }).mcShare).toBe(100);
   });
 
-  it("übernimmt den Schalter für Buchstaben nur, wenn er an ist", () => {
-    const stored = { sections: "all", direction: "meaningToTerm", count: 10, mcShare: 0 };
-    expect(restoreSetup(set, { ...stored, letters: true }).letters).toBe(true);
-    // Ältere Einrichtungen kennen ihn nicht.
-    for (const letters of [undefined, false, "true", 1, null])
-      expect(restoreSetup(set, { ...stored, letters }).letters).toBe(false);
-    expect(storedSetup(set, { ...restoreSetup(set, stored), letters: true }).letters).toBe(true);
+  it("übernimmt den Schalter fürs Tippen nur, wenn er an ist, auch aus „letters“", () => {
+    const stored = storedSetup(set, defaultSetup(set));
+    expect(restoreSetup(set, { ...stored, typing: true }).typing).toBe(true);
+    for (const typing of [undefined, false, "true", 1, null])
+      expect(restoreSetup(set, { ...stored, typing }).typing).toBe(false);
+    expect(storedSetup(set, { ...restoreSetup(set, stored), typing: true }).typing).toBe(true);
+    const { typing: _, ...old } = stored;
+    expect(restoreSetup(set, { ...old, letters: true }).typing).toBe(true);
+    expect(restoreSetup(set, { ...old, letters: "ja" }).typing).toBe(false);
+    expect(restoreSetup(set, { ...stored, typing: false, letters: true }).typing).toBe(false);
+    expect(restoreTogether([set], { setIds: [set.id], letters: true }).typing).toBe(true);
   });
 
   it("wählt bei „alle Sektionen“ auch später hinzugekommene", () => {
@@ -128,7 +132,7 @@ describe("restoreSetup", () => {
       direction: "termToMeaning",
       count: 20,
       mcShare: 25,
-      letters: false,
+      typing: false,
     });
     // Nur ganze Prozent in Schritten des Reglers.
     for (const mcShare of [-5, 105, 33, 12.5, "25", null, Number.NaN]) {
@@ -147,28 +151,28 @@ describe("storedSetup", () => {
       direction: "mixed",
       count: 10,
       mcShare: 25,
-      letters: false,
+      typing: false,
     };
     expect(storedSetup(set, all)).toEqual({
       sections: "all",
       direction: "mixed",
       count: 10,
       mcShare: 25,
-      letters: false,
+      typing: false,
     });
     const some: PracticeSetup = {
       sectionIds: ["b"],
       direction: "termToMeaning",
       count: "all",
       mcShare: 0,
-      letters: false,
+      typing: false,
     };
     expect(storedSetup(set, some)).toEqual({
       sections: ["b"],
       direction: "termToMeaning",
       count: "all",
       mcShare: 0,
-      letters: false,
+      typing: false,
     });
   });
 
@@ -178,7 +182,7 @@ describe("storedSetup", () => {
       direction: "meaningToTerm",
       count: 30,
       mcShare: 55,
-      letters: false,
+      typing: false,
     };
     expect(restoreSetup(set, storedSetup(set, setup))).toEqual(setup);
   });
@@ -225,7 +229,7 @@ describe("pickEntries", () => {
       direction: "termToMeaning",
       count: "all",
       mcShare: 25,
-      letters: false,
+      typing: false,
     };
     expect(pickEntries(set, setup, sequence(0.5))).toEqual([...ids("a"), ...ids("c")]);
   });
@@ -236,7 +240,7 @@ describe("pickEntries", () => {
       direction: "mixed",
       count: 10,
       mcShare: 25,
-      letters: false,
+      typing: false,
     };
     const picked = pickEntries(set, setup, sequence(0.7, 0.1, 0.4, 0.9, 0.3));
     expect(picked).toHaveLength(10);
@@ -253,7 +257,7 @@ describe("pickEntries", () => {
       direction: "termToMeaning",
       count: 10,
       mcShare: 25,
-      letters: false,
+      typing: false,
     };
     expect(pickEntries(set, setup, sequence(0.5))).toEqual(ids("c"));
   });
@@ -266,7 +270,7 @@ describe("describeSetup", () => {
     direction: "termToMeaning",
     count: 20,
     mcShare: 25,
-    letters: false,
+    typing: false,
   };
 
   it("fasst die gemerkte Einrichtung zusammen", () => {
@@ -292,18 +296,16 @@ describe("describeSetup", () => {
     expect(describeSetup(set, { ...base, mcShare: 100 }, names).at(-1)).toBe("nur Multiple Choice");
   });
 
-  it("nennt Buchstaben nur, wo sie vorkommen", () => {
-    const letters = { ...base, letters: true };
+  it("nennt Tippen nur, wo es vorkommt", () => {
+    const letters = { ...base, typing: true };
     expect(describeSetup(set, { ...letters, direction: "meaningToTerm" }, names).at(-1)).toBe(
-      "mit Buchstaben",
+      "mit Tippen",
     );
-    expect(describeSetup(set, { ...letters, direction: "mixed" }, names).at(-1)).toBe(
-      "mit Buchstaben",
-    );
-    expect(describeSetup(set, letters, names)).not.toContain("mit Buchstaben");
+    expect(describeSetup(set, { ...letters, direction: "mixed" }, names).at(-1)).toBe("mit Tippen");
+    expect(describeSetup(set, letters, names)).not.toContain("mit Tippen");
     expect(
       describeSetup(set, { ...letters, direction: "mixed", mcShare: 100 }, names),
-    ).not.toContain("mit Buchstaben");
+    ).not.toContain("mit Tippen");
   });
 
   it("lässt die Sektionen bei nur einer weg", () => {
@@ -334,14 +336,14 @@ describe("Zusammen lernen (TDD 12.10)", () => {
       direction: "mixed",
       count: 10,
       mcShare: 50,
-      letters: true,
+      typing: true,
     };
     expect(restoreTogether(candidates, stored)).toEqual({
       setIds: [first.id, third.id],
       direction: "mixed",
       count: 10,
       mcShare: 50,
-      letters: true,
+      typing: true,
     });
   });
 
@@ -352,7 +354,7 @@ describe("Zusammen lernen (TDD 12.10)", () => {
       direction: "termToMeaning",
       count: 20,
       mcShare: 25,
-      letters: false,
+      typing: false,
     });
     expect(restoreTogether(candidates, undefined).setIds).toHaveLength(3);
   });
@@ -363,7 +365,7 @@ describe("Zusammen lernen (TDD 12.10)", () => {
       direction: "termToMeaning",
       count: "all",
       mcShare: 0,
-      letters: false,
+      typing: false,
     } as const;
     expect(togetherEntryCount(candidates, setup.setIds)).toBe(9);
     const all = pickAcross(candidates, setup, sequence(0.5));
@@ -383,7 +385,7 @@ describe("Zusammen lernen (TDD 12.10)", () => {
       direction: "termToMeaning",
       count: 10,
       mcShare: 0,
-      letters: false,
+      typing: false,
     } as const;
     const drawn = pickAcross([big, second], setup, sequence(0.1, 0.9, 0.4));
     expect(drawn).toHaveLength(10);

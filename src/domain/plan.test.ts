@@ -173,21 +173,21 @@ describe("Abfrageform nach Lernstand", () => {
     ]);
   });
 
-  it("stellt in Richtung Lernsprache Phase 1 als Karteikarte, ab Phase 2 Buchstaben", () => {
+  it("stellt in Richtung Lernsprache Phase 1 als Karteikarte, ab Phase 2 getippt", () => {
     const phases = [0, 1, 2, 3, 4, 5, 6] as const;
     expect(phases.map((phase) => planMode(phase, "meaningToTerm"))).toEqual([
       "multipleChoice",
       "flashcard",
-      "letters",
-      "letters",
-      "letters",
-      "letters",
-      "letters",
+      "typing",
+      "typing",
+      "typing",
+      "typing",
+      "typing",
     ]);
   });
 
   it("lässt in Richtung Lernsprache weiter schreiben, wer schon über Phase 1 hinaus war", () => {
-    expect(planMode(1, "meaningToTerm", 2)).toBe("letters");
+    expect(planMode(1, "meaningToTerm", 2)).toBe("typing");
     expect(planMode(1, "meaningToTerm", 1)).toBe("flashcard");
     expect(planMode(1, "termToMeaning", 6)).toBe("flashcard");
   });
@@ -212,7 +212,7 @@ describe("Abfrageform nach Lernstand", () => {
     expect(recall).toEqual({ e0: undefined, e1: true, e2: true, e3: true, e4: true });
   });
 
-  it("fragt fällige Karten nur in Richtung Lernsprache mit Buchstaben ab", () => {
+  it("fragt fällige Karten nur in Richtung Lernsprache getippt ab", () => {
     // e0 und e1 in Phase 4 fällig, e0 Lernsprache → Muttersprache, e1 umgekehrt; e2 nach einem
     // Fehler in Phase 1, war aber schon in Phase 3.
     const states = cards(
@@ -224,8 +224,8 @@ describe("Abfrageform nach Lernstand", () => {
     );
     expect(modes(planSelection(set(3), states, TODAY))).toEqual({
       "e0:→": "flashcard",
-      "e1:←": "letters",
-      "e2:←": "letters",
+      "e1:←": "typing",
+      "e2:←": "typing",
     });
   });
 
@@ -237,7 +237,7 @@ describe("Abfrageform nach Lernstand", () => {
     // e1 ist auch zum Verstehen neu; fällig geht vor, je Eintrag eine Richtung.
     expect(modes(planSelection(set(2), states, TODAY))).toEqual({
       "e0:→": "flashcard",
-      "e1:←": "letters",
+      "e1:←": "typing",
     });
   });
 });

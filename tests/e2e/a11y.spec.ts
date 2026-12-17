@@ -368,7 +368,7 @@ test("Beispielset: Set-Ansicht mit Lernstand, Multiple Choice mit Rückmeldung",
   expect(errors).toEqual([]);
 });
 
-test("Beispielset: Einrichtung mit Buchstaben, Buchstaben mit Rückmeldung (S-55)", async ({
+test("Beispielset: Einrichtung mit Tippen, Tippen mit Tipp und Rückmeldung, Angebot ohne Tippen (S-67)", async ({
   page,
 }) => {
   const errors = collectErrors(page);
@@ -379,34 +379,35 @@ test("Beispielset: Einrichtung mit Buchstaben, Buchstaben mit Rückmeldung (S-55
   await page.getByRole("link", { name: /selbst auswählen$/ }).click();
   await page.getByRole("radio", { name: "Deutsch → Englisch", exact: true }).check();
   await page.getByRole("slider", { name: "Multiple Choice" }).fill("0");
-  await page.getByRole("switch", { name: /Schreiben mit Buchstaben/ }).check();
-  findings.push(...(await audit(page, "Einrichtung mit Buchstaben")));
+  await page.getByRole("switch", { name: /Antworten tippen/ }).check();
+  findings.push(...(await audit(page, "Einrichtung mit Tippen")));
   await page.getByRole("radio", { name: "10", exact: true }).check();
   await page.getByRole("button", { name: "10 Vokabeln lernen" }).click();
-  await expect(page.locator(".letter-tiles")).toBeVisible();
-  findings.push(...(await audit(page, "Buchstaben")));
-
-  // Das Wort rückwärts, damit die Antwort falsch ist: Nach einer richtigen ginge es von selbst weiter.
-  const prompt = await page.locator(".question .prompt").textContent();
-  const entries = (await readStore<StoredSet>(page, "sets")).flatMap((set) =>
-    set.sections.flatMap((section) => section.entries),
-  );
-  const entry = entries.find(
-    (candidate) => candidate.meanings.map((meaning) => meaning.text).join("; ") === prompt,
-  )!;
-  const letters = [...entry.term.text].filter((char) => /[\p{L}\p{N}]/u.test(char)).reverse();
-  await page.locator(".letter-tiles .tile:not(.used)", { hasText: letters[0] }).first().click();
-  findings.push(...(await audit(page, "Buchstaben, eine Kachel gesetzt")));
-  for (const letter of letters.slice(1))
-    await page
-      .locator(".letter-tiles .tile:not(.used)")
-      .filter({ hasText: new RegExp(`^${letter}$`) })
-      .first()
-      .click();
+  const field = page.getByRole("textbox", { name: "Antwort auf Englisch" });
+  await expect(field).toBeFocused();
+  findings.push(...(await audit(page, "Tippen")));
+  await page.getByRole("button", { name: "Tipp" }).click();
+  await expect(page.locator(".pattern")).toBeVisible();
+  findings.push(...(await audit(page, "Tippen mit Tipp")));
+  // Falsch, damit es nicht von selbst weitergeht.
+  await field.fill("qqqq");
   await page.getByRole("button", { name: "Prüfen" }).click();
-  await expect(page.getByText(/^Leider falsch/)).toBeVisible();
+  await expect(page.locator(".solution")).toBeVisible();
   await expect(page.getByRole("button", { name: "Weiter" })).toBeVisible();
-  findings.push(...(await audit(page, "Buchstaben mit Rückmeldung")));
+  findings.push(...(await audit(page, "Tippen mit Lösung")));
+  await page.getByRole("button", { name: "Weiter" }).click();
+
+  // Dreimal „Lieber aufdecken“: das Angebot, ohne Tippen weiterzulernen.
+  for (let i = 0; i < 3; i++) {
+    await page.getByRole("button", { name: "Lieber aufdecken" }).click();
+    if (i === 2) break;
+    await page.locator(".flash:not(.flipped) .front").click();
+    await page.getByRole("button", { name: "Gewusst", exact: true }).click();
+    await expect(page.locator(".typing-q")).toBeVisible();
+  }
+  await expect(page.getByRole("dialog", { name: "Lieber ohne Tippen?" })).toBeVisible();
+  await page.waitForFunction(() => document.getAnimations().length === 0);
+  findings.push(...(await audit(page, "Angebot ohne Tippen")));
 
   expect(findings).toEqual([]);
   expect(errors).toEqual([]);

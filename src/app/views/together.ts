@@ -256,7 +256,7 @@ function form(
       options.direction,
       options.count,
       options.share,
-      options.letters,
+      options.typing,
       status,
     ),
     problem,
