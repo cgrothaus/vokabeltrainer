@@ -7,7 +7,9 @@ import type { ReviewStatus } from "./model";
 export type FileAnswer = string | { text: string; acceptedVariants?: string[] | null };
 
 /** Beispielsatz in Kurz- (String) oder Langform (Formatspezifikation 5.1). */
-export type FileExample = string | { text: string; translation?: string | null };
+export type FileExample =
+  | string
+  | { text: string; translation?: string | null; gap?: string | null; added?: boolean | null };
 
 // Optionale Felder dürfen `null` sein (Löschmarkierung beim Aktualisieren, D-10).
 export interface FileEntry {
@@ -99,6 +101,13 @@ const TRANSLATION: OptionalText = {
   max: MAX_LENGTH.answer,
 };
 
+const GAP: OptionalText = { field: "gap", name: "das Wort für die Lücke", max: MAX_LENGTH.answer };
+
+/** Kommt das Wort für die Lücke im Satz vor? Verglichen wie nach der Normalisierung (getrimmt, NFC). */
+export function gapInText(text: string, gap: string): boolean {
+  return text.normalize("NFC").includes(gap.trim().normalize("NFC"));
+}
+
 /**
  * Bekannte Felder pro Ebene (TDD 8.3). Andere Felder werden ignoriert und gemeldet; der Schemaabgleich
  * prüft, dass das JSON Schema dieselben Felder kennt.
@@ -128,7 +137,7 @@ export const KNOWN_FIELDS = {
     "reviewStatus",
   ],
   answer: ["text", "acceptedVariants"],
-  example: ["text", "translation"],
+  example: ["text", "translation", "gap", "added"],
   grammar: [...GRAMMAR_TEXTS.map((text) => text.field), "forms"],
 } satisfies Record<string, string[]>;
 
@@ -155,6 +164,8 @@ const count = (value: number) => value.toLocaleString("de-DE");
 /** Sammelt Fehler und gebündelte Warnungen zu unbekannten Feldern. */
 class Findings {
   readonly errors: string[] = [];
+  /** Beispielsätze, in denen das Wort für die Lücke nicht vorkommt; die Lücke entfällt. */
+  gapsNotInText = 0;
   private readonly ignored = new Map<string, { field: string; where: string; count: number }>();
 
   error(message: string): void {
@@ -185,7 +196,11 @@ export function validateSetFile(value: unknown): ValidationResult {
   const findings = new Findings();
   const warnings: string[] = [];
   const result = (): ValidationResult => {
-    const all = [...warnings, ...findings.ignoredWarnings()];
+    const all = [
+      ...warnings,
+      ...gapWarnings(findings.gapsNotInText),
+      ...findings.ignoredWarnings(),
+    ];
     return findings.errors.length > 0
       ? { ok: false, errors: findings.errors, warnings: all }
       : { ok: true, file: value as SetFile, warnings: all };
@@ -410,10 +425,24 @@ function checkExamples(value: unknown, where: string, findings: Findings): void 
     else if (length(text) > MAX_LENGTH.answer)
       findings.error(`${where}: ${name} ist länger als ${MAX_LENGTH.answer} Zeichen.`);
     if (isObject(example)) {
-      checkOptionalText(example.translation, `${where}, ${name}`, TRANSLATION, findings);
-      findings.ignoreUnknown(example, "example", `${where}, ${name}`);
+      const at = `${where}, ${name}`;
+      checkOptionalText(example.translation, at, TRANSLATION, findings);
+      checkOptionalText(example.gap, at, GAP, findings);
+      if (typeof example.gap === "string" && !isBlank(example.gap) && typeof text === "string")
+        if (!gapInText(text, example.gap)) findings.gapsNotInText++;
+      if (example.added != null && typeof example.added !== "boolean")
+        findings.error(`${at}: „ergänzt“ („added“) muss true oder false sein.`);
+      findings.ignoreUnknown(example, "example", at);
     }
   });
+}
+
+function gapWarnings(n: number): string[] {
+  if (n === 0) return [];
+  const sentences = n === 1 ? "1 Beispielsatz" : `${n} Beispielsätzen`;
+  return [
+    `Bei ${sentences} kommt das Wort für die Lücke („gap“) im Satz nicht vor; die Lücke entfällt.`,
+  ];
 }
 
 function checkGrammar(value: unknown, where: string, findings: Findings): void {

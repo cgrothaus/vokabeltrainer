@@ -129,6 +129,21 @@ describe("exportSetFile", () => {
     expect(normalizeSetFile(validated.file)).toEqual({ id: set.id, ...content });
   });
 
+  it("schreibt Beispiele mit Lücke oder „ergänzt“ in Langform und liest sie unverändert zurück", () => {
+    const examples = [
+      { text: "It rains.", gap: "rains" },
+      { text: "Rain again.", added: true as const },
+      { text: "No rain.", translation: "Kein Regen.", gap: "rain", added: true as const },
+    ];
+    const withGaps: StoredSet = JSON.parse(JSON.stringify(set));
+    withGaps.sections[0]!.entries[1]!.examples = examples;
+    const file = exportSetFile(withGaps, { type: "set" }, exportedAt);
+    expect(file.sections[0]!.entries[1]!.examples).toEqual(examples);
+    const validated = validateSetFile(roundTrip(file));
+    if (!validated.ok) throw new Error(validated.errors.join("\n"));
+    expect(normalizeSetFile(validated.file).sections[0]!.entries[1]!.examples).toEqual(examples);
+  });
+
   it("nimmt beim Teil-Export nur die gewählten Sektionen in der Reihenfolge des Sets", () => {
     const file = exportSetFile(
       set,

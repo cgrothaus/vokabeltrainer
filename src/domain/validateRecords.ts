@@ -69,7 +69,13 @@ const ENTRY_FIELDS: Record<string, Check> = {
   notes: optional(string),
   examples: optional(
     listOf(
-      (example) => isObject(example) && text(example.text) && optional(string)(example.translation),
+      (example) =>
+        isObject(example) &&
+        text(example.text) &&
+        optional(string)(example.translation) &&
+        // Ab Version 3 (Lückensätze): Wort für die Lücke und „ergänzt“, das nur `true` sein kann.
+        optional(text)(example.gap) &&
+        (example.added === undefined || example.added === true),
     ),
   ),
   grammar: optional(
@@ -110,8 +116,8 @@ const EVENT_FIELDS: Record<string, Check> = {
   entryRev: text,
   occurredAt: text,
   direction,
-  mode: oneOf("flashcard", "multipleChoice", "letters"),
-  result: oneOf("correct", "incorrect"),
+  mode: oneOf("flashcard", "multipleChoice", "letters", "typing", "cloze", "clozeCard"),
+  result: oneOf("correct", "incorrect", "assisted"),
   firstAttempt: (value) => typeof value === "boolean",
   responseMs: optional(milliseconds),
 };

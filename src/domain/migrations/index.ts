@@ -11,6 +11,9 @@ export interface DataMigration {
 export const migrations: readonly DataMigration[] = [
   // Version 2 (S-53, D-68): nur neue optionale Felder und Werte, ältere Datensätze bleiben gültig.
   { version: 2, stores: {} },
+  // Version 3 (S-66): Abfrageformen Tippen und Lückensatz, Ergebnis „mit Hilfe“, Lücke und „ergänzt“ an
+  // Beispielsätzen; nur neue optionale Felder und Werte.
+  { version: 3, stores: {} },
 ];
 
 /** Bringt einen Datensatz von Version `from` auf `to`. */

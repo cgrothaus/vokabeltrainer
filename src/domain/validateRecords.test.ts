@@ -201,7 +201,7 @@ describe("validateRecords", () => {
   it("prüft die festen Werte von Sitzungen und Antworten", () => {
     const badSession = session("session00001", "set0000001", { status: "paused" as never });
     const badEvent = event("event0000001", "session00001", "set0000001", {
-      mode: "typing" as never,
+      mode: "spelling" as never,
       firstAttempt: "yes" as never,
     });
     expect(validateRecords(records({ sessions: [badSession], reviewEvents: [badEvent] }))).toEqual([
@@ -238,6 +238,54 @@ describe("validateRecords", () => {
       "Antwort 1: Die Angabe „responseMs“ fehlt oder ist ungültig.",
       "Antwort 2: Die Angabe „responseMs“ fehlt oder ist ungültig.",
       "Antwort 3: Die Angabe „responseMs“ fehlt oder ist ungültig.",
+    ]);
+  });
+
+  it("akzeptiert die Angaben ab Version 3 und prüft ihre Werte", () => {
+    const withGaps = set("set0000001");
+    withGaps.sections[0]!.entries[0]!.examples = [
+      { text: "It rains a lot.", translation: "Es regnet viel.", gap: "rains", added: true },
+      { text: "Rain again.", gap: "Rain" },
+    ];
+    const sessions = [session("session00001", "set0000001")];
+    const reviewEvents = (["typing", "cloze", "clozeCard"] as const).map((mode, index) =>
+      event(`event000000${index}`, "session00001", "set0000001", {
+        direction: "meaningToTerm",
+        mode,
+        result: index === 0 ? "assisted" : "correct",
+      }),
+    );
+    expect(validateRecords(records({ sets: [withGaps], sessions, reviewEvents }))).toEqual([]);
+
+    const broken = [
+      [{ text: "It rains.", gap: "" }],
+      [{ text: "It rains.", gap: 3 }],
+      [{ text: "It rains.", added: false }],
+      [{ text: "It rains.", added: "ja" }],
+    ].map((examples, index) => {
+      const value = set(`set000000${index}`);
+      value.sections[0]!.entries[0]!.examples = examples as never;
+      return value;
+    });
+    const badEvent = event("event0000001", "session00001", "set0000000", {
+      result: "hinted" as never,
+    });
+    expect(
+      validateRecords(records({ sets: broken, sessions: [], reviewEvents: [] })).concat(
+        validateRecords(
+          records({
+            sets: [set("set0000000")],
+            sessions: [session("session00001", "set0000000")],
+            reviewEvents: [badEvent],
+          }),
+        ),
+      ),
+    ).toEqual([
+      "Set 1, Sektion 1, Eintrag 1: Die Angabe „examples“ fehlt oder ist ungültig.",
+      "Set 2, Sektion 1, Eintrag 1: Die Angabe „examples“ fehlt oder ist ungültig.",
+      "Set 3, Sektion 1, Eintrag 1: Die Angabe „examples“ fehlt oder ist ungültig.",
+      "Set 4, Sektion 1, Eintrag 1: Die Angabe „examples“ fehlt oder ist ungültig.",
+      "Antwort 1: Die Angabe „result“ fehlt oder ist ungültig.",
     ]);
   });
 

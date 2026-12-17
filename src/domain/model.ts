@@ -7,6 +7,17 @@ export interface Answer {
   acceptedVariants?: string[];
 }
 
+/** Beispielsatz eines Eintrags; `gap` und `added` ab `DB_VERSION` 3 (TDD 6.2, Lückensätze). */
+export interface Example {
+  text: string;
+  /** Übersetzung in die Bedeutungssprache. */
+  translation?: string;
+  /** Wort für die Lücke, genau wie im Satz; kommt in `text` vor, maßgeblich ist die erste Stelle. */
+  gap?: string;
+  /** Von einem KI-Chat ergänzt, nicht aus der Vorlage; nur `true`. */
+  added?: true;
+}
+
 export interface StoredEntry {
   /** 6 Zeichen, beim Import auch fremde IDs (TDD 6.3). */
   id: string;
@@ -14,7 +25,7 @@ export interface StoredEntry {
   /** Mindestens eine. */
   meanings: Answer[];
   notes?: string;
-  examples?: { text: string; translation?: string }[];
+  examples?: Example[];
   grammar?: { partOfSpeech?: string; gender?: string; plural?: string; forms?: string[] };
   reviewStatus?: ReviewStatus;
 }
@@ -62,10 +73,16 @@ export interface ReviewEvent {
   /** ISO 8601, UTC. */
   occurredAt: string;
   direction: Direction;
-  /** `letters` ab `DB_VERSION` 2 (TDD 12.3). */
-  mode: "flashcard" | "multipleChoice" | "letters";
-  /** Bei Selbstbewertung: `correct` = „gewusst“, `incorrect` = „nochmal“. */
-  result: "correct" | "incorrect";
+  /**
+   * `letters` ab `DB_VERSION` 2 (TDD 12.3, seit S-67 nicht mehr angeboten); ab `DB_VERSION` 3 `typing`
+   * (Tippen), `cloze` (Lückensatz getippt) und `clozeCard` (Lückensatz zum Aufdecken).
+   */
+  mode: "flashcard" | "multipleChoice" | "letters" | "typing" | "cloze" | "clozeCard";
+  /**
+   * Bei Selbstbewertung: `correct` = „gewusst“, `incorrect` = „nochmal“. Ab `DB_VERSION` 3 `assisted`:
+   * getippt richtig erst nach Tipp oder im zweiten Versuch (TDD 12.4).
+   */
+  result: "correct" | "incorrect" | "assisted";
   /** Nur die erste Antwort zu einem Eintrag in einer Sitzung. */
   firstAttempt: boolean;
   /**

@@ -18,9 +18,21 @@ export interface EntryForm {
   gender: string;
   plural: string;
   forms: string[];
-  examples: { text: string; translation: string }[];
+  examples: ExampleForm[];
   notes: string;
   checked: boolean;
+}
+
+/** Ein Beispielsatz; `gap` und `added` gehören zu Lückensätzen (ab `DB_VERSION` 3). */
+export interface ExampleForm {
+  text: string;
+  translation: string;
+  gap: string;
+  added: boolean;
+}
+
+export function emptyExample(): ExampleForm {
+  return { text: "", translation: "", gap: "", added: false };
 }
 
 /** `field` benennt das Feld im Formular, z. B. `term`, `meanings.1` oder `notes`. */
@@ -60,6 +72,8 @@ export function entryToForm(entry: StoredEntry): EntryForm {
     examples: (entry.examples ?? []).map((example) => ({
       text: example.text,
       translation: example.translation ?? "",
+      gap: example.gap ?? "",
+      added: example.added === true,
     })),
     notes: entry.notes ?? "",
     checked: entry.reviewStatus === "checked",
@@ -151,7 +165,13 @@ function toFileEntry(form: EntryForm, previous?: StoredEntry): FileEntry {
     notes: form.notes,
     examples: form.examples
       .filter((example) => !isBlank(example.text))
-      .map((example) => ({ text: example.text, translation: example.translation })),
+      // Eine Lücke, deren Wort nach einer Änderung nicht mehr im Satz steht, entfällt (`normalizeEntry`).
+      .map((example) => ({
+        text: example.text,
+        translation: example.translation,
+        gap: example.gap,
+        added: example.added,
+      })),
     grammar: {
       partOfSpeech: form.partOfSpeech,
       gender: form.gender,
@@ -187,7 +207,12 @@ function canonical(form: EntryForm): string {
     texts(form.forms),
     form.examples
       .filter((example) => !isBlank(example.text) || !isBlank(example.translation))
-      .map((example) => [text(example.text), text(example.translation)]),
+      .map((example) => [
+        text(example.text),
+        text(example.translation),
+        text(example.gap),
+        example.added,
+      ]),
     text(form.notes),
     form.checked,
   ]);

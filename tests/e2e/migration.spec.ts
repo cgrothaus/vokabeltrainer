@@ -1,9 +1,11 @@
 // Übernahme älterer Stände im gebauten Artefakt (E2E-04, TDD 7.4, 15.4, AK-24, TAK-08): Eine
 // Datenbank der Version 1, wie sie die ausgelieferte App hinterlassen hat, und ein Backup der
-// Version 1 sind nach dem Update nutzbar. Beides kommt aus den Fixtures v1 (TDD 15.3).
+// Version 1 sind nach dem Update nutzbar, ebenso eine Datenbank der Version 2. Alles kommt aus den
+// Fixtures (TDD 15.3).
 import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 import type { ReviewEvent, Session, StoredSet } from "../../src/domain/model";
+import { DB_VERSION } from "../../src/storage/schema";
 import { collectErrors, endPractice, readStore, startLearning } from "./support";
 
 interface DbFixture {
@@ -14,6 +16,7 @@ interface DbFixture {
 const fixture = (path: string) =>
   readFileSync(new URL(`../fixtures/${path}`, import.meta.url), "utf8");
 const dbV1 = JSON.parse(fixture("db/v1.json")) as DbFixture;
+const dbV2 = JSON.parse(fixture("db/v2.json")) as DbFixture;
 const backupV1 = fixture("backup/v1.json");
 
 const SAMPLE = "Englisch – Grundwortschatz (Beispielset)";
@@ -31,10 +34,15 @@ const added = <T extends { id: string }>(records: T[], store: string) => {
   return records.filter((record) => !known.has(record.id));
 };
 
-test("E2E-04 Die App übernimmt eine Datenbank der Version 1", async ({ page }) => {
-  const errors = collectErrors(page);
-  // Vor dem Code der App: Öffnungsanfragen bearbeitet der Browser der Reihe nach, die App hebt die
-  // Datenbank also erst an, wenn sie in Version 1 mit allen Datensätzen besteht. Nur beim ersten Laden.
+/** Nur die App-Datenbank in der aktuellen Version: ohne Datenumwandlung keine Sicherungskopie (TDD 7.3). */
+const current = [{ name: "vokabeltrainer", version: DB_VERSION }];
+
+/**
+ * Legt vor dem Code der App die Datenbank aus dem Fixture an: Öffnungsanfragen bearbeitet der Browser
+ * der Reihe nach, die App hebt die Datenbank also erst an, wenn sie mit allen Datensätzen besteht.
+ * Nur beim ersten Laden.
+ */
+async function seed(page: Page, db: DbFixture): Promise<void> {
   await page.addInitScript((fixture: DbFixture) => {
     if (localStorage.getItem("e2e-seeded")) return;
     localStorage.setItem("e2e-seeded", "1");
@@ -48,14 +56,19 @@ test("E2E-04 Die App übernimmt eine Datenbank der Version 1", async ({ page }) 
       }
     };
     request.onsuccess = () => request.result.close();
-  }, dbV1);
+  }, db);
+}
+
+test("E2E-04 Die App übernimmt eine Datenbank der Version 1", async ({ page }) => {
+  const errors = collectErrors(page);
+  await seed(page, dbV1);
   await page.goto("./");
 
   // Sets, Lernstand und Darstellung „Dunkel“ aus Version 1 sind da.
   await expect(page.getByRole("link", { name: SAMPLE, exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: WEATHER, exact: true })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  expect(await databases(page)).toEqual([{ name: "vokabeltrainer", version: 2 }]);
+  expect(await databases(page)).toEqual(current);
   // Ohne Datenumwandlung bleiben die Datensätze, wie sie waren (D-68).
   expect(await readStore<StoredSet>(page, "sets")).toEqual(dbV1.stores.sets!.records);
   expect(await readStore<Session>(page, "sessions")).toEqual(dbV1.stores.sessions!.records);
@@ -75,8 +88,23 @@ test("E2E-04 Die App übernimmt eine Datenbank der Version 1", async ({ page }) 
   const [session] = added(await readStore<Session>(page, "sessions"), "sessions");
   expect(session!.origin).toBe("setup");
   await endPractice(page);
-  // Keine Sicherungskopie: Version 2 wandelt nichts um (TDD 7.3).
-  expect(await databases(page)).toEqual([{ name: "vokabeltrainer", version: 2 }]);
+  // Keine Sicherungskopie: Versionen 2 und 3 wandeln nichts um (TDD 7.3).
+  expect(await databases(page)).toEqual(current);
+  expect(errors).toEqual([]);
+});
+
+test("E2E-04 Die App übernimmt eine Datenbank der Version 2", async ({ page }) => {
+  const errors = collectErrors(page);
+  await seed(page, dbV2);
+  await page.goto("./");
+  await expect(page.getByRole("link", { name: SAMPLE, exact: true })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  expect(await databases(page)).toEqual(current);
+  for (const store of ["sets", "sessions", "reviewEvents", "settings"])
+    expect(await readStore(page, store)).toEqual(dbV2.stores[store]!.records);
+  // Lernstand und Plan aus den Antworten der Version 2.
+  await page.getByRole("link", { name: SAMPLE, exact: true }).click();
+  await expect(page.locator(".overview .stages li")).toHaveCount(2);
   expect(errors).toEqual([]);
 });
 

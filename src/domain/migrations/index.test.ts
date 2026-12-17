@@ -83,4 +83,10 @@ describe("Kette der App", () => {
     const session = { id: "session00001", setId: "set0000001" };
     expect(migrateRecord(migrations, "sessions", session, 1, 2)).toBe(session);
   });
+
+  it("übernimmt Version 2 nach 3 ohne Datenumwandlung (Tippen, Lückensätze)", () => {
+    expect(storesToMigrate(migrations, 1, 3)).toEqual([]);
+    const event = { id: "event0000001", mode: "letters", result: "correct" };
+    expect(migrateRecord(migrations, "reviewEvents", event, 2, 3)).toBe(event);
+  });
 });

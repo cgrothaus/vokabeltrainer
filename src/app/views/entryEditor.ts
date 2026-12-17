@@ -6,6 +6,7 @@ import { findEntry } from "../../domain/editSet";
 import {
   type AnswerForm,
   emptyEntryForm,
+  emptyExample,
   type EntryForm,
   entryToForm,
   type FormError,
@@ -389,7 +390,7 @@ export function entryEditorView(
               ),
             ),
             addButton("example-add", "Beispiel hinzufügen", () => {
-              form.examples.push({ text: "", translation: "" });
+              form.examples.push(emptyExample());
               render(`example-${form.examples.length - 1}`);
             }),
           ),

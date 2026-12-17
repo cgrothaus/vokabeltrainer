@@ -1,0 +1,62 @@
+{
+  "format": "vokabeltrainer-set",
+  "formatVersion": 1,
+  "set": {
+    "title": "Spanisch – Essen",
+    "termLanguage": "es",
+    "meaningLanguage": "de",
+    "level": "1. Lernjahr"
+  },
+  "sections": [
+    {
+      "title": "Hunger und Durst",
+      "entries": [
+        {
+          "term": "tener hambre",
+          "meanings": ["Hunger haben"],
+          "grammar": {
+            "partOfSpeech": "phrase"
+          },
+          "examples": [
+            {
+              "text": "Sí, tengo mucha hambre.",
+              "translation": "Ja, ich habe großen Hunger.",
+              "gap": "tengo"
+            }
+          ]
+        },
+        {
+          "term": "la sed",
+          "meanings": ["der Durst"],
+          "grammar": {
+            "partOfSpeech": "noun",
+            "gender": "f"
+          },
+          "examples": [
+            {
+              "text": "Después del partido tengo sed.",
+              "translation": "Nach dem Spiel habe ich Durst.",
+              "gap": "sed",
+              "added": true
+            }
+          ]
+        },
+        {
+          "term": "beber",
+          "meanings": ["trinken"],
+          "grammar": {
+            "partOfSpeech": "verb"
+          },
+          "examples": [
+            "Bebo agua.",
+            {
+              "text": "¿Qué bebes?",
+              "gap": "bebes",
+              "added": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

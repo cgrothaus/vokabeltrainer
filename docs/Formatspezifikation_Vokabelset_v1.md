@@ -171,7 +171,7 @@ Damit das hilft, folgen Sektionen den **größeren Zwischenüberschriften** der 
 | `term` | ja | Antwort | Wort oder Ausdruck in der Lernsprache, so wie er in der Vorlage steht, z. B. „to miss“ oder „la maison“ |
 | `meanings` | ja | Array von Antworten, mindestens eine | Bedeutungen in der Bedeutungssprache. Beim Abfragen stehen alle Bedeutungen eines Eintrags gemeinsam auf der Karte (Unterscheidung von Varianten in 5.3). |
 | `notes` | nein | String | Hinweis für die Lernenden, z. B. „nur britisches Englisch“, oder auf eine unsichere Stelle, z. B. „unsicher: Foto unscharf“ |
-| `examples` | nein | Array | Beispielsätze, je String oder `{ "text", "translation"? }`; `translation` ist die Übersetzung in die Bedeutungssprache |
+| `examples` | nein | Array | Beispielsätze, je String oder `{ "text", "translation"?, "gap"?, "added"? }`; `translation` ist die Übersetzung in die Bedeutungssprache, `gap` das Wort, das beim Üben im Satz zur Lücke wird, genau wie es dort steht (auch gebeugt, z. B. „tengo“ zu „tener“; sonst entfällt die Lücke), `added: true` kennzeichnet einen Satz, der nicht aus der Vorlage stammt |
 | `grammar` | nein | Objekt | Grammatische Angaben (5.4) |
 | `reviewStatus` | nein | `"unchecked"` oder `"checked"` | `"unchecked"` kennzeichnet einen Eintrag als „ungeprüft“, z. B. weil er auf dem Foto schwer lesbar war |
 
@@ -330,7 +330,7 @@ Eine Datei kann ein ganzes Set oder nur ausgewählte Sektionen enthalten.
   | Text | Zeichen |
   |---|---|
   | Titel von Set und Sektion; `level`, `textbook`, `edition`, `source`, `license`; Angaben in `grammar` (auch jede Wortform) | 200 |
-  | Antworttexte und Varianten; Beispielsätze und ihre Übersetzungen | 500 |
+  | Antworttexte und Varianten; Beispielsätze, ihre Übersetzungen und Lücken | 500 |
   | `notes` (Set und Eintrag) | 2.000 |
 
 ---
@@ -452,3 +452,4 @@ Die App veröffentlicht dieses Dokument als `formatspezifikation.md` neben sich 
 | 22. November 2026 | Die App führt in der Ansicht „Vokabelset hinzufügen“ durch die Wege, eine eigene Hilfe dafür entfällt (11). Formatversion bleibt 1. Claude Opus 5.5, in Zusammenarbeit mit dem Nutzer. |
 | 27. November 2026 | Lizenz für diese Beschreibung und das JSON Schema: CC BY 4.0 (Einleitung). Formatversion bleibt 1. Claude Opus 5.5, in Zusammenarbeit mit dem Nutzer. |
 | 1. Dezember 2026 | Angaben der Vorlage vollständig beim richtigen Eintrag (1, 5.6, 10); Beispiel mit Wortart, Stammformen, Beispielsatz, Variante und Hinweis (1); feste Werte für Wortart und Genus, die ergänzt werden dürfen, wo sie eindeutig sind, das Genus nur bei einer Lernsprache mit grammatischem Geschlecht (5.4, 10); Verweise auf andere Sprachen, Kästen, Formenkästen und angeschnittene Reste anderer Seiten (5.6); die App kopiert das Dokument ohne Änderungshistorie in den KI-Chat (11). Formatversion bleibt 1. Claude Opus 5.5, in Zusammenarbeit mit dem Nutzer. |
+| 17. Dezember 2026 | Beispielsätze können das Wort für eine Lücke (`gap`) nennen und als nicht aus der Vorlage stammend gekennzeichnet sein (`added`, 5.1, 8.4). Formatversion bleibt 1. Claude Opus 5.5, in Zusammenarbeit mit dem Nutzer. |

@@ -1,0 +1,48 @@
+Hier ist dein Vokabelset. Zu den Einträgen ohne Beispielsatz habe ich einfache Sätze ergänzt und gekennzeichnet.
+
+```json
+{
+  "format": "vokabeltrainer-set",
+  "formatVersion": 1,
+  "set": {
+    "title": "Spanisch – Essen",
+    "termLanguage": "es",
+    "meaningLanguage": "de"
+  },
+  "sections": [
+    {
+      "title": "Hunger und Durst",
+      "entries": [
+        {
+          "term": "tener hambre",
+          "meanings": [
+            "Hunger haben"
+          ],
+          "examples": [
+            {
+              "text": "¿Tienes hambre?",
+              "translation": "Hast du Hunger?",
+              "gap": "tengo",
+              "added": true
+            }
+          ]
+        },
+        {
+          "term": "comer",
+          "meanings": [
+            "essen"
+          ],
+          "examples": [
+            {
+              "text": "Comemos a las dos.",
+              "translation": "Wir essen um zwei.",
+              "gap": "Comemos",
+              "added": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```

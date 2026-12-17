@@ -163,6 +163,70 @@ describe("cardStates", () => {
     expect(writing(answers)).toEqual({ phase: 5, lastDay: today(26), stale: false, highest: 5 });
   });
 
+  it("wertet Tippen und Lückensätze als Erinnern, auch zum Aufdecken", () => {
+    for (const mode of ["typing", "cloze", "clozeCard"] as const) {
+      const answers: Answer[] = [1, 2, 5, 12, 26].map((day) => ({ day, mode }));
+      expect(writing(answers)).toEqual({ phase: 5, lastDay: today(26), stale: false, highest: 5 });
+    }
+  });
+
+  describe("mit Hilfe", () => {
+    // Phase 4 ab Tag 12, fällig an Tag 26.
+    const known: Answer[] = [{ day: 1 }, { day: 2 }, { day: 5 }, { day: 12 }];
+    const assisted: Answer = { day: 26, mode: "typing", result: "assisted" };
+
+    it("lässt die Phase einer fälligen Karte stehen und macht sie morgen wieder fällig", () => {
+      const card = writing([...known, assisted])!;
+      expect(card).toMatchObject({ phase: 4, lastDay: today(26), highest: 4, retry: true });
+      expect(dueIn(card, today(26))).toBe(1);
+      expect(isDue(card, today(27))).toBe(true);
+    });
+
+    it("lässt die Karte am nächsten Tag ohne Hilfe wie gewohnt steigen", () => {
+      const card = writing([...known, assisted, { day: 27, mode: "typing" }])!;
+      expect(card).toEqual({ phase: 5, lastDay: today(27), stale: false, highest: 5 });
+      expect(dueIn(card, today(27))).toBe(30);
+    });
+
+    it("bleibt morgen fällig, solange es mit Hilfe bleibt; ein Fehler setzt zurück", () => {
+      const again = { ...assisted, day: 28 };
+      expect(writing([...known, assisted, again])).toMatchObject({ phase: 4, retry: true });
+      expect(writing([...known, assisted, { ...again, result: "incorrect" }])).toEqual({
+        phase: 1,
+        lastDay: today(28),
+        stale: false,
+        highest: 4,
+      });
+    });
+
+    it("bestätigt vor der Fälligkeit nur, wie eine richtige Antwort", () => {
+      expect(writing([...known, { ...assisted, day: 20 }])).toEqual({
+        phase: 4,
+        lastDay: today(12),
+        stale: false,
+        highest: 4,
+      });
+    });
+
+    it("führt als erste Antwort in Phase 1 wie jede erste Antwort", () => {
+      expect(writing([assisted])).toEqual({
+        phase: 1,
+        lastDay: today(26),
+        stale: false,
+        highest: 1,
+      });
+    });
+
+    it("zählt am selben Tag nach einer anderen ersten Antwort nicht", () => {
+      expect(writing([...known, { day: 26, mode: "typing" }, { ...assisted, hour: 11 }])).toEqual({
+        phase: 5,
+        lastDay: today(26),
+        stale: false,
+        highest: 5,
+      });
+    });
+  });
+
   it("führt beide Richtungen getrennt", () => {
     const states = cardStates(
       [event({ day: 1 }), event({ day: 2 }), event({ day: 2, direction: "meaningToTerm" })],

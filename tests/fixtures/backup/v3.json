@@ -1,0 +1,2093 @@
+{
+  "format": "vokabeltrainer-backup",
+  "formatVersion": 1,
+  "dataVersion": 3,
+  "appVersion": "2026-12-17+fef56d7",
+  "exportedAt": "2026-12-03T16:01:21.598Z",
+  "data": {
+    "sets": [
+      {
+        "title": "Englisch – Wetter",
+        "termLanguage": "en",
+        "meaningLanguage": "de",
+        "sections": [
+          {
+            "title": "Wetter",
+            "entries": [
+              {
+                "term": {
+                  "text": "rain"
+                },
+                "meanings": [
+                  {
+                    "text": "Regen"
+                  }
+                ],
+                "id": "uzkp36"
+              },
+              {
+                "term": {
+                  "text": "sun"
+                },
+                "meanings": [
+                  {
+                    "text": "Sonne"
+                  }
+                ],
+                "id": "cchb4n"
+              },
+              {
+                "term": {
+                  "text": "autumn",
+                  "acceptedVariants": [
+                    "fall"
+                  ]
+                },
+                "meanings": [
+                  {
+                    "text": "Herbst"
+                  }
+                ],
+                "id": "f7xvrs"
+              }
+            ],
+            "id": "chne2a"
+          }
+        ],
+        "id": "2qjynt9wda",
+        "editCount": 0,
+        "createdAt": "2026-12-02T15:00:00.529Z",
+        "updatedAt": "2026-12-02T15:00:00.529Z",
+        "level": "Klasse 6"
+      },
+      {
+        "title": "Englisch – Grundwortschatz (Beispielset)",
+        "termLanguage": "en",
+        "meaningLanguage": "de",
+        "level": "Klasse 6",
+        "source": "Eigene Zusammenstellung",
+        "license": "CC0",
+        "notes": "Beispielset zum Ausprobieren der App. Eigene Zusammenstellung aus allgemeinem Grundwortschatz, frei verwendbar (CC0).",
+        "reviewStatus": "checked",
+        "sections": [
+          {
+            "title": "In der Schule",
+            "entries": [
+              {
+                "term": {
+                  "text": "teacher"
+                },
+                "meanings": [
+                  {
+                    "text": "Lehrer/-in",
+                    "acceptedVariants": [
+                      "Lehrer",
+                      "Lehrerin"
+                    ]
+                  }
+                ],
+                "id": "td6kch"
+              },
+              {
+                "term": {
+                  "text": "child"
+                },
+                "meanings": [
+                  {
+                    "text": "Kind"
+                  }
+                ],
+                "grammar": {
+                  "partOfSpeech": "noun",
+                  "plural": "children"
+                },
+                "id": "5hjnwt"
+              },
+              {
+                "term": {
+                  "text": "classroom"
+                },
+                "meanings": [
+                  {
+                    "text": "Klassenzimmer",
+                    "acceptedVariants": [
+                      "Klassenraum"
+                    ]
+                  }
+                ],
+                "id": "ue368f"
+              },
+              {
+                "term": {
+                  "text": "rubber",
+                  "acceptedVariants": [
+                    "eraser"
+                  ]
+                },
+                "meanings": [
+                  {
+                    "text": "Radiergummi"
+                  }
+                ],
+                "notes": "„rubber“ ist britisches, „eraser“ amerikanisches Englisch.",
+                "id": "c92v7g"
+              },
+              {
+                "term": {
+                  "text": "pencil case"
+                },
+                "meanings": [
+                  {
+                    "text": "Federmäppchen",
+                    "acceptedVariants": [
+                      "Mäppchen",
+                      "Federmappe"
+                    ]
+                  }
+                ],
+                "id": "2d27su"
+              },
+              {
+                "term": {
+                  "text": "exercise book"
+                },
+                "meanings": [
+                  {
+                    "text": "Heft"
+                  }
+                ],
+                "id": "wszn5s"
+              },
+              {
+                "term": {
+                  "text": "homework"
+                },
+                "meanings": [
+                  {
+                    "text": "Hausaufgaben"
+                  }
+                ],
+                "notes": "Im Englischen ohne Plural: „my homework“.",
+                "id": "hd84ca"
+              },
+              {
+                "term": {
+                  "text": "timetable"
+                },
+                "meanings": [
+                  {
+                    "text": "Stundenplan"
+                  }
+                ],
+                "id": "3d2d2z"
+              },
+              {
+                "term": {
+                  "text": "break"
+                },
+                "meanings": [
+                  {
+                    "text": "Pause"
+                  }
+                ],
+                "id": "8an8j8"
+              },
+              {
+                "term": {
+                  "text": "to learn"
+                },
+                "meanings": [
+                  {
+                    "text": "lernen"
+                  }
+                ],
+                "id": "ycamgm"
+              },
+              {
+                "term": {
+                  "text": "to explain"
+                },
+                "meanings": [
+                  {
+                    "text": "erklären"
+                  }
+                ],
+                "examples": [
+                  {
+                    "text": "Can you explain the word, please?",
+                    "translation": "Kannst du bitte das Wort erklären?"
+                  }
+                ],
+                "id": "6cy5yh"
+              },
+              {
+                "term": {
+                  "text": "easy"
+                },
+                "meanings": [
+                  {
+                    "text": "leicht",
+                    "acceptedVariants": [
+                      "einfach"
+                    ]
+                  }
+                ],
+                "id": "hfp6fq"
+              },
+              {
+                "term": {
+                  "text": "to forget"
+                },
+                "meanings": [
+                  {
+                    "text": "vergessen"
+                  }
+                ],
+                "examples": [
+                  {
+                    "text": "Don't forget your homework.",
+                    "translation": "Vergiss deine Hausaufgaben nicht."
+                  }
+                ],
+                "grammar": {
+                  "partOfSpeech": "verb",
+                  "forms": [
+                    "forget",
+                    "forgot",
+                    "forgotten"
+                  ]
+                },
+                "id": "gjnf92"
+              },
+              {
+                "term": {
+                  "text": "ruler"
+                },
+                "meanings": [
+                  {
+                    "text": "Lineal"
+                  },
+                  {
+                    "text": "Herrscher/-in"
+                  }
+                ],
+                "id": "p6muqs"
+              },
+              {
+                "term": {
+                  "text": "to spell"
+                },
+                "meanings": [
+                  {
+                    "text": "buchstabieren"
+                  }
+                ],
+                "examples": [
+                  {
+                    "text": "How do you spell your name?",
+                    "translation": "Wie buchstabiert man deinen Namen?"
+                  }
+                ],
+                "id": "mcdxwq"
+              }
+            ],
+            "id": "rxt779"
+          },
+          {
+            "title": "Freizeit und Sport",
+            "entries": [
+              {
+                "term": {
+                  "text": "free time"
+                },
+                "meanings": [
+                  {
+                    "text": "Freizeit"
+                  }
+                ],
+                "id": "sbzbp2"
+              },
+              {
+                "term": {
+                  "text": "hobby"
+                },
+                "meanings": [
+                  {
+                    "text": "Hobby"
+                  }
+                ],
+                "grammar": {
+                  "partOfSpeech": "noun",
+                  "plural": "hobbies"
+                },
+                "id": "f5qsp7"
+              },
+              {
+                "term": {
+                  "text": "football",
+                  "acceptedVariants": [
+                    "soccer"
+                  ]
+                },
+                "meanings": [
+                  {
+                    "text": "Fußball"
+                  }
+                ],
+                "notes": "„soccer“ sagt man vor allem in den USA.",
+                "id": "6zxgtv"
+              },
+              {
+                "term": {
+                  "text": "team"
+                },
+                "meanings": [
+                  {
+                    "text": "Mannschaft",
+                    "acceptedVariants": [
+                      "Team"
+                    ]
+                  }
+                ],
+                "id": "h6mm9y"
+              },
+              {
+                "term": {
+                  "text": "to play"
+                },
+                "meanings": [
+                  {
+                    "text": "spielen"
+                  }
+                ],
+                "id": "jg2238"
+              },
+              {
+                "term": {
+                  "text": "to win"
+                },
+                "meanings": [
+                  {
+                    "text": "gewinnen"
+                  }
+                ],
+                "grammar": {
+                  "partOfSpeech": "verb",
+                  "forms": [
+                    "win",
+                    "won",
+                    "won"
+                  ]
+                },
+                "id": "typ829"
+              },
+              {
+                "term": {
+                  "text": "to lose"
+                },
+                "meanings": [
+                  {
+                    "text": "verlieren"
+                  }
+                ],
+                "grammar": {
+                  "partOfSpeech": "verb",
+                  "forms": [
+                    "lose",
+                    "lost",
+                    "lost"
+                  ]
+                },
+                "id": "vuc8v3"
+              },
+              {
+                "term": {
+                  "text": "to swim"
+                },
+                "meanings": [
+                  {
+                    "text": "schwimmen"
+                  }
+                ],
+                "grammar": {
+                  "partOfSpeech": "verb",
+                  "forms": [
+                    "swim",
+                    "swam",
+                    "swum"
+                  ]
+                },
+                "id": "nf2qp3"
+              },
+              {
+                "term": {
+                  "text": "bike",
+                  "acceptedVariants": [
+                    "bicycle"
+                  ]
+                },
+                "meanings": [
+                  {
+                    "text": "Fahrrad",
+                    "acceptedVariants": [
+                      "Rad"
+                    ]
+                  }
+                ],
+                "id": "fb2jcf"
+              },
+              {
+                "term": {
+                  "text": "to meet"
+                },
+                "meanings": [
+                  {
+                    "text": "treffen"
+                  },
+                  {
+                    "text": "kennenlernen"
+                  }
+                ],
+                "examples": [
+                  {
+                    "text": "Let's meet after school."
+                  }
+                ],
+                "grammar": {
+                  "partOfSpeech": "verb",
+                  "forms": [
+                    "meet",
+                    "met",
+                    "met"
+                  ]
+                },
+                "id": "kvey62"
+              },
+              {
+                "term": {
+                  "text": "match"
+                },
+                "meanings": [
+                  {
+                    "text": "Spiel (Wettkampf)",
+                    "acceptedVariants": [
+                      "Spiel"
+                    ]
+                  },
+                  {
+                    "text": "Streichholz"
+                  }
+                ],
+                "id": "qvggzb"
+              },
+              {
+                "term": {
+                  "text": "to practise",
+                  "acceptedVariants": [
+                    "to practice"
+                  ]
+                },
+                "meanings": [
+                  {
+                    "text": "üben"
+                  }
+                ],
+                "notes": "„to practice“ ist die amerikanische Schreibweise.",
+                "id": "5x72w3"
+              },
+              {
+                "term": {
+                  "text": "weekend"
+                },
+                "meanings": [
+                  {
+                    "text": "Wochenende"
+                  }
+                ],
+                "examples": [
+                  {
+                    "text": "What did you do at the weekend?",
+                    "translation": "Was hast du am Wochenende gemacht?"
+                  }
+                ],
+                "id": "y36937"
+              },
+              {
+                "term": {
+                  "text": "to miss"
+                },
+                "meanings": [
+                  {
+                    "text": "vermissen"
+                  },
+                  {
+                    "text": "verpassen"
+                  }
+                ],
+                "examples": [
+                  {
+                    "text": "I miss my friends.",
+                    "translation": "Ich vermisse meine Freunde."
+                  }
+                ],
+                "id": "jybxs2"
+              }
+            ],
+            "id": "wpddwt"
+          },
+          {
+            "title": "Essen und Trinken",
+            "entries": [
+              {
+                "term": {
+                  "text": "breakfast"
+                },
+                "meanings": [
+                  {
+                    "text": "Frühstück"
+                  }
+                ],
+                "id": "pgh3e9"
+              },
+              {
+                "term": {
+                  "text": "lunch"
+                },
+                "meanings": [
+                  {
+                    "text": "Mittagessen"
+                  }
+                ],
+                "id": "ws5aj3"
+              },
+              {
+                "term": {
+                  "text": "dinner"
+                },
+                "meanings": [
+                  {
+                    "text": "Abendessen"
+                  }
+                ],
+                "id": "zny59r"
+              },
+              {
+                "term": {
+                  "text": "apple"
+                },
+                "meanings": [
+                  {
+                    "text": "Apfel"
+                  }
+                ],
+                "id": "sahuh7"
+              },
+              {
+                "term": {
+                  "text": "bread"
+                },
+                "meanings": [
+                  {
+                    "text": "Brot"
+                  }
+                ],
+                "id": "nts7yj"
+              },
+              {
+                "term": {
+                  "text": "cheese"
+                },
+                "meanings": [
+                  {
+                    "text": "Käse"
+                  }
+                ],
+                "id": "ga5y8e"
+              },
+              {
+                "term": {
+                  "text": "potato"
+                },
+                "meanings": [
+                  {
+                    "text": "Kartoffel"
+                  }
+                ],
+                "grammar": {
+                  "partOfSpeech": "noun",
+                  "plural": "potatoes"
+                },
+                "id": "xqxq3w"
+              },
+              {
+                "term": {
+                  "text": "biscuit",
+                  "acceptedVariants": [
+                    "cookie"
+                  ]
+                },
+                "meanings": [
+                  {
+                    "text": "Keks"
+                  }
+                ],
+                "notes": "„cookie“ ist amerikanisches Englisch.",
+                "id": "9nzrnw"
+              },
+              {
+                "term": {
+                  "text": "knife"
+                },
+                "meanings": [
+                  {
+                    "text": "Messer"
+                  }
+                ],
+                "grammar": {
+                  "partOfSpeech": "noun",
+                  "plural": "knives"
+                },
+                "id": "79ykr4"
+              },
+              {
+                "term": {
+                  "text": "to eat"
+                },
+                "meanings": [
+                  {
+                    "text": "essen"
+                  }
+                ],
+                "grammar": {
+                  "partOfSpeech": "verb",
+                  "forms": [
+                    "eat",
+                    "ate",
+                    "eaten"
+                  ]
+                },
+                "id": "ru5mj7"
+              },
+              {
+                "term": {
+                  "text": "to drink"
+                },
+                "meanings": [
+                  {
+                    "text": "trinken"
+                  }
+                ],
+                "grammar": {
+                  "partOfSpeech": "verb",
+                  "forms": [
+                    "drink",
+                    "drank",
+                    "drunk"
+                  ]
+                },
+                "id": "57skyn"
+              },
+              {
+                "term": {
+                  "text": "hungry"
+                },
+                "meanings": [
+                  {
+                    "text": "hungrig"
+                  }
+                ],
+                "examples": [
+                  {
+                    "text": "I'm hungry.",
+                    "translation": "Ich habe Hunger."
+                  }
+                ],
+                "id": "2hqx79"
+              },
+              {
+                "term": {
+                  "text": "delicious"
+                },
+                "meanings": [
+                  {
+                    "text": "lecker",
+                    "acceptedVariants": [
+                      "köstlich"
+                    ]
+                  }
+                ],
+                "id": "cwf93d"
+              },
+              {
+                "term": {
+                  "text": "to cook"
+                },
+                "meanings": [
+                  {
+                    "text": "kochen"
+                  }
+                ],
+                "examples": [
+                  {
+                    "text": "My dad cooks on Sundays."
+                  }
+                ],
+                "id": "49haaq"
+              }
+            ],
+            "id": "4cg2mx"
+          },
+          {
+            "title": "Unterwegs",
+            "entries": [
+              {
+                "term": {
+                  "text": "car"
+                },
+                "meanings": [
+                  {
+                    "text": "Auto",
+                    "acceptedVariants": [
+                      "Wagen"
+                    ]
+                  }
+                ],
+                "id": "r6heks"
+              },
+              {
+                "term": {
+                  "text": "bus"
+                },
+                "meanings": [
+                  {
+                    "text": "Bus"
+                  }
+                ],
+                "grammar": {
+                  "partOfSpeech": "noun",
+                  "plural": "buses"
+                },
+                "id": "c7g9hy"
+              },
+              {
+                "term": {
+                  "text": "train"
+                },
+                "meanings": [
+                  {
+                    "text": "Zug"
+                  }
+                ],
+                "id": "j5uyjw"
+              },
+              {
+                "term": {
+                  "text": "station"
+                },
+                "meanings": [
+                  {
+                    "text": "Bahnhof"
+                  }
+                ],
+                "id": "ajuhj5"
+              },
+              {
+                "term": {
+                  "text": "underground",
+                  "acceptedVariants": [
+                    "subway"
+                  ]
+                },
+                "meanings": [
+                  {
+                    "text": "U-Bahn"
+                  }
+                ],
+                "notes": "„subway“ ist amerikanisches Englisch; die Londoner U-Bahn heißt „the Tube“.",
+                "id": "zq4s5k"
+              },
+              {
+                "term": {
+                  "text": "ticket"
+                },
+                "meanings": [
+                  {
+                    "text": "Fahrkarte",
+                    "acceptedVariants": [
+                      "Fahrschein"
+                    ]
+                  },
+                  {
+                    "text": "Eintrittskarte"
+                  }
+                ],
+                "id": "jdvcx6"
+              },
+              {
+                "term": {
+                  "text": "to catch"
+                },
+                "meanings": [
+                  {
+                    "text": "fangen"
+                  },
+                  {
+                    "text": "erwischen"
+                  }
+                ],
+                "examples": [
+                  {
+                    "text": "We caught the last bus.",
+                    "translation": "Wir haben den letzten Bus erwischt."
+                  }
+                ],
+                "grammar": {
+                  "partOfSpeech": "verb",
+                  "forms": [
+                    "catch",
+                    "caught",
+                    "caught"
+                  ]
+                },
+                "id": "a8b9qx"
+              },
+              {
+                "term": {
+                  "text": "to go"
+                },
+                "meanings": [
+                  {
+                    "text": "gehen"
+                  },
+                  {
+                    "text": "fahren"
+                  }
+                ],
+                "grammar": {
+                  "partOfSpeech": "verb",
+                  "forms": [
+                    "go",
+                    "went",
+                    "gone"
+                  ]
+                },
+                "id": "qynh4c"
+              },
+              {
+                "term": {
+                  "text": "to buy"
+                },
+                "meanings": [
+                  {
+                    "text": "kaufen"
+                  }
+                ],
+                "grammar": {
+                  "partOfSpeech": "verb",
+                  "forms": [
+                    "buy",
+                    "bought",
+                    "bought"
+                  ]
+                },
+                "id": "mt4der"
+              },
+              {
+                "term": {
+                  "text": "map"
+                },
+                "meanings": [
+                  {
+                    "text": "Landkarte"
+                  },
+                  {
+                    "text": "Stadtplan"
+                  }
+                ],
+                "id": "hpd6xy"
+              },
+              {
+                "term": {
+                  "text": "left"
+                },
+                "meanings": [
+                  {
+                    "text": "links"
+                  }
+                ],
+                "id": "mq9cw3"
+              },
+              {
+                "term": {
+                  "text": "right"
+                },
+                "meanings": [
+                  {
+                    "text": "rechts"
+                  },
+                  {
+                    "text": "richtig"
+                  }
+                ],
+                "id": "a5n3s7"
+              },
+              {
+                "term": {
+                  "text": "suitcase"
+                },
+                "meanings": [
+                  {
+                    "text": "Koffer"
+                  }
+                ],
+                "id": "tg4pzu"
+              },
+              {
+                "term": {
+                  "text": "holiday"
+                },
+                "meanings": [
+                  {
+                    "text": "Ferien",
+                    "acceptedVariants": [
+                      "Urlaub"
+                    ]
+                  }
+                ],
+                "notes": "Amerikanisch sagt man „vacation“.",
+                "id": "gmbcdq"
+              }
+            ],
+            "id": "6whz96"
+          }
+        ],
+        "id": "sbd29zbasy",
+        "editCount": 0,
+        "createdAt": "2026-12-02T15:00:00.295Z",
+        "updatedAt": "2026-12-02T15:00:00.295Z"
+      },
+      {
+        "title": "Spanisch – Essen",
+        "termLanguage": "es",
+        "meaningLanguage": "de",
+        "level": "1. Lernjahr",
+        "sections": [
+          {
+            "title": "Hunger und Durst",
+            "entries": [
+              {
+                "term": {
+                  "text": "tener hambre"
+                },
+                "meanings": [
+                  {
+                    "text": "Hunger haben"
+                  }
+                ],
+                "examples": [
+                  {
+                    "text": "Sí, tengo mucha hambre.",
+                    "translation": "Ja, ich habe großen Hunger.",
+                    "gap": "tengo"
+                  }
+                ],
+                "id": "nha4wd"
+              },
+              {
+                "term": {
+                  "text": "la sed"
+                },
+                "meanings": [
+                  {
+                    "text": "der Durst"
+                  }
+                ],
+                "examples": [
+                  {
+                    "text": "Después del partido tengo sed.",
+                    "translation": "Nach dem Spiel habe ich Durst.",
+                    "gap": "sed",
+                    "added": true
+                  }
+                ],
+                "grammar": {
+                  "partOfSpeech": "noun",
+                  "gender": "f"
+                },
+                "id": "a68rsu"
+              },
+              {
+                "term": {
+                  "text": "beber"
+                },
+                "meanings": [
+                  {
+                    "text": "trinken"
+                  }
+                ],
+                "examples": [
+                  {
+                    "text": "Bebo agua."
+                  }
+                ],
+                "id": "btswaf"
+              }
+            ],
+            "id": "rx9p9f"
+          }
+        ],
+        "id": "z77hrc3xys",
+        "editCount": 0,
+        "createdAt": "2026-12-02T15:00:00.732Z",
+        "updatedAt": "2026-12-02T15:00:00.732Z"
+      }
+    ],
+    "reviewEvents": [
+      {
+        "id": "3e838zcbw54q",
+        "sessionId": "qdnrpjfgqy36",
+        "setId": "z77hrc3xys",
+        "entryId": "btswaf",
+        "entryRev": "a4ukmpd4",
+        "occurredAt": "2026-12-02T15:01:00.761Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": true,
+        "responseMs": 1235
+      },
+      {
+        "id": "3nr2aff2jx7z",
+        "sessionId": "b44jw3s3dujd",
+        "setId": "2qjynt9wda",
+        "entryId": "uzkp36",
+        "entryRev": "kz7q8qbc",
+        "occurredAt": "2026-12-02T15:00:45.302Z",
+        "direction": "meaningToTerm",
+        "mode": "letters",
+        "result": "incorrect",
+        "firstAttempt": true,
+        "responseMs": 437
+      },
+      {
+        "id": "3znensfxun4a",
+        "sessionId": "t9hraa27mq3j",
+        "setId": "sbd29zbasy",
+        "entryId": "wszn5s",
+        "entryRev": "xtgd9hek",
+        "occurredAt": "2026-12-03T16:01:10.765Z",
+        "direction": "meaningToTerm",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": false,
+        "responseMs": 1450
+      },
+      {
+        "id": "425d99yykwwj",
+        "sessionId": "b44jw3s3dujd",
+        "setId": "2qjynt9wda",
+        "entryId": "uzkp36",
+        "entryRev": "kz7q8qbc",
+        "occurredAt": "2026-12-02T15:00:54.008Z",
+        "direction": "meaningToTerm",
+        "mode": "letters",
+        "result": "correct",
+        "firstAttempt": false,
+        "responseMs": 1483
+      },
+      {
+        "id": "4b49muuq4fae",
+        "sessionId": "dzbhn5te9jmq",
+        "setId": "sbd29zbasy",
+        "entryId": "c92v7g",
+        "entryRev": "3ts2954r",
+        "occurredAt": "2026-12-03T16:00:46.667Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": false,
+        "responseMs": 1896
+      },
+      {
+        "id": "5nypqr8mydz2",
+        "sessionId": "d7qkcghswq67",
+        "setId": "sbd29zbasy",
+        "entryId": "wszn5s",
+        "entryRev": "xtgd9hek",
+        "occurredAt": "2026-12-02T15:00:09.948Z",
+        "direction": "termToMeaning",
+        "mode": "multipleChoice",
+        "result": "correct",
+        "firstAttempt": true,
+        "responseMs": 1675
+      },
+      {
+        "id": "6uquytq375yd",
+        "sessionId": "dzbhn5te9jmq",
+        "setId": "sbd29zbasy",
+        "entryId": "tg4pzu",
+        "entryRev": "jzk5vsre",
+        "occurredAt": "2026-12-03T16:00:03.137Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "incorrect",
+        "firstAttempt": true,
+        "responseMs": 1192
+      },
+      {
+        "id": "73ra3qm8tyn4",
+        "sessionId": "dzbhn5te9jmq",
+        "setId": "sbd29zbasy",
+        "entryId": "5hjnwt",
+        "entryRev": "anmpdgnw",
+        "occurredAt": "2026-12-03T16:00:11.854Z",
+        "direction": "termToMeaning",
+        "mode": "multipleChoice",
+        "result": "correct",
+        "firstAttempt": true,
+        "responseMs": 1860
+      },
+      {
+        "id": "7jcbrkaj78gu",
+        "sessionId": "b44jw3s3dujd",
+        "setId": "2qjynt9wda",
+        "entryId": "cchb4n",
+        "entryRev": "jzgphaxf",
+        "occurredAt": "2026-12-02T15:00:46.045Z",
+        "direction": "meaningToTerm",
+        "mode": "letters",
+        "result": "correct",
+        "firstAttempt": true,
+        "responseMs": 460
+      },
+      {
+        "id": "7vjcjd3ayjfv",
+        "sessionId": "dzbhn5te9jmq",
+        "setId": "sbd29zbasy",
+        "entryId": "td6kch",
+        "entryRev": "9wrcu966",
+        "occurredAt": "2026-12-03T16:00:08.772Z",
+        "direction": "termToMeaning",
+        "mode": "multipleChoice",
+        "result": "correct",
+        "firstAttempt": true,
+        "responseMs": 1663
+      },
+      {
+        "id": "7z3vvbpw6m5z",
+        "sessionId": "dzbhn5te9jmq",
+        "setId": "sbd29zbasy",
+        "entryId": "2d27su",
+        "entryRev": "rydphzg4",
+        "occurredAt": "2026-12-03T16:00:48.366Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": false,
+        "responseMs": 1200
+      },
+      {
+        "id": "7zkpt5qr3abd",
+        "sessionId": "dzbhn5te9jmq",
+        "setId": "sbd29zbasy",
+        "entryId": "2d27su",
+        "entryRev": "rydphzg4",
+        "occurredAt": "2026-12-03T16:00:43.518Z",
+        "direction": "termToMeaning",
+        "mode": "multipleChoice",
+        "result": "correct",
+        "firstAttempt": true,
+        "responseMs": 1672
+      },
+      {
+        "id": "85q92csrz442",
+        "sessionId": "dzbhn5te9jmq",
+        "setId": "sbd29zbasy",
+        "entryId": "c92v7g",
+        "entryRev": "3ts2954r",
+        "occurredAt": "2026-12-03T16:00:36.767Z",
+        "direction": "termToMeaning",
+        "mode": "multipleChoice",
+        "result": "correct",
+        "firstAttempt": true,
+        "responseMs": 1686
+      },
+      {
+        "id": "8fw5zwty939q",
+        "sessionId": "d7qkcghswq67",
+        "setId": "sbd29zbasy",
+        "entryId": "57skyn",
+        "entryRev": "tbafcejj",
+        "occurredAt": "2026-12-02T15:00:25.997Z",
+        "direction": "termToMeaning",
+        "mode": "multipleChoice",
+        "result": "correct",
+        "firstAttempt": true,
+        "responseMs": 1686
+      },
+      {
+        "id": "8h9efekm4ubs",
+        "sessionId": "t9hraa27mq3j",
+        "setId": "sbd29zbasy",
+        "entryId": "hd84ca",
+        "entryRev": "qkkczn6d",
+        "occurredAt": "2026-12-03T16:00:56.984Z",
+        "direction": "meaningToTerm",
+        "mode": "multipleChoice",
+        "result": "correct",
+        "firstAttempt": true,
+        "responseMs": 1657
+      },
+      {
+        "id": "9nt3jeckf5k9",
+        "sessionId": "dnjcqrur82vf",
+        "setId": "2qjynt9wda",
+        "entryId": "cchb4n",
+        "entryRev": "jzgphaxf",
+        "occurredAt": "2026-12-03T16:00:54.851Z",
+        "direction": "meaningToTerm",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": true,
+        "responseMs": 1179
+      },
+      {
+        "id": "a34rytcesjqa",
+        "sessionId": "qdnrpjfgqy36",
+        "setId": "z77hrc3xys",
+        "entryId": "a68rsu",
+        "entryRev": "w22wxpud",
+        "occurredAt": "2026-12-02T15:00:57.330Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "incorrect",
+        "firstAttempt": true,
+        "responseMs": 1079
+      },
+      {
+        "id": "an5wbm3semrw",
+        "sessionId": "dzbhn5te9jmq",
+        "setId": "sbd29zbasy",
+        "entryId": "ycamgm",
+        "entryRev": "4yyzn4vr",
+        "occurredAt": "2026-12-03T16:00:01.433Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "incorrect",
+        "firstAttempt": true,
+        "responseMs": 1077
+      },
+      {
+        "id": "arrp2med4hhr",
+        "sessionId": "dzbhn5te9jmq",
+        "setId": "sbd29zbasy",
+        "entryId": "tg4pzu",
+        "entryRev": "jzk5vsre",
+        "occurredAt": "2026-12-03T16:00:18.266Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": false,
+        "responseMs": 1449
+      },
+      {
+        "id": "az2w6vkgrrhd",
+        "sessionId": "dzbhn5te9jmq",
+        "setId": "sbd29zbasy",
+        "entryId": "vuc8v3",
+        "entryRev": "mwgw69fs",
+        "occurredAt": "2026-12-03T16:00:39.800Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": true,
+        "responseMs": 1778
+      },
+      {
+        "id": "bbq8yt529xyk",
+        "sessionId": "d7qkcghswq67",
+        "setId": "sbd29zbasy",
+        "entryId": "ycamgm",
+        "entryRev": "4yyzn4vr",
+        "occurredAt": "2026-12-02T15:00:02.882Z",
+        "direction": "termToMeaning",
+        "mode": "multipleChoice",
+        "result": "incorrect",
+        "firstAttempt": true,
+        "responseMs": 1629
+      },
+      {
+        "id": "bgt3y925yrff",
+        "sessionId": "d7qkcghswq67",
+        "setId": "sbd29zbasy",
+        "entryId": "qvggzb",
+        "entryRev": "pr3wngqd",
+        "occurredAt": "2026-12-02T15:00:23.863Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": false,
+        "responseMs": 1469
+      },
+      {
+        "id": "bhbybcb2buam",
+        "sessionId": "t9hraa27mq3j",
+        "setId": "sbd29zbasy",
+        "entryId": "6cy5yh",
+        "entryRev": "y2s4recp",
+        "occurredAt": "2026-12-03T16:01:06.233Z",
+        "direction": "termToMeaning",
+        "mode": "multipleChoice",
+        "result": "correct",
+        "firstAttempt": true,
+        "responseMs": 1863
+      },
+      {
+        "id": "d7wkfbp4v6xf",
+        "sessionId": "dzbhn5te9jmq",
+        "setId": "sbd29zbasy",
+        "entryId": "ue368f",
+        "entryRev": "4n84veyu",
+        "occurredAt": "2026-12-03T16:00:34.633Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": false,
+        "responseMs": 1053
+      },
+      {
+        "id": "ddfuhk2tug6y",
+        "sessionId": "d7qkcghswq67",
+        "setId": "sbd29zbasy",
+        "entryId": "ycamgm",
+        "entryRev": "4yyzn4vr",
+        "occurredAt": "2026-12-02T15:00:32.498Z",
+        "direction": "termToMeaning",
+        "mode": "multipleChoice",
+        "result": "correct",
+        "firstAttempt": false,
+        "responseMs": 1699
+      },
+      {
+        "id": "drydtywe3bkb",
+        "sessionId": "dzbhn5te9jmq",
+        "setId": "sbd29zbasy",
+        "entryId": "ycamgm",
+        "entryRev": "4yyzn4vr",
+        "occurredAt": "2026-12-03T16:00:29.900Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": false,
+        "responseMs": 1073
+      },
+      {
+        "id": "eftzrawywg68",
+        "sessionId": "d7qkcghswq67",
+        "setId": "sbd29zbasy",
+        "entryId": "zq4s5k",
+        "entryRev": "46rhbfxb",
+        "occurredAt": "2026-12-02T15:00:21.884Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": false,
+        "responseMs": 1380
+      },
+      {
+        "id": "ejv65chx4k72",
+        "sessionId": "d7qkcghswq67",
+        "setId": "sbd29zbasy",
+        "entryId": "zq4s5k",
+        "entryRev": "46rhbfxb",
+        "occurredAt": "2026-12-02T15:00:04.299Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "incorrect",
+        "firstAttempt": true,
+        "responseMs": 1096
+      },
+      {
+        "id": "f74ftby4kvgt",
+        "sessionId": "dzbhn5te9jmq",
+        "setId": "sbd29zbasy",
+        "entryId": "td6kch",
+        "entryRev": "9wrcu966",
+        "occurredAt": "2026-12-03T16:00:25.134Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": false,
+        "responseMs": 1497
+      },
+      {
+        "id": "g7z87yykcaxc",
+        "sessionId": "dzbhn5te9jmq",
+        "setId": "sbd29zbasy",
+        "entryId": "57skyn",
+        "entryRev": "tbafcejj",
+        "occurredAt": "2026-12-03T16:00:06.635Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": true,
+        "responseMs": 1287
+      },
+      {
+        "id": "hctk9jacmhur",
+        "sessionId": "buug7qf4gduu",
+        "setId": "sbd29zbasy",
+        "entryId": "qvggzb",
+        "entryRev": "pr3wngqd",
+        "occurredAt": "2026-12-02T15:00:40.364Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": true,
+        "responseMs": 1218
+      },
+      {
+        "id": "j97wstwfpwr5",
+        "sessionId": "dzbhn5te9jmq",
+        "setId": "sbd29zbasy",
+        "entryId": "wszn5s",
+        "entryRev": "xtgd9hek",
+        "occurredAt": "2026-12-03T16:00:33.099Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": true,
+        "responseMs": 1133
+      },
+      {
+        "id": "js37tsm43y5q",
+        "sessionId": "dzbhn5te9jmq",
+        "setId": "sbd29zbasy",
+        "entryId": "a5n3s7",
+        "entryRev": "hbenzee2",
+        "occurredAt": "2026-12-03T16:00:28.352Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": true,
+        "responseMs": 1131
+      },
+      {
+        "id": "m7fd67xcs9pb",
+        "sessionId": "dnjcqrur82vf",
+        "setId": "2qjynt9wda",
+        "entryId": "f7xvrs",
+        "entryRev": "68bq3aeh",
+        "occurredAt": "2026-12-03T16:01:08.832Z",
+        "direction": "meaningToTerm",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": false,
+        "responseMs": 1345
+      },
+      {
+        "id": "mhnczer2ckgt",
+        "sessionId": "dzbhn5te9jmq",
+        "setId": "sbd29zbasy",
+        "entryId": "ycamgm",
+        "entryRev": "4yyzn4vr",
+        "occurredAt": "2026-12-03T16:00:16.334Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": false,
+        "responseMs": 1420
+      },
+      {
+        "id": "ndye85cvec65",
+        "sessionId": "t9hraa27mq3j",
+        "setId": "sbd29zbasy",
+        "entryId": "3d2d2z",
+        "entryRev": "pde5ypbb",
+        "occurredAt": "2026-12-03T16:01:16.317Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": false,
+        "responseMs": 1070
+      },
+      {
+        "id": "neap3nj9jhn9",
+        "sessionId": "qdnrpjfgqy36",
+        "setId": "z77hrc3xys",
+        "entryId": "a68rsu",
+        "entryRev": "w22wxpud",
+        "occurredAt": "2026-12-02T15:01:02.531Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": false,
+        "responseMs": 1286
+      },
+      {
+        "id": "nhpqvctexry5",
+        "sessionId": "t9hraa27mq3j",
+        "setId": "sbd29zbasy",
+        "entryId": "8an8j8",
+        "entryRev": "83hvmks6",
+        "occurredAt": "2026-12-03T16:01:03.150Z",
+        "direction": "termToMeaning",
+        "mode": "multipleChoice",
+        "result": "correct",
+        "firstAttempt": true,
+        "responseMs": 1863
+      },
+      {
+        "id": "nstetfmvucna",
+        "sessionId": "dzbhn5te9jmq",
+        "setId": "sbd29zbasy",
+        "entryId": "hd84ca",
+        "entryRev": "qkkczn6d",
+        "occurredAt": "2026-12-03T16:00:41.383Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": true,
+        "responseMs": 1105
+      },
+      {
+        "id": "pdb3mfjyeqyk",
+        "sessionId": "d7qkcghswq67",
+        "setId": "sbd29zbasy",
+        "entryId": "6zxgtv",
+        "entryRev": "q7s9pa99",
+        "occurredAt": "2026-12-02T15:00:28.747Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": true,
+        "responseMs": 1496
+      },
+      {
+        "id": "pn3am7c9ccgn",
+        "sessionId": "dnjcqrur82vf",
+        "setId": "2qjynt9wda",
+        "entryId": "uzkp36",
+        "entryRev": "kz7q8qbc",
+        "occurredAt": "2026-12-03T16:01:12.750Z",
+        "direction": "meaningToTerm",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": true,
+        "responseMs": 1503
+      },
+      {
+        "id": "prtkbqhrgn6r",
+        "sessionId": "d7qkcghswq67",
+        "setId": "sbd29zbasy",
+        "entryId": "qvggzb",
+        "entryRev": "pr3wngqd",
+        "occurredAt": "2026-12-02T15:00:06.031Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "incorrect",
+        "firstAttempt": true,
+        "responseMs": 1236
+      },
+      {
+        "id": "qf68znpr4z2f",
+        "sessionId": "buug7qf4gduu",
+        "setId": "sbd29zbasy",
+        "entryId": "zq4s5k",
+        "entryRev": "46rhbfxb",
+        "occurredAt": "2026-12-02T15:00:38.664Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": true,
+        "responseMs": 1066
+      },
+      {
+        "id": "r34f5ah7wj4q",
+        "sessionId": "dzbhn5te9jmq",
+        "setId": "sbd29zbasy",
+        "entryId": "qvggzb",
+        "entryRev": "pr3wngqd",
+        "occurredAt": "2026-12-03T16:00:04.868Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": true,
+        "responseMs": 1232
+      },
+      {
+        "id": "rc37qegz5bgg",
+        "sessionId": "dzbhn5te9jmq",
+        "setId": "sbd29zbasy",
+        "entryId": "5hjnwt",
+        "entryRev": "anmpdgnw",
+        "occurredAt": "2026-12-03T16:00:26.718Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": false,
+        "responseMs": 1088
+      },
+      {
+        "id": "rnsaa6r6tyjb",
+        "sessionId": "dzbhn5te9jmq",
+        "setId": "sbd29zbasy",
+        "entryId": "zq4s5k",
+        "entryRev": "46rhbfxb",
+        "occurredAt": "2026-12-03T16:00:14.437Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": true,
+        "responseMs": 1323
+      },
+      {
+        "id": "rqbq2jq3h3tp",
+        "sessionId": "d7qkcghswq67",
+        "setId": "sbd29zbasy",
+        "entryId": "qvggzb",
+        "entryRev": "pr3wngqd",
+        "occurredAt": "2026-12-02T15:00:36.930Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": false,
+        "responseMs": 1070
+      },
+      {
+        "id": "tjfaxzbfjfg8",
+        "sessionId": "d7qkcghswq67",
+        "setId": "sbd29zbasy",
+        "entryId": "vuc8v3",
+        "entryRev": "mwgw69fs",
+        "occurredAt": "2026-12-02T15:00:13.032Z",
+        "direction": "termToMeaning",
+        "mode": "multipleChoice",
+        "result": "correct",
+        "firstAttempt": true,
+        "responseMs": 1863
+      },
+      {
+        "id": "tn9ez8bmgbn7",
+        "sessionId": "dnjcqrur82vf",
+        "setId": "2qjynt9wda",
+        "entryId": "f7xvrs",
+        "entryRev": "68bq3aeh",
+        "occurredAt": "2026-12-03T16:00:50.251Z",
+        "direction": "meaningToTerm",
+        "mode": "flashcard",
+        "result": "incorrect",
+        "firstAttempt": true,
+        "responseMs": 1075
+      },
+      {
+        "id": "tnkdpvz3he5d",
+        "sessionId": "t9hraa27mq3j",
+        "setId": "sbd29zbasy",
+        "entryId": "wszn5s",
+        "entryRev": "xtgd9hek",
+        "occurredAt": "2026-12-03T16:00:52.418Z",
+        "direction": "meaningToTerm",
+        "mode": "multipleChoice",
+        "result": "correct",
+        "firstAttempt": true,
+        "responseMs": 1685
+      },
+      {
+        "id": "twg28g7vaxw6",
+        "sessionId": "qdnrpjfgqy36",
+        "setId": "z77hrc3xys",
+        "entryId": "nha4wd",
+        "entryRev": "y69hct7p",
+        "occurredAt": "2026-12-02T15:00:59.030Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": true,
+        "responseMs": 1190
+      },
+      {
+        "id": "u29v8uk83sgt",
+        "sessionId": "dzbhn5te9jmq",
+        "setId": "sbd29zbasy",
+        "entryId": "ue368f",
+        "entryRev": "4n84veyu",
+        "occurredAt": "2026-12-03T16:00:22.384Z",
+        "direction": "termToMeaning",
+        "mode": "multipleChoice",
+        "result": "correct",
+        "firstAttempt": true,
+        "responseMs": 1676
+      },
+      {
+        "id": "uu566gfn2ued",
+        "sessionId": "b44jw3s3dujd",
+        "setId": "2qjynt9wda",
+        "entryId": "f7xvrs",
+        "entryRev": "68bq3aeh",
+        "occurredAt": "2026-12-02T15:00:48.651Z",
+        "direction": "meaningToTerm",
+        "mode": "letters",
+        "result": "correct",
+        "firstAttempt": true,
+        "responseMs": 1386
+      },
+      {
+        "id": "v2dufs78nqhs",
+        "sessionId": "t9hraa27mq3j",
+        "setId": "sbd29zbasy",
+        "entryId": "3d2d2z",
+        "entryRev": "pde5ypbb",
+        "occurredAt": "2026-12-03T16:01:00.066Z",
+        "direction": "termToMeaning",
+        "mode": "multipleChoice",
+        "result": "correct",
+        "firstAttempt": true,
+        "responseMs": 1861
+      },
+      {
+        "id": "v6np7utg8v28",
+        "sessionId": "dnjcqrur82vf",
+        "setId": "2qjynt9wda",
+        "entryId": "f7xvrs",
+        "entryRev": "68bq3aeh",
+        "occurredAt": "2026-12-03T16:01:21.065Z",
+        "direction": "meaningToTerm",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": false,
+        "responseMs": 1067
+      },
+      {
+        "id": "v78vpb3epyk5",
+        "sessionId": "buug7qf4gduu",
+        "setId": "sbd29zbasy",
+        "entryId": "ycamgm",
+        "entryRev": "4yyzn4vr",
+        "occurredAt": "2026-12-02T15:00:42.495Z",
+        "direction": "termToMeaning",
+        "mode": "multipleChoice",
+        "result": "correct",
+        "firstAttempt": true,
+        "responseMs": 1682
+      },
+      {
+        "id": "wf2f8vvundzp",
+        "sessionId": "d7qkcghswq67",
+        "setId": "sbd29zbasy",
+        "entryId": "zq4s5k",
+        "entryRev": "46rhbfxb",
+        "occurredAt": "2026-12-02T15:00:35.347Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": false,
+        "responseMs": 1579
+      },
+      {
+        "id": "wm456jp7ar5k",
+        "sessionId": "t9hraa27mq3j",
+        "setId": "sbd29zbasy",
+        "entryId": "8an8j8",
+        "entryRev": "83hvmks6",
+        "occurredAt": "2026-12-03T16:01:17.898Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": false,
+        "responseMs": 1099
+      },
+      {
+        "id": "wtew4439xxm2",
+        "sessionId": "b44jw3s3dujd",
+        "setId": "2qjynt9wda",
+        "entryId": "uzkp36",
+        "entryRev": "kz7q8qbc",
+        "occurredAt": "2026-12-02T15:00:51.303Z",
+        "direction": "meaningToTerm",
+        "mode": "letters",
+        "result": "correct",
+        "firstAttempt": false,
+        "responseMs": 1431
+      },
+      {
+        "id": "wvs5th6khgv2",
+        "sessionId": "d7qkcghswq67",
+        "setId": "sbd29zbasy",
+        "entryId": "a5n3s7",
+        "entryRev": "hbenzee2",
+        "occurredAt": "2026-12-02T15:00:30.330Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": true,
+        "responseMs": 1086
+      },
+      {
+        "id": "xeztcfmhqn2g",
+        "sessionId": "d7qkcghswq67",
+        "setId": "sbd29zbasy",
+        "entryId": "ycamgm",
+        "entryRev": "4yyzn4vr",
+        "occurredAt": "2026-12-02T15:00:19.248Z",
+        "direction": "termToMeaning",
+        "mode": "multipleChoice",
+        "result": "correct",
+        "firstAttempt": false,
+        "responseMs": 1894
+      },
+      {
+        "id": "xh85hquw9y3c",
+        "sessionId": "d7qkcghswq67",
+        "setId": "sbd29zbasy",
+        "entryId": "tg4pzu",
+        "entryRev": "jzk5vsre",
+        "occurredAt": "2026-12-02T15:00:07.799Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": true,
+        "responseMs": 1288
+      },
+      {
+        "id": "xwgbdb4ac3f2",
+        "sessionId": "d7qkcghswq67",
+        "setId": "sbd29zbasy",
+        "entryId": "hd84ca",
+        "entryRev": "qkkczn6d",
+        "occurredAt": "2026-12-02T15:00:16.133Z",
+        "direction": "termToMeaning",
+        "mode": "multipleChoice",
+        "result": "correct",
+        "firstAttempt": true,
+        "responseMs": 1880
+      },
+      {
+        "id": "y3ysbkrvs39m",
+        "sessionId": "qdnrpjfgqy36",
+        "setId": "z77hrc3xys",
+        "entryId": "a68rsu",
+        "entryRev": "w22wxpud",
+        "occurredAt": "2026-12-02T15:01:04.331Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": false,
+        "responseMs": 1292
+      },
+      {
+        "id": "yckfbc5fg6x2",
+        "sessionId": "dzbhn5te9jmq",
+        "setId": "sbd29zbasy",
+        "entryId": "6zxgtv",
+        "entryRev": "q7s9pa99",
+        "occurredAt": "2026-12-03T16:00:20.235Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": true,
+        "responseMs": 1485
+      },
+      {
+        "id": "zfwkvutx73rs",
+        "sessionId": "dzbhn5te9jmq",
+        "setId": "sbd29zbasy",
+        "entryId": "tg4pzu",
+        "entryRev": "jzk5vsre",
+        "occurredAt": "2026-12-03T16:00:31.483Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": false,
+        "responseMs": 1072
+      },
+      {
+        "id": "zxbtgqta8bvr",
+        "sessionId": "t9hraa27mq3j",
+        "setId": "sbd29zbasy",
+        "entryId": "6cy5yh",
+        "entryRev": "y2s4recp",
+        "occurredAt": "2026-12-03T16:01:19.515Z",
+        "direction": "termToMeaning",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": false,
+        "responseMs": 1125
+      },
+      {
+        "id": "zzxey2cra5bh",
+        "sessionId": "t9hraa27mq3j",
+        "setId": "sbd29zbasy",
+        "entryId": "hd84ca",
+        "entryRev": "qkkczn6d",
+        "occurredAt": "2026-12-03T16:01:14.767Z",
+        "direction": "meaningToTerm",
+        "mode": "flashcard",
+        "result": "correct",
+        "firstAttempt": false,
+        "responseMs": 1521
+      }
+    ],
+    "sessions": [
+      {
+        "id": "b44jw3s3dujd",
+        "setId": "2qjynt9wda",
+        "sectionIds": [
+          "chne2a"
+        ],
+        "startedAt": "2026-12-02T15:00:44.628Z",
+        "status": "completed",
+        "config": {
+          "direction": "meaningToTerm",
+          "count": 3,
+          "mcShare": 25
+        },
+        "origin": "setup",
+        "endedAt": "2026-12-02T15:00:54.010Z"
+      },
+      {
+        "id": "buug7qf4gduu",
+        "setId": "sbd29zbasy",
+        "sectionIds": [
+          "rxt779",
+          "wpddwt",
+          "4cg2mx",
+          "6whz96"
+        ],
+        "startedAt": "2026-12-02T15:00:37.331Z",
+        "status": "completed",
+        "config": {
+          "direction": "termToMeaning",
+          "count": 3,
+          "mcShare": 50
+        },
+        "repeatOf": "d7qkcghswq67",
+        "origin": "setup",
+        "endedAt": "2026-12-02T15:00:42.510Z"
+      },
+      {
+        "id": "d7qkcghswq67",
+        "setId": "sbd29zbasy",
+        "sectionIds": [
+          "rxt779",
+          "wpddwt",
+          "4cg2mx",
+          "6whz96"
+        ],
+        "startedAt": "2026-12-02T15:00:01.016Z",
+        "status": "completed",
+        "config": {
+          "direction": "termToMeaning",
+          "count": 10,
+          "mcShare": 50
+        },
+        "origin": "setup",
+        "endedAt": "2026-12-02T15:00:36.944Z"
+      },
+      {
+        "id": "dnjcqrur82vf",
+        "setId": "2qjynt9wda",
+        "sectionIds": [
+          "chne2a"
+        ],
+        "startedAt": "2026-12-03T16:00:48.915Z",
+        "status": "completed",
+        "config": {
+          "direction": "mixed",
+          "count": 8,
+          "mcShare": 63
+        },
+        "origin": "plan",
+        "groupId": "gjzy943ztrn3",
+        "endedAt": "2026-12-03T16:01:21.078Z"
+      },
+      {
+        "id": "dzbhn5te9jmq",
+        "setId": "sbd29zbasy",
+        "sectionIds": [
+          "rxt779",
+          "wpddwt",
+          "4cg2mx",
+          "6whz96"
+        ],
+        "startedAt": "2026-12-03T16:00:00.086Z",
+        "status": "completed",
+        "config": {
+          "direction": "mixed",
+          "count": 15,
+          "mcShare": 33
+        },
+        "origin": "plan",
+        "endedAt": "2026-12-03T16:00:48.381Z"
+      },
+      {
+        "id": "qdnrpjfgqy36",
+        "setId": "z77hrc3xys",
+        "sectionIds": [
+          "rx9p9f"
+        ],
+        "startedAt": "2026-12-02T15:00:55.982Z",
+        "status": "completed",
+        "config": {
+          "direction": "mixed",
+          "count": 3,
+          "mcShare": 0
+        },
+        "origin": "plan",
+        "endedAt": "2026-12-02T15:01:04.343Z"
+      },
+      {
+        "id": "t9hraa27mq3j",
+        "setId": "sbd29zbasy",
+        "sectionIds": [
+          "rxt779"
+        ],
+        "startedAt": "2026-12-03T16:00:48.915Z",
+        "status": "completed",
+        "config": {
+          "direction": "mixed",
+          "count": 8,
+          "mcShare": 63
+        },
+        "origin": "plan",
+        "groupId": "gjzy943ztrn3",
+        "endedAt": "2026-12-03T16:01:21.078Z"
+      }
+    ],
+    "settings": [
+      {
+        "key": "practice:2qjynt9wda",
+        "value": {
+          "sections": "all",
+          "direction": "meaningToTerm",
+          "count": "all",
+          "mcShare": 25,
+          "letters": true
+        }
+      },
+      {
+        "key": "practice:sbd29zbasy",
+        "value": {
+          "sections": "all",
+          "direction": "termToMeaning",
+          "count": 10,
+          "mcShare": 50,
+          "letters": false
+        }
+      },
+      {
+        "key": "theme",
+        "value": "dark"
+      },
+      {
+        "key": "together",
+        "value": {
+          "setIds": [
+            "sbd29zbasy",
+            "2qjynt9wda"
+          ]
+        }
+      }
+    ]
+  }
+}

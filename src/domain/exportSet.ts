@@ -89,8 +89,9 @@ function exportEntry(entry: StoredEntry): ExportedEntry {
     term: answer(entry.term),
     meanings: entry.meanings.map(answer),
     notes: entry.notes,
+    // Kurzform nur für einen Satz ohne weitere Angaben (Übersetzung, Lücke, „ergänzt“).
     examples: entry.examples?.map((example) =>
-      example.translation === undefined ? example.text : example,
+      Object.keys(example).length === 1 ? example.text : example,
     ),
     grammar: entry.grammar,
     reviewStatus: entry.reviewStatus,

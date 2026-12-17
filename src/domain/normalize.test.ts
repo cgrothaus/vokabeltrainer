@@ -171,6 +171,25 @@ describe("normalizeSetFile", () => {
     });
   });
 
+  it("übernimmt Lücke und „ergänzt“ und lässt eine Lücke weg, die im Satz nicht vorkommt", () => {
+    const examples = [
+      { text: " Sí, tengo hambre. ", gap: " tengo ", added: true },
+      { text: "Tengo un perro.", gap: "tienes" },
+      { text: "No tengo nada.", gap: "", added: false },
+      { text: "Hoy tengo tiempo.", gap: null, added: null },
+    ];
+    const file: SetFile = {
+      set: { ...base, termLanguage: "es" },
+      sections: [{ title: "S", entries: [{ term: "tener", meanings: ["haben"], examples }] }],
+    };
+    expect(normalizeSetFile(file).sections[0]!.entries[0]!.examples).toStrictEqual([
+      { text: "Sí, tengo hambre.", gap: "tengo", added: true },
+      { text: "Tengo un perro." },
+      { text: "No tengo nada." },
+      { text: "Hoy tengo tiempo." },
+    ]);
+  });
+
   it("entfernt leere optionale Felder und null stillschweigend", () => {
     const file: SetFile = {
       set: { ...base, level: "", notes: "  ", license: null, reviewStatus: null },

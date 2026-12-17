@@ -62,7 +62,9 @@
       "required": ["text"],
       "properties": {
         "text": { "$ref": "#/$defs/answerText" },
-        "translation": { "type": ["string", "null"], "maxLength": 500 }
+        "translation": { "type": ["string", "null"], "maxLength": 500 },
+        "gap": { "type": ["string", "null"], "maxLength": 500 },
+        "added": { "type": ["boolean", "null"] }
       }
     },
     "grammar": {

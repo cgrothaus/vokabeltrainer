@@ -33,6 +33,30 @@ describe("entryToForm und formToEntry", () => {
     expect(result).toEqual({ ok: true, entry: full });
   });
 
+  it("erhalten Lücke und „ergänzt“; eine Lücke, die nicht mehr im Satz steht, entfällt", () => {
+    const examples = [
+      { text: "Leaves fall in autumn.", gap: "autumn", added: true as const },
+      { text: "It is autumn.", translation: "Es ist Herbst.", gap: "autumn" },
+    ];
+    const withGaps: StoredEntry = { ...full, examples };
+    const form = entryToForm(withGaps);
+    expect(form.examples[0]).toEqual({
+      ...examples[0],
+      translation: "",
+      gap: "autumn",
+      added: true,
+    });
+    expect(formToEntry(form, full.id, withGaps)).toEqual({ ok: true, entry: withGaps });
+    expect(formChanged(form, entryToForm(full))).toBe(true);
+
+    form.examples[1]!.text = "It is fall.";
+    const changed = formToEntry(form, full.id, withGaps);
+    expect(changed.ok && changed.entry.examples).toEqual([
+      examples[0],
+      { text: "It is fall.", translation: "Es ist Herbst." },
+    ]);
+  });
+
   it("füllt fehlende Angaben mit leeren Feldern", () => {
     const minimal: StoredEntry = {
       id: "a8f2kc",
@@ -89,7 +113,7 @@ describe("formToEntry", () => {
           { text: " ", variants: [] },
         ],
         forms: ["", " "],
-        examples: [{ text: "", translation: "" }],
+        examples: [{ text: "", translation: "", gap: "", added: false }],
       }),
       "a8f2kc",
     );
@@ -129,9 +153,9 @@ describe("formToEntry", () => {
   });
 
   it("meldet eine Übersetzung ohne Beispielsatz", () => {
-    expect(errors(form({ examples: [{ text: " ", translation: "Es regnet." }] }))).toEqual([
-      { field: "examples.0", message: "Bei Beispiel 1 fehlt der Satz." },
-    ]);
+    expect(
+      errors(form({ examples: [{ text: " ", translation: "Es regnet.", gap: "", added: false }] })),
+    ).toEqual([{ field: "examples.0", message: "Bei Beispiel 1 fehlt der Satz." }]);
   });
 
   it("prüft die Höchstlängen nach dem Trimmen", () => {
@@ -145,7 +169,7 @@ describe("formToEntry", () => {
           notes: long(2001),
           plural: long(201),
           forms: [long(201)],
-          examples: [{ text: long(501), translation: long(501) }],
+          examples: [{ text: long(501), translation: long(501), gap: "", added: false }],
         }),
       ),
     ).toEqual([
@@ -205,7 +229,7 @@ describe("formChanged", () => {
       ...original,
       term: { text: " autumn ", variants: ["fall", " "] },
       forms: [...original.forms, ""],
-      examples: [...original.examples, { text: "", translation: "" }],
+      examples: [...original.examples, { text: "", translation: "", gap: "", added: false }],
     };
     expect(formChanged(padded, original)).toBe(false);
   });

@@ -428,6 +428,46 @@ describe("validateSetFile – optionale Felder", () => {
     ]);
   });
 
+  it("versteht die Lücke und „ergänzt“ an Beispielsätzen", () => {
+    const examples = [
+      { text: "Sí, tengo mucha hambre.", translation: "Ja, ich habe großen Hunger.", gap: "tengo" },
+      { text: "Tengo un perro.", gap: " Tengo ", added: true },
+      { text: "No tengo nada.", gap: "", added: false },
+      { text: "Hoy tengo tiempo.", gap: null, added: null },
+    ];
+    expect(validateSetFile(toGo({ examples }))).toMatchObject({ ok: true, warnings: [] });
+  });
+
+  it("weist auf eine Lücke hin, deren Wort im Satz nicht vorkommt", () => {
+    const examples = [
+      { text: "Sí, tengo mucha hambre.", gap: "tienes" },
+      { text: "Tengo un perro.", gap: "tengo" },
+      { text: "Hoy tengo tiempo.", gap: "tengo" },
+    ];
+    expect(validateSetFile(toGo({ examples }))).toMatchObject({
+      ok: true,
+      warnings: [
+        "Bei 2 Beispielsätzen kommt das Wort für die Lücke („gap“) im Satz nicht vor; die Lücke entfällt.",
+      ],
+    });
+    expect(warnings(toGo({ examples: [{ text: "a b", gap: "c" }] }))).toEqual([
+      "Bei 1 Beispielsatz kommt das Wort für die Lücke („gap“) im Satz nicht vor; die Lücke entfällt.",
+    ]);
+  });
+
+  it("meldet Lücke und „ergänzt“ in falscher Form", () => {
+    const examples = [
+      { text: "Tengo hambre.", gap: 3 },
+      { text: "Tengo hambre.", added: "ja" },
+      { text: "Tengo hambre.", gap: "x".repeat(501) },
+    ];
+    expect(errors(toGo({ examples }))).toEqual([
+      `${at}, Beispiel 1: Das Wort für die Lücke („gap“) muss ein Text sein.`,
+      `${at}, Beispiel 2: „ergänzt“ („added“) muss true oder false sein.`,
+      `${at}, Beispiel 3: Das Wort für die Lücke („gap“) ist länger als 500 Zeichen.`,
+    ]);
+  });
+
   it("meldet ungültige Grammatikangaben", () => {
     expect(
       errors(

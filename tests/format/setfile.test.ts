@@ -45,6 +45,7 @@ const VALID: Record<string, string[]> = {
   "grenzen.json": [],
   "leere-optionale-felder.json": [],
   "leere-sektion.json": [],
+  "luecken.json": [],
   "minimal.json": [],
   "optionale-felder.json": [],
   "sprachen.json": [],
@@ -60,6 +61,10 @@ const LLM: Record<string, string[]> = {
   "korrektur-mit-ids.txt": [],
   // Vortest zu S-36: Korrektur eines Teil-Exports mit der Korrekturvorlage, IDs und Scope erhalten.
   "korrektur-teil-export.txt": [],
+  // Ein KI-Chat markiert die Grundform statt der gebeugten Form im Satz: Hinweis, die Lücke entfällt.
+  "luecke-nicht-im-satz.txt": [
+    "Bei 1 Beispielsatz kommt das Wort für die Lücke („gap“) im Satz nicht vor; die Lücke entfällt.",
+  ],
   "meaning-einzahl.txt": [
     "Bei 2 Einträgen steht „meaning“ statt „meanings“; das wurde als eine Bedeutung übernommen.",
   ],
@@ -81,6 +86,7 @@ const INVALID: Record<string, string> = {
   "bedeutungen-leer.json": `${at}: Es fehlt die Bedeutung („meanings“).`,
   "beispiel-leer.json": `${at}: Beispiel 1 ist leer.`,
   "beispiele-kein-array.json": `${at}: Die Beispiele („examples“) müssen eine Liste sein.`,
+  "ergaenzt-kein-wahrheitswert.json": `${at}, Beispiel 1: „ergänzt“ („added“) muss true oder false sein.`,
   "eintraege-fehlen.json": "Sektion 1 „Wetter“: Es fehlt die Liste der Einträge („entries“).",
   "exportedAt-zahl.json": "Der Exportzeitpunkt („exportedAt“) muss ein Text sein.",
   "formatversion-text.json": "Die Formatversion („formatVersion“) muss eine ganze Zahl ab 1 sein.",
@@ -88,6 +94,7 @@ const INVALID: Record<string, string> = {
     "Die Datei ist kein Vokabelset: Die Formatkennung („format“) muss „vokabeltrainer-set“ lauten.",
   "grammatik-kein-objekt.json": `${at}: Die Grammatikangaben („grammar“) müssen ein Objekt sein.`,
   "id-ungueltig.json": `${at}: Die Kennung ist ungültig.`,
+  "luecke-zahl.json": `${at}, Beispiel 1: Das Wort für die Lücke („gap“) muss ein Text sein.`,
   "lernstufe-zu-lang.json": "Set-Angaben: Die Lernstufe („level“) ist länger als 200 Zeichen.",
   "meaning-ungueltig.json": `${at}: Bedeutung 1 muss ein Text sein oder ein Objekt mit „text“.`,
   "neuere-formatversion.json":

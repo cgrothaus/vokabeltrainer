@@ -30,6 +30,11 @@ export interface CardState {
   readonly stale: boolean;
   /** Höchste je erreichte Phase; nach einem Fehler höher als `phase` (D-80). */
   readonly highest: Exclude<Phase, 0>;
+  /**
+   * Zuletzt nur mit Hilfe gewusst (getippt nach Tipp oder im zweiten Versuch): Die Phase bleibt, die
+   * Karte ist am nächsten Tag wieder fällig. Fehlt sonst.
+   */
+  readonly retry?: true;
 }
 
 /** Schlüssel einer Karte: Eintrag und Richtung. */
@@ -67,8 +72,8 @@ function dayReader(): (iso: string) => number {
 
 /** Tage bis zur Fälligkeit; 0 heißt heute, negativ überfällig. Geänderte Karten sind seit gestern fällig. */
 export function dueIn(card: CardState, today: number): number {
-  if (card.stale) return Math.min(-1, card.lastDay + interval(card.phase) - today);
-  return card.lastDay + interval(card.phase) - today;
+  const next = card.lastDay + (card.retry ? 1 : interval(card.phase)) - today;
+  return card.stale ? Math.min(-1, next) : next;
 }
 
 export function isDue(card: CardState, today: number): boolean {
@@ -83,6 +88,7 @@ interface Tally {
   /** Tag der letzten gesehenen Antwort: Je Tag zählt nur die erste. */
   seenDay: number;
   highest: Exclude<Phase, 0>;
+  retry: boolean;
 }
 
 /**
@@ -122,14 +128,16 @@ export function cardStates(
         rev: first.entryRev,
         seenDay: day,
         highest: 1,
+        retry: false,
       };
       for (let i = 1; i < list.length; i++) step(tally, list[i]!, dayOf(list[i]!.occurredAt));
-      states.set(cardKey(entryId, direction), {
+      const state: CardState = {
         phase: tally.phase,
         lastDay: tally.lastDay,
         stale: tally.rev !== current,
         highest: tally.highest,
-      });
+      };
+      states.set(cardKey(entryId, direction), tally.retry ? { ...state, retry: true } : state);
     }
   }
   return states;
@@ -142,18 +150,26 @@ export function cardStates(
 function step(tally: Tally, event: ReviewEvent, day: number): void {
   if (day === tally.seenDay) return;
   tally.seenDay = day;
-  const due = day >= tally.lastDay + interval(tally.phase) || event.entryRev !== tally.rev;
-  // Vor der Fälligkeit bestätigt eine richtige Antwort nur (D-62).
-  if (event.result === "correct" && !due) return;
+  const due =
+    day >= tally.lastDay + (tally.retry ? 1 : interval(tally.phase)) ||
+    event.entryRev !== tally.rev;
+  // Vor der Fälligkeit bestätigt eine richtige Antwort nur (D-62), ebenso eine mit Hilfe.
+  if (event.result !== "incorrect" && !due) return;
+  // Mit Hilfe bleibt die Phase, die Karte ist morgen wieder dran (`retry`).
+  tally.retry = event.result === "assisted";
   if (event.result === "incorrect") tally.phase = 1;
-  else if (event.mode === "multipleChoice") {
-    if (tally.phase < CHOICE_MAX_PHASE) tally.phase = (tally.phase + 1) as Exclude<Phase, 0>;
-  } else if (event.direction === "termToMeaning" && tally.phase === UNDERSTANDING_JUMP_FROM)
-    tally.phase = MAX_PHASE;
-  else if (tally.phase < MAX_PHASE) tally.phase = (tally.phase + 1) as Exclude<Phase, 0>;
+  else if (event.result === "correct") tally.phase = advanced(tally.phase, event);
   if (tally.phase > tally.highest) tally.highest = tally.phase;
   tally.lastDay = day;
   tally.rev = event.entryRev;
+}
+
+/** Phase nach einer fälligen, richtigen Antwort. */
+function advanced(phase: Exclude<Phase, 0>, event: ReviewEvent): Exclude<Phase, 0> {
+  if (event.mode === "multipleChoice")
+    return phase < CHOICE_MAX_PHASE ? ((phase + 1) as Exclude<Phase, 0>) : phase;
+  if (event.direction === "termToMeaning" && phase === UNDERSTANDING_JUMP_FROM) return MAX_PHASE;
+  return phase < MAX_PHASE ? ((phase + 1) as Exclude<Phase, 0>) : phase;
 }
 
 /** Angezeigte Stufen: „neu“ (0), „im Aufbau“ (1–3), „sicher“ (4–6). */

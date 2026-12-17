@@ -8,6 +8,7 @@ import {
   type FileAnswer,
   type FileEntry,
   type FileSetInfo,
+  gapInText,
   type SetFile,
 } from "./validate";
 
@@ -171,9 +172,14 @@ function answer(value: FileAnswer): Answer {
 
 function example(value: NonNullable<FileEntry["examples"]>[number]): Example {
   if (typeof value === "string") return { text: text(value) };
+  const sentence = text(value.text);
+  const gap = optionalText(value.gap, undefined);
   return compact({
-    text: text(value.text),
+    text: sentence,
     translation: optionalText(value.translation, undefined),
+    // Eine Lücke, deren Wort im Satz nicht vorkommt, entfällt; der Validator hat darauf hingewiesen.
+    gap: gap !== undefined && gapInText(sentence, gap) ? gap : undefined,
+    added: value.added === true ? true : undefined,
   });
 }
 
